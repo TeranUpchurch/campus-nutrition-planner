@@ -17,7 +17,7 @@
   padding: 0 2px;
   background: transparent;
   color: inherit;
-  font-size: 12px;
+  font-size: 0.75rem;
   cursor: pointer;
 }
 .theme-control:focus-within {
@@ -31,13 +31,33 @@
   background: var(--surface);
   color: var(--text-heading);
 }
-@media (max-width: 700px) {
+/* Phones and tablets (AGENT_NOTES issue 54, plan task H9): an icon-sized button instead of a
+   labelled pill, so the header actions fit on one row. The native select stays on
+   top, invisible, so a tap still opens the system picker and screen readers still
+   hear "Color theme" and the current choice; the icon shows the current theme. */
+@media (max-width: 900px) {
   .theme-control {
-    padding-inline: 10px;
-    gap: 4px;
+    position: relative;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
   }
   .theme-control select {
-    font-size: 16px;
-    max-width: 88px;
+    position: absolute;
+    /* Covers the 1 px border too, so the tap area is the whole button. */
+    inset: -1px;
+    width: calc(100% + 2px);
+    max-width: none;
+    height: calc(100% + 2px);
+    opacity: 0;
+    font-size: 1rem; /* stops iOS zooming in when the picker opens */
+  }
+}
+@media (max-width: 360px) {
+  .theme-control {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
   }
 }

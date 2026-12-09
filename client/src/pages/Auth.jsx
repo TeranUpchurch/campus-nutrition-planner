@@ -1,13 +1,17 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import ThemeControl from '@/components/ThemeControl'
 import useAuth from '@/hooks/useAuth'
+import usePageTitle from '@/hooks/usePageTitle'
 import { ROUTES } from '@/utils/navigation'
 import './Auth.css'
+import PasswordMeter from '@/components/PasswordMeter'
+import { passwordProblem } from '@/data/passwordStrength'
 
 export default function Auth({ mode }) {
   const signup = mode === 'signup'
+  usePageTitle(signup ? 'Create an account' : 'Sign in')
   const { user, authenticate } = useAuth()
   const location = useLocation()
   const from = location.state?.from
@@ -23,7 +27,16 @@ export default function Auth({ mode }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [fields, setFields] = useState({})
+  // Counts failed attempts, so each one moves focus to the message, even when the
+  // text is the same as last time.
+  const [failures, setFailures] = useState(0)
   const errorRef = useRef(null)
+  // Focus after React has shown the message, including for screen reader users.
+  // A requestAnimationFrame after the await could run before that render, and
+  // then focus stayed on the page (found by the account e2e tests, issue 99).
+  useEffect(() => {
+    if (failures) errorRef.current?.focus()
+  }, [failures])
 
   if (user) return <Navigate to={destination} replace />
 
@@ -37,6 +50,16 @@ export default function Auth({ mode }) {
     if (busy) return
     setError('')
     setFields({})
+    // The same easy-to-guess check the server makes (plan task S8), before sending.
+    const problem =
+      signup && form.password.length >= 12
+        ? passwordProblem(form.password, { email: form.email, name: form.name })
+        : ''
+    if (problem) {
+      setFields({ password: problem })
+      event.currentTarget.elements.password.focus()
+      return
+    }
     if (signup && form.password !== form.confirmPassword) {
       setFields({ confirmPassword: 'Your passwords do not match.' })
       event.currentTarget.elements.confirmPassword.focus()
@@ -49,8 +72,7 @@ export default function Auth({ mode }) {
       setError(failure.message || 'Please try again in a moment.')
       setFields(failure.data?.fields || {})
       setBusy(false)
-      // Focus after React displays the message, including for screen reader users.
-      requestAnimationFrame(() => errorRef.current?.focus())
+      setFailures((count) => count + 1)
     }
   }
 
@@ -83,6 +105,10 @@ export default function Auth({ mode }) {
 
   return (
     <main className="auth">
+      {/* Keyboard users skip the decorative story panel and toolbar (issue 45). */}
+      <a className="skip-link" href="#auth-form">
+        Skip to {signup ? 'sign-up' : 'sign-in'} form
+      </a>
       <section className="auth__story" aria-label="Campus Nutrition Planner">
         <Link to={ROUTES.DASHBOARD} className="auth__brand">
           <AppIcon name="leaf" size={28} />
@@ -90,11 +116,12 @@ export default function Auth({ mode }) {
         </Link>
         <div className="auth__story-content">
           <p className="auth__eyebrow">A little planning. A better day.</p>
-          <h2>
+          {/* Decorative slogan, not a heading: the form's h1 is the page's first heading. */}
+          <p className="auth__story-title">
             Good food.
             <br />
             Your kind of routine.
-          </h2>
+          </p>
           <p>Make room for eating well, between everything else on your calendar.</p>
           <div className="auth__routine" aria-hidden="true">
             <div className="auth__routine-top">
@@ -135,7 +162,7 @@ export default function Auth({ mode }) {
           </Link>
           <ThemeControl />
         </div>
-        <div className="auth__form-wrap">
+        <div className="auth__form-wrap" id="auth-form" tabIndex={-1}>
           <div className="auth__tabs" aria-label="Account access">
             <Link
               to={ROUTES.LOGIN}
@@ -203,9 +230,13 @@ export default function Auth({ mode }) {
                 </button>
               </div>
               {signup && (
-                <p className="auth__hint" id="password-hint">
-                  Use at least 12 characters. A few memorable words work well.
-                </p>
+                <PasswordMeter
+                  id="password-hint"
+                  password={form.password}
+                  email={form.email}
+                  name={form.name}
+                  hideTips={Boolean(fields.password)}
+                />
               )}
               {signup &&
                 field('confirmPassword', 'Confirm password', {
@@ -231,9 +262,15 @@ export default function Auth({ mode }) {
               {signup ? 'Sign in' : 'Create an account'}
             </Link>
           </p>
+          {/* An account is optional (plan task H1): everything works as a guest. */}
+          <p className="auth__guest">
+            <Link to={destination}>
+              Continue without an account <AppIcon name="arrow" size={16} />
+            </Link>
+          </p>
           <p className="auth__storage-note">
-            Your account works across devices. For now, nutrition profiles, schedules, and food logs
-            stay in the browser where you save them.
+            You can sign in on any device, but your food log, profile, schedule, notes and other
+            entries stay in the browser where you add them. They do not sync between devices yet.
           </p>
         </div>
         <p className="auth__panel-footer">Your campus. Your pace.</p>

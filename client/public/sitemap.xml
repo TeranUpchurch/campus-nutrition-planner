@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Public pages (plan task Q10). Personal data lives in each browser, so these pages
+     have the same content for every visitor until they choose a school or log food. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://campus-nutrition.netlify.app/</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/dining</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/meal-plan</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/log</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/schedule</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/trends</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/help</loc></url>
+  <url><loc>https://campus-nutrition.netlify.app/about</loc></url>
+</urlset>

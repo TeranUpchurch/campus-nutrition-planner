@@ -20,23 +20,21 @@ function Navbar() {
           <AppIcon name="leaf" size={30} />
         </NavLink>
         <nav className="navbar__nav" aria-label="Main">
-          {NAV_LINKS.map(({ to, label, end, icon }) => (
+          {NAV_LINKS.map(({ to, label, shortLabel = label, end, icon }) => (
+            // No aria-label: the visible label names the link. CSS shows exactly one
+            // of the two spans per breakpoint, so the accessible name always matches
+            // the text on screen (WCAG 2.5.3 label in name).
             <NavLink
               key={to}
               to={to}
               end={end}
-              aria-label={label}
               className={({ isActive }) =>
                 isActive ? 'navbar__link navbar__link--active' : 'navbar__link'
               }
             >
               <AppIcon name={icon} size={21} />
-              <span className="navbar__label" aria-hidden="true">
-                {label}
-              </span>
-              <span className="navbar__mobile-label" aria-hidden="true">
-                {label === 'Campus Dining' ? 'Dining' : label}
-              </span>
+              <span className="navbar__label">{label}</span>
+              <span className="navbar__mobile-label">{shortLabel}</span>
             </NavLink>
           ))}
         </nav>

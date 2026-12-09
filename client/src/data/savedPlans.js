@@ -1,5 +1,6 @@
 import { readSavedPlan } from './planning.js'
-import { datedPlanKey, weekDates } from '../../../shared/planningWeek.js'
+import { datedPlanKey, planWindowDates } from '../../../shared/planningWeek.js'
+import { saveFailureMessage } from './storageSpace.js'
 
 export function planNeedsRefresh(plan, input, changedMenuId) {
   return (
@@ -20,7 +21,7 @@ export function automaticPlanDays(upcoming, selectedDate, inputs, savedByDate, c
 
 export function loadWeekPlans(storage, baseKey, today) {
   return Object.fromEntries(
-    weekDates(today).map((date) => {
+    planWindowDates(today).map((date) => {
       try {
         const raw = storage.getItem(datedPlanKey(baseKey, date)) ?? storage.getItem(baseKey)
         return [date, readSavedPlan(raw, date)]
@@ -41,11 +42,13 @@ export function storeDatedPlan(storage, baseKey, plan) {
   try {
     storage.setItem(datedPlanKey(baseKey, plan.date), JSON.stringify(plan))
     return { plan, warning: '' }
-  } catch {
+  } catch (error) {
     return {
       plan,
-      warning:
+      warning: saveFailureMessage(
+        error,
         'This plan could not be saved in your browser. It will be lost when you leave this page.',
+      ),
     }
   }
 }

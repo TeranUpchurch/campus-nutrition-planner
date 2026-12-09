@@ -9,15 +9,23 @@
  * - `goalNote` (optional) becomes the row's `title` tooltip for units like
  *   "mg NE" or "mcg DFE" that need explaining.
  *
+ * Rendered inside a list item (`<li>`): each row holds a label, a value and a
+ * progress bar, which a description list (`<dl>`) does not allow.
+ *
  * Props accept raw numbers; formatting keeps fractional amounts when needed so
- * "120 g" stays clean while "0.7 mg" keeps its precision.
+ * "120 g" stays clean while "0.7 mg" and "0.0024 mg" keep their precision.
  */
 import { getProgressFraction } from '@/data/nutrients'
 import './NutrientProgressRow.css'
+import { formatNumber } from '@/utils/format'
 
+// 2 decimals, like the Dashboard's stat cards ("0.93 g", not "0.9324 g"), but 3
+// significant digits for small amounts so "0.0024 mg" keeps its meaning.
 function formatAmount(amount) {
   if (!Number.isFinite(amount)) return '0'
-  return amount.toLocaleString('en-US', { maximumFractionDigits: 4 })
+  return Math.abs(amount) >= 0.1 || amount === 0
+    ? formatNumber(amount, { maximumFractionDigits: 2 })
+    : formatNumber(amount, { maximumSignificantDigits: 3 })
 }
 
 function NutrientProgressRow({ id, label, value, unit, goal, goalNote, known = true }) {
@@ -31,8 +39,8 @@ function NutrientProgressRow({ id, label, value, unit, goal, goalNote, known = t
       title={goalNote ?? undefined}
     >
       <div className="nutrient-row__top">
-        <dt className="nutrient-row__label">{label}</dt>
-        <dd className="nutrient-row__value">
+        <span className="nutrient-row__label">{label}</span>
+        <span className="nutrient-row__value">
           {known ? formatAmount(value) : '—'}{' '}
           {hasGoal ? (
             <>
@@ -42,7 +50,7 @@ function NutrientProgressRow({ id, label, value, unit, goal, goalNote, known = t
           ) : (
             <span className="nutrient-row__unit">{unit}</span>
           )}
-        </dd>
+        </span>
       </div>
       {!known ? (
         <p className="nutrient-row__no-goal">Not listed for your logged foods</p>

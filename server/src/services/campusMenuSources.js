@@ -159,6 +159,12 @@ function parseDavis(html, school, date) {
       ? null
       : new Date(weekStart.getTime() + index * 86400000).toISOString().slice(0, 10)
   })
+  // UC Davis publishes only the current Sunday-Saturday week, and some days (often
+  // weekends) have no items. Offer only days with a published menu (issue 86); the
+  // client still adds the chosen date, which then shows "No menu published".
+  const published = dates.filter(
+    (value, index) => value && $(tabs[index]).find('a.nutrition-panel').length > 0,
+  )
   const day = $(tabs[dates.indexOf(date)] ?? [])
   const meals = day
     .find('.dcMenuListing > div')
@@ -223,7 +229,7 @@ function parseDavis(html, school, date) {
     })
     .get()
     .filter((meal) => meal.stations.length)
-  return menu(school, date, school.cafe.sourceUrl, dates.filter(Boolean), meals)
+  return menu(school, date, school.cafe.sourceUrl, published, meals)
 }
 
 function parseTexas(data, school, date) {
@@ -378,15 +384,13 @@ async function loadHarvard(school, date, fetchPage) {
             })
             .get()
             .filter(Boolean)
-          stations
-            .at(-1)
-            .items.push(
-              item(code || String(index), name, {
-                detailUrl,
-                labels,
-                nutrition: nutritionRows([serving]),
-              }),
-            )
+          stations.at(-1).items.push(
+            item(code || String(index), name, {
+              detailUrl,
+              labels,
+              nutrition: nutritionRows([serving]),
+            }),
+          )
         }
       })
       return period(name, stations)

@@ -8,25 +8,28 @@ recurring schedule, and foods logged on that date.
 
 1. Save a complete nutrition profile and select Pacific in Campus Dining.
 2. Add schedule events if needed. An empty schedule is allowed.
-3. Open **Meal Plan** from the navigation or the dashboard. Opening either page
-   automatically plans today first, then fills in the rest of the current week.
+3. Open **Meal Plan** from the navigation or the dashboard. Meal Plan plans the
+   day on screen automatically. Other days are planned when you open them, or all
+   at once with **Plan all 7 days**. The Dashboard does not start planning.
 4. Review foods, published serving sizes, locations, and suggested eating times.
    Swap a meal, edit portions, or keep a meal during regeneration.
 5. Choose **Review & log**, select what was actually eaten, adjust actual
    portions, and save. Only saved food contributes to consumed totals.
 6. Log food from the planner or from **Log Food**. The plan automatically
    updates the remaining suggestions for the affected date when you return to
-   Meal Plan or the dashboard. **Refresh this day** is available to retry or
+   Meal Plan. **Refresh this day** is available to retry or
    check again.
 
 ## Weekly meals and schedule
 
-Choose **This week** to see the plans generated automatically for today
-through Sunday. Each date uses its own menu, intake, and recurring weekday
+Choose **Next 7 days** to see saved plans for today and the six days after it
+(a rolling week, so on a Saturday it shows next week too). Earlier days of this
+calendar week that have a saved plan are under **Earlier this week**; days not
+planned yet say "No plan yet". **Plan all 7 days** plans them. Each date uses its own menu, intake, and recurring weekday
 events. Earlier saved days remain visible. Dates without published eligible
 foods show plan notes. Generation runs one day at a time and shows progress.
 **Stop** retains completed days. Errors appear per day alongside any saved
-plan. **Refresh this week** is available for a manual update.
+plan. **Refresh all 7 days** is available for a manual update.
 
 Choose **Meals** for the seven daily summaries, or **Schedule** for a combined
 calendar of suggested meals, classes, work, workouts, and other events.
@@ -48,7 +51,7 @@ logging becomes available on that campus date. Planning never writes food logs.
 
 Plans remain browser-local and separated by account and date. Existing
 single-day saved plans still load. Refreshing or switching between Today,
-This week, and a day restores the relevant saved plans. Storage failures
+Next 7 days, and a day restores the relevant saved plans. Storage failures
 keep the in-memory plan visible with an explicit warning. Changes to the
 profile, schedule, intake, settings, or the checked menu trigger regeneration
 for affected dates. The weekly meals and calendar immediately exclude meal
@@ -66,6 +69,10 @@ AI_MODEL=claude-sonnet-5-5
 AI_TIMEOUT_MS=4500
 AI_DAILY_REQUEST_LIMIT=100
 ```
+
+Optional time budgets: `PLAN_MENU_TIMEOUT_MS` (default 6500, menu fetch; a slow
+source returns 504) and `PLAN_TOTAL_BUDGET_MS` (default 9000, the whole request;
+AI is skipped and the menu-based plan returned when less than 300 ms remain).
 
 Put your real value after the key's equals sign locally. Do not paste it into
 the client, a VITE_ variable, a screenshot, a chat, or a committed file.
@@ -121,8 +128,13 @@ checks before deployment.
 
 ## Limits and performance
 
-The public generation endpoint allows 12 requests per IP per minute. A full
-week uses up to seven individual requests, with no automatic retries. Paid AI
+Finished plans are cached on the server for 2 minutes, keyed by a hash of the
+normalised request (and, for AI plans, the account). A repeat of the same request
+is answered from the cache and does not count against the generation limit: 12
+plans per IP per minute, after a 60-per-minute limit on all requests. AI plans
+that fell back to the menu-only planner are not cached, so AI is tried again. A
+full week uses up to seven individual requests, with no automatic retries. Only
+the day on screen is planned automatically (plan task R6). Paid AI
 requires the existing account session and allows 30 requests per account per
 hour. Provider calls have two concurrent slots and a configurable daily cap
 (default 100 attempts). AI limits are process-local, reset on restart, and

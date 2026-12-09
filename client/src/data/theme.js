@@ -1,4 +1,4 @@
-export const THEME_STORAGE_KEY = 'cnp.theme.v1'
+const THEME_STORAGE_KEY = 'cnp.theme.v1'
 
 const systemTheme = window.matchMedia('(prefers-color-scheme: dark)')
 const listeners = new Set()

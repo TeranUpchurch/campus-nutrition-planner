@@ -1,2 +1,11 @@
 /api/*  https://campus-nutrition-app.onrender.com/api/:splat  200
+# Existing files are always served first. A missing build asset (for example an old
+# tab asking for a file from a previous deploy) gets a real 404, not the app shell,
+# which would fail with "Unexpected token <" (AGENT_NOTES issue 67).
+/assets/*  /404.html  404
+# Files that only exist in the repository (never in the build) also get a real 404,
+# so scanners do not report the app shell as a leaked .env or .git (issue 67).
+/.env  /404.html  404
+/.git/*  /404.html  404
+/package.json  /404.html  404
 /*      /index.html                                          200

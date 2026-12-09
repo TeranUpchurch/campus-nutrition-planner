@@ -1,0 +1,7 @@
+# Reviewed false positives for the CI "Secret scan" (docs/SECURITY.md). One line per
+# finding fingerprint, each with the reason. Never add a real secret here: rotate it.
+# Storage key names (cnp.<name>.v1) are allowed by .gitleaks.toml instead.
+
+# A deliberately weak test password ('qwertyuiop123') that sign-up must refuse
+# (plan task S8); the generic-api-key rule matches `password: '...'`.
+fcc0ad32dc8ed270deb6ac8c471f8c891b41fd5c:server/tests/auth.test.js:generic-api-key:176

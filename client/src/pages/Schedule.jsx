@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import {
   EVENT_TYPES,
   WEEKDAYS,
@@ -9,7 +9,9 @@ import {
   validateScheduleEvent,
 } from '@/data/schedule'
 import { useSchedule } from '@/hooks/useSchedule'
+import { useToast } from '@/hooks/useToast'
 import './Schedule.css'
+import { t } from '@/i18n'
 
 function FieldError({ field, errors }) {
   if (!errors[field]) return null
@@ -21,7 +23,14 @@ function FieldError({ field, errors }) {
 }
 
 function Schedule() {
-  const { events, storageWarning, saveEvent, deleteEvent } = useSchedule()
+  const { events, storageWarning, saveEvent, deleteEvent, restoreEvent } = useSchedule()
+  const { showToast } = useToast()
+  // Undo runs after later renders; it must restore into the current list, not the
+  // one from when the event was deleted (same pattern as Log Food's undo).
+  const restoreRef = useRef(restoreEvent)
+  useLayoutEffect(() => {
+    restoreRef.current = restoreEvent
+  })
   const [form, setForm] = useState(emptyScheduleEvent)
   const [errors, setErrors] = useState({})
   const [status, setStatus] = useState('')
@@ -75,10 +84,21 @@ function Schedule() {
     titleInput.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
 
+  // Deleting removes the event from every day it repeats on, so it can be undone
+  // from the toast (AGENT_NOTES issue 99) instead of asking for confirmation first.
   const handleDelete = (event) => {
+    const index = events.findIndex((item) => item.id === event.id)
     const persisted = deleteEvent(event.id)
     if (form.id === event.id) resetForm()
-    setStatus(`${event.title} removed from all its scheduled days${persisted ? ' and saved' : ''}.`)
+    setStatus('')
+    showToast({
+      message: t(persisted ? 'schedule.removedSaved' : 'schedule.removed', { title: event.title }),
+      actionLabel: t('toast.undo'),
+      onAction: () => {
+        restoreRef.current(event, index)
+        showToast({ message: t('schedule.restored', { title: event.title }) })
+      },
+    })
   }
 
   return (
@@ -234,9 +254,7 @@ function Schedule() {
         <section className="schedule__week" aria-labelledby="week-heading">
           <div className="schedule__week-header">
             <h3 id="week-heading">Your week</h3>
-            <span className="schedule__count">
-              {events.length} {events.length === 1 ? 'event' : 'events'}
-            </span>
+            <span className="schedule__count">{t('count.events', { count: events.length })}</span>
           </div>
           {events.length === 0 && (
             <p className="schedule__empty">

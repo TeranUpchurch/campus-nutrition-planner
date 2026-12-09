@@ -1,0 +1,93 @@
+/* Toast (plan task U9): one message pinned to the bottom of the screen. */
+
+.toast-region {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: max(24px, env(safe-area-inset-bottom));
+  z-index: 30; /* above the navbar (20), below the skip link (100) */
+  display: flex;
+  justify-content: center;
+  padding: 0 16px;
+  pointer-events: none;
+}
+
+/* Closed, the card is an empty live region with no box. */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: min(560px, 100%);
+}
+
+.toast--open {
+  pointer-events: auto;
+  padding: 4px 4px 4px 18px;
+  border-radius: 16px;
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 8px 30px rgb(32 31 35 / 22%);
+  animation: toast-in 160ms ease-out;
+}
+
+.toast__message {
+  margin: 0;
+  flex: 1;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+
+.toast__action,
+.toast__dismiss {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.toast__action {
+  padding: 0 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.toast__dismiss {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.toast__action:hover,
+.toast__dismiss:hover {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+.toast__action:focus-visible,
+.toast__dismiss:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -4px;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Phones: sit just above the bottom navigation bar. */
+@media (max-width: 700px) {
+  .toast-region {
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 90px);
+  }
+}
+
+@media print {
+  .toast-region {
+    display: none;
+  }
+}

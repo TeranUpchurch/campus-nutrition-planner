@@ -24,7 +24,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   letter-spacing: 0.04em;
   margin: 0 0 6px;
   color: var(--muted);
@@ -43,7 +43,7 @@
 }
 .app__description {
   margin: 0;
-  font-size: 13px;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 .app__header-actions {
@@ -56,7 +56,7 @@
 }
 .account-control {
   position: relative;
-  font-size: 12px;
+  font-size: 0.75rem;
 }
 .account-control__user {
   display: flex;
@@ -80,12 +80,13 @@
   color: var(--text-heading);
 }
 .account-control button {
+  white-space: nowrap;
   cursor: pointer;
   border: 0;
   background: transparent;
   color: var(--accent);
   padding: 10px 6px;
-  font-size: 12px;
+  font-size: 0.75rem;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -104,19 +105,6 @@
 .account-control__signin:hover {
   background: var(--accent-hover);
 }
-.account-control__error {
-  position: absolute;
-  right: 0;
-  top: 100%;
-  z-index: 30;
-  width: min(300px, 80vw);
-  padding: 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: var(--shadow);
-  color: var(--danger);
-}
 .app__food-search {
   display: flex;
   align-items: center;
@@ -128,10 +116,18 @@
   color: var(--muted);
   background: var(--surface);
   text-decoration: none;
-  font-size: 12px;
+  font-size: 0.75rem;
+}
+/* One line only: the pill must not grow taller than the buttons beside it (issue 19). */
+.app__food-search-label {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .app__search-arrow {
   display: grid;
+  flex: none;
   place-items: center;
   width: 34px;
   height: 34px;
@@ -166,7 +162,7 @@
 #main-content:focus {
   outline: none;
 }
-.app__workspace :is(.dashboard, .dining, .schedule, .profile, .log-food, .placeholder-page) {
+.app__workspace :is(.dashboard, .dining, .schedule, .profile, .log-food, .not-found) {
   width: 100%;
   max-width: none;
   margin: 0;
@@ -179,15 +175,13 @@
     .schedule__title,
     .schedule__lede,
     .profile__title,
-    .profile__lede,
-    .log-food__title,
-    .placeholder-page__title
+    .profile__lede
   ) {
   display: none;
 }
 .app__footer {
   margin-top: 36px;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }
 .app__footer-inner {
@@ -203,6 +197,7 @@
   min-height: 0;
 }
 .app__workspace:has(.planner--schedule) {
+  height: 100vh; /* fallback: browsers without dynamic viewport units */
   height: 100dvh;
   min-height: 0;
   padding-top: 16px;
@@ -225,20 +220,6 @@
   flex-direction: column;
   min-height: 0;
 }
-.app__skip-link {
-  position: fixed;
-  top: 12px;
-  left: 12px;
-  padding: 12px 18px;
-  background: var(--primary);
-  color: var(--on-primary);
-  border-radius: 12px;
-  z-index: 100;
-  transform: translateY(-200%);
-}
-.app__skip-link:focus {
-  transform: translateY(0);
-}
 @media (max-width: 1100px) {
   .app__food-search {
     width: 215px;
@@ -254,9 +235,13 @@
   }
   .app__header-actions {
     width: 100%;
+    flex-wrap: nowrap;
   }
   .app__food-search {
-    width: 260px;
+    /* Shrinks instead of wrapping the row (plan task H9). */
+    flex: 0 1 260px;
+    width: auto;
+    min-width: 0;
   }
 }
 @media (max-width: 700px) {
@@ -269,7 +254,7 @@
     margin-bottom: 24px;
   }
   .app__heading h1 {
-    font-size: 30px;
+    font-size: 1.875rem;
   }
   .app__description {
     max-width: 38ch;
@@ -283,7 +268,7 @@
   }
   .app__footer-inner {
     flex-wrap: wrap;
-    font-size: 10px;
+    font-size: var(--text-xs);
   }
   .app__workspace:has(.planner--schedule) {
     padding-bottom: calc(86px + max(12px, env(safe-area-inset-bottom)));
@@ -298,4 +283,134 @@
   .app__workspace:has(.planner--schedule) :is(.app__food-search, .app__header-button) {
     display: none;
   }
+}
+/* Phones: keep the header actions on one row (AGENT_NOTES issue 54, plan task H9).
+   The signed-in name is hidden visually but still read by screen readers; the
+   initial in the avatar and the name's tooltip still show who is signed in. */
+@media (max-width: 700px) {
+  .app__header-actions {
+    flex-wrap: wrap; /* fallback for very long account names or large text */
+    gap: 6px;
+  }
+  .account-control__name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+@media (max-width: 360px) {
+  .app__header-actions {
+    gap: 5px;
+  }
+  .account-control__signin {
+    padding-inline: 14px;
+  }
+  .app__header-button {
+    width: 44px;
+    height: 44px;
+  }
+}
+.app__footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+.app__footer-links a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--text);
+}
+@media (max-width: 600px) {
+  .app__footer-inner {
+    flex-wrap: wrap;
+  }
+}
+
+/* The moment a page's code is downloading (usually too short to see). */
+.page-loading {
+  display: grid;
+  place-items: center;
+  min-height: 40vh;
+}
+.page-loading__text {
+  font-size: 0.875rem;
+  color: var(--muted);
+  animation: page-loading-in 0.2s 0.3s both;
+}
+@keyframes page-loading-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-loading__text {
+    animation: none;
+  }
+}
+
+/* Sign out, with the choice to remove this account's entries (plan task S17). */
+.sign-out-dialog {
+  width: min(26rem, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.sign-out-dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+.sign-out-dialog h2 {
+  margin: 0 0 14px;
+  font-size: 1.125rem;
+  color: var(--text-heading);
+}
+.sign-out-dialog__check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-size: 0.875rem;
+  color: var(--text-heading);
+  cursor: pointer;
+}
+.sign-out-dialog__check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.sign-out-dialog__note {
+  margin: 8px 0 18px;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+.sign-out-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sign-out-dialog__actions button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--border-control);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+.sign-out-dialog__actions .sign-out-dialog__primary {
+  border-color: transparent;
+  background: var(--primary);
+  color: var(--on-primary);
 }

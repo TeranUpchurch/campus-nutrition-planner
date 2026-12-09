@@ -10,13 +10,17 @@ const {
   finishPlan,
 } = require('../../../shared/planner.js')
 const ApiError = require('../utils/ApiError')
+const env = require('../config/env')
+
+// Below this much remaining time an AI call cannot finish usefully, so skip it.
+const MIN_AI_TIME_MS = 300
 
 async function within(promise, milliseconds) {
   let timer
   try {
     return await Promise.race([
       promise,
-      new Promise((resolve, reject) => {
+      new Promise((_, reject) => {
         timer = setTimeout(
           () =>
             reject(
@@ -24,7 +28,6 @@ async function within(promise, milliseconds) {
             ),
           milliseconds,
         )
-        void resolve
       }),
     ])
   } finally {
@@ -36,6 +39,8 @@ function createPlanningService({
   loadMenu = getDiningMenu,
   ai = createClaudePlanner(),
   now = () => new Date(),
+  menuTimeoutMs = env.PLAN_MENU_TIMEOUT_MS,
+  totalBudgetMs = env.PLAN_TOTAL_BUDGET_MS,
 } = {}) {
   return {
     aiEnabled: ai.enabled,
@@ -45,19 +50,21 @@ function createPlanningService({
         ? DINING_SCHOOLS[raw.schoolId]
         : DINING_SCHOOLS.pacific
       const context = normalizePlanningContext(raw, campusDate(now(), school.timezone))
-      const menu = await within(loadMenu(context.schoolId, context.date), 6500)
+      const menu = await within(loadMenu(context.schoolId, context.date), menuTimeoutMs)
       const prepared = preparePlan(context, menu, { now: now() })
       let meals = prepared.meals
       let mode = 'rules'
+      // With AI off on the server, say nothing: students should never see server
+      // configuration (AGENT_NOTES issue 53).
       let notice = !ai.enabled
-        ? 'AI is not configured yet. Your plan was created using the published menu and your nutrition goals.'
+        ? ''
         : !allowAI
           ? 'Your plan uses the published menu and your goals. Sign in and turn on AI for Claude recommendations.'
           : ''
       if (allowAI && ai.enabled && prepared.meals.some((meal) => !meal.kept)) {
-        const remainingMs = 9000 - (Date.now() - started)
+        const remainingMs = totalBudgetMs - (Date.now() - started)
         try {
-          if (remainingMs < 300) throw new Error('AI_DEADLINE')
+          if (remainingMs < MIN_AI_TIME_MS) throw new Error('AI_DEADLINE')
           const response = await ai.select(aiPlanningContext(prepared), {
             signal,
             deadlineMs: remainingMs,

@@ -49,15 +49,19 @@
 
 .profile__field {
   display: grid;
+  /* One column that never grows past the card, whatever the label row needs. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   align-content: start;
   font-size: 0.95rem;
   min-width: 0;
 }
 
-.profile__field input,
+.profile__field input:not([type='radio'], [type='checkbox']),
 .profile__field select {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -77,6 +81,7 @@
 
 .profile__label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
@@ -166,6 +171,12 @@
   margin: var(--space-2) 0 0;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.profile__field-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
 }
 
 .profile__error {
@@ -269,4 +280,76 @@
   .profile__preview-list {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Link to the optional weight log (plan task M10). */
+.profile__weight-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 0.8125rem;
+  color: var(--accent);
+}
+
+/* "Your data": download a JSON copy. */
+.profile__data {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.profile__data h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.profile__data p {
+  margin: 0;
+  max-width: 60ch;
+  font-size: 0.875rem;
+}
+.profile__data .profile__reset {
+  min-height: 44px;
+}
+
+/* Account controls (plan task S7). */
+.profile__account h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--text-heading);
+}
+.profile__account-form,
+.profile__account-sync,
+.profile__account-everywhere {
+  display: grid;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 28rem;
+}
+.profile__account-sync,
+.profile__account-everywhere {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  max-width: 60ch;
+}
+.profile__account-sync .profile__reset {
+  justify-self: start;
+}
+.profile__account-form .password-meter {
+  margin: -6px 0 0;
+}
+.profile__account-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.profile__account-confirm p {
+  flex-basis: 100%;
+  font-weight: 500;
+  color: var(--text-heading);
 }

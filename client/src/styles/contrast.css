@@ -1,0 +1,47 @@
+/*
+ * High-contrast support (AGENT_NOTES issue 80).
+ *
+ * forced-colors (Windows Contrast themes): the browser replaces our colours
+ * with system colours and drops backgrounds, so a selected tab, toggle or nav
+ * link shown only by its fill becomes indistinguishable. Every such control in
+ * the app exposes its state with aria-pressed / aria-current / aria-selected,
+ * so one rule paints the selected one with the system Highlight colours.
+ */
+@media (forced-colors: active) {
+  :is(button, a, [role='option']):is(
+      [aria-pressed='true'],
+      [aria-current='page'],
+      [aria-selected='true']
+    ):not(.navbar__brand) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+
+  /* Pill groups lose their fill; outline the options so they read as buttons. */
+  :is(.planner__views, .profile__unit-toggle, .auth__tabs, .log-food__source-toggle)
+    :is(button, a) {
+    border: 1px solid ButtonText;
+  }
+
+  /* Disabled buttons keep a visible outline. */
+  button:disabled {
+    border: 1px solid GrayText;
+    color: GrayText;
+  }
+}
+
+/*
+ * prefers-contrast: more (macOS/iOS "Increase contrast", and others): keep our
+ * palette but raise secondary text to the body colour and make borders solid.
+ */
+@media (prefers-contrast: more) {
+  :root,
+  :root[data-theme='dark'] {
+    --muted: var(--text-heading);
+    --text: var(--text-heading);
+    --border: var(--text-heading);
+    --border-control: var(--text-heading);
+  }
+}

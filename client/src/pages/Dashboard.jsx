@@ -1,58 +1,58 @@
 import { useMemo } from 'react'
-import { Link, useOutletContext } from 'react-router-dom'
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
+import DayNavigator from '@/components/DayNavigator'
+import WaterTracker from '@/components/WaterTracker'
 import MealCard from '@/components/MealCard'
+import NutritionStat from '@/components/NutritionStat'
 import MicronutrientSection from '@/components/MicronutrientSection'
 import NutritionSummary from '@/components/NutritionSummary'
 import ProfileSummary from '@/components/ProfileSummary'
-import { MEALS, entriesForDate, formatAmount, summarizeFoodLog } from '@/data/foodLog'
+import GetStarted from '@/components/GetStarted'
+import { MEALS, entriesForDate, summarizeFoodLog } from '@/data/foodLog'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useProfile } from '@/hooks/useProfile'
-import { buildMacroSections, buildNutrientSections, getProgressFraction } from '@/data/nutrients'
+import { loggingMessage } from '@/data/streaks'
+import { exerciseTotals } from '@/data/exercise'
+import { useExercise } from '@/hooks/useExercise'
+import { useNotes } from '@/hooks/useNotes'
+import { exerciseTotalText } from '@/components/logFood/exerciseText'
+import { foodCountsByDay, isLoggableDay, logDayFromParam, shortDayName } from '@/data/logDay'
+import { buildMacroSections, buildNutrientSections } from '@/data/nutrients'
 import { personalizedGoals } from '@/data/requirements'
 import { ROUTES } from '@/utils/navigation'
 import './Dashboard.css'
-
-const STAT_ICONS = { calories: 'flame', protein: 'protein', carbs: 'grain', fat: 'drop' }
-
-function NutritionStat({ item }) {
-  const fraction = getProgressFraction(item.value, item.goal)
-  const percent =
-    item.known && Number.isFinite(item.goal) && item.goal > 0
-      ? Math.round((item.value / item.goal) * 100)
-      : null
-  return (
-    <article
-      className={`dashboard__stat dashboard__stat--${item.id}`}
-      aria-label={`${item.label} overview`}
-    >
-      <div className="dashboard__stat-heading">
-        <span className="dashboard__stat-icon">
-          <AppIcon name={STAT_ICONS[item.id]} size={19} />
-        </span>
-        <h2>{item.label}</h2>
-      </div>
-      <p className="dashboard__stat-value">
-        {item.known ? formatAmount(item.value) : '—'}
-        <span>{item.unit}</span>
-      </p>
-      <div className="dashboard__stat-footer">
-        <span>
-          of {item.goal?.toLocaleString() ?? '-'} {item.unit}
-        </span>
-        {percent !== null && <span className="dashboard__stat-percent">{percent}%</span>}
-      </div>
-      <div className="dashboard__stat-meter" aria-hidden="true">
-        <span style={{ width: `${fraction * 100}%` }} />
-      </div>
-    </article>
-  )
-}
+import { t } from '@/i18n'
 
 function Dashboard() {
   const { profile } = useProfile()
   const { entries, storageWarning } = useFoodLog()
-  const { today: date } = useOutletContext()
+  const { today } = useOutletContext()
+  // Any past day can be reviewed (plan task M3). The day lives in the address
+  // (`/?date=2026-12-05`), replaced rather than pushed; today is the default.
+  const [params, setParams] = useSearchParams()
+  const paramDate = params.get('date')
+  const date = useMemo(() => logDayFromParam(paramDate, today), [paramDate, today])
+  const { notes } = useNotes()
+  const isToday = date === today
+  const changeDay = (next) => {
+    if (!isLoggableDay(next, today)) return
+    setParams(
+      (current) => {
+        const updated = new URLSearchParams(current)
+        if (next === today) updated.delete('date')
+        else updated.set('date', next)
+        return updated
+      },
+      { replace: true },
+    )
+  }
+  const foodCounts = useMemo(() => foodCountsByDay(entries), [entries])
+  const { items: activities } = useExercise()
+  const activity = exerciseTotals(activities, date)
+  // Shown for today only; never anything about a run that ended (plan task M12).
+  const logging = useMemo(() => loggingMessage(entries, today), [entries, today])
+  const day = shortDayName(date, today)
   const dayEntries = useMemo(() => entriesForDate(entries, date), [entries, date])
   const summary = useMemo(() => summarizeFoodLog(dayEntries), [dayEntries])
   const markKnown = (sections) =>
@@ -87,9 +87,50 @@ function Dashboard() {
       <div className="dashboard__overview-heading">
         <h2>Daily overview</h2>
         <span className="dashboard__sample">
-          {dayEntries.length} {dayEntries.length === 1 ? 'food logged' : 'foods logged'}
+          {t('count.foodsLogged', { count: dayEntries.length })}
         </span>
       </div>
+      {isToday && <GetStarted />}
+      <div className="dashboard__day-row">
+        <section className="dashboard__day" aria-label={t('dashboard.dayRegion')}>
+          <DayNavigator
+            id="dashboard-date"
+            label={t('logDay.dashboardLabel')}
+            date={date}
+            today={today}
+            onChange={changeDay}
+            foodCounts={foodCounts}
+          />
+        </section>
+        <WaterTracker date={date} today={today} id="dashboard-water" />
+      </div>
+      {isToday && logging && (
+        <p className="dashboard__streak">
+          <AppIcon name="leaf" size={16} />
+          {logging.kind === 'welcome'
+            ? t('streak.welcome')
+            : logging.loggedToday
+              ? t('streak.run', { count: logging.days })
+              : t('streak.runThroughYesterday', { count: logging.days })}
+        </p>
+      )}
+      {activity.count > 0 && (
+        <p className="dashboard__streak">
+          <AppIcon name="activity" size={16} />
+          <span>
+            {t('dashboard.activity', { total: exerciseTotalText(activity) })} {t('exercise.note')}
+          </span>
+        </p>
+      )}
+      {notes[date] && (
+        <p className="dashboard__streak dashboard__note">
+          <AppIcon name="log" size={16} />
+          <span>
+            <span className="dashboard__note-label">{t('dashboard.note')}</span> {notes[date]}{' '}
+            <Link to={`${ROUTES.LOG}?date=${date}`}>{t('dashboard.editNote')}</Link>
+          </span>
+        </p>
+      )}
       {storageWarning && (
         <p className="dashboard__intake-note" role="alert">
           {storageWarning}
@@ -102,30 +143,35 @@ function Dashboard() {
       </section>
       {dayEntries.length > 0 && (
         <p className="dashboard__intake-note">
-          Totals include known nutrition from today's food log. Unlisted amounts are excluded.
+          {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
         </p>
       )}
       <ProfileSummary profile={profile} />
       <div className="dashboard__main">
         <section className="dashboard__meal-panel" aria-labelledby="meals-heading">
           <div className="dashboard__panel-heading">
-            <h2 id="meals-heading">Today's meals</h2>
-            <Link to={ROUTES.LOG}>
+            <h2 id="meals-heading">
+              {isToday ? t('dashboard.mealsToday') : t('dashboard.mealsDay', { day })}
+            </h2>
+            <Link to={isToday ? ROUTES.LOG : `${ROUTES.LOG}?date=${date}`}>
               Log food <AppIcon name="arrow" size={15} />
             </Link>
           </div>
-          <p className="dashboard__panel-note">Foods you've logged today</p>
+          <p className="dashboard__panel-note">
+            {isToday ? t('dashboard.mealsNoteToday') : t('dashboard.mealsNoteDay', { day })}
+          </p>
           <div className="dashboard__meals">
             {MEALS.map((meal) => (
               <MealCard
                 key={meal.id}
+                date={isToday ? undefined : date}
                 meal={{
                   ...meal,
                   foods: dayEntries
                     .filter((entry) => entry.meal === meal.id)
                     .map(
                       (entry) =>
-                        `${entry.name} · ${formatAmount(entry.servings)} ${entry.servings === 1 ? 'serving' : 'servings'}`,
+                        `${entry.name} · ${t('count.servings', { count: entry.servings })}`,
                     ),
                 }}
               />
@@ -148,6 +194,10 @@ function Dashboard() {
             </Link>
           </div>
           <NutritionSummary items={macroItems} />
+          <Link to={ROUTES.TRENDS} className="dashboard__browse">
+            <span>{t('dashboard.trendsLink')}</span>
+            <AppIcon name="arrow" size={18} />
+          </Link>
         </section>
       </div>
       <section className="dashboard__micros" aria-labelledby="micronutrients-heading">

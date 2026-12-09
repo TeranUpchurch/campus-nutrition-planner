@@ -4,8 +4,11 @@ import { accountStorageKey } from '@/data/accountStorage'
 import {
   SCHEDULE_STORAGE_KEY,
   normalizeScheduleEvent,
+  restoreScheduleEvent,
   validateScheduleEvent,
 } from '@/data/schedule'
+import { newId } from '@/utils/id'
+import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function readStoredSchedule(storageKey) {
   try {
@@ -54,16 +57,21 @@ export function useSchedule() {
 
   const saveEvents = (next) => {
     let persisted = true
+    let failure = null
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
-    } catch {
+      saveWithRoom(storageKey, JSON.stringify(next))
+    } catch (error) {
       persisted = false
+      failure = error
     }
     setSchedule({
       events: next,
       storageWarning: persisted
         ? ''
-        : 'Your changes could not be saved in this browser. They will be lost when you leave this page.',
+        : saveFailureMessage(
+            failure,
+            'Your changes could not be saved in this browser. They will be lost when you leave this page.',
+          ),
     })
     return persisted
   }
@@ -71,7 +79,7 @@ export function useSchedule() {
   const saveEvent = (draft) => {
     const event = normalizeScheduleEvent(draft)
     if (Object.keys(validateScheduleEvent(event)).length > 0) return false
-    if (!event.id) event.id = crypto.randomUUID()
+    if (!event.id) event.id = newId()
     const next = events.some((item) => item.id === event.id)
       ? events.map((item) => (item.id === event.id ? event : item))
       : [...events, event]
@@ -79,6 +87,7 @@ export function useSchedule() {
   }
 
   const deleteEvent = (id) => saveEvents(events.filter((event) => event.id !== id))
+  const restoreEvent = (event, index) => saveEvents(restoreScheduleEvent(events, event, index))
 
-  return { events, storageWarning, saveEvent, deleteEvent }
+  return { events, storageWarning, saveEvent, deleteEvent, restoreEvent }
 }

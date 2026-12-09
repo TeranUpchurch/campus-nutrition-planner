@@ -1,11 +1,4 @@
+# Prettier 3 also skips everything in .gitignore (node_modules, dist, .env, logs).
 .nvmrc
 .npmrc
-node_modules
 package-lock.json
-client/dist
-dist
-coverage
-*.log
-.env
-.env.*
-!.env.example

@@ -2,13 +2,36 @@
 # Dependencies
 # ---------------------------------------------------------------------------
 node_modules/
+.npm/
+*.tgz
 
 # ---------------------------------------------------------------------------
 # Environment / secrets  -> NEVER commit these
 # ---------------------------------------------------------------------------
 .env
 .env.*
+*.env
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+# Personal npm settings can hold an auth token; the tracked root .npmrc has none.
+client/.npmrc
+server/.npmrc
+# Local state of the hosting CLIs (site IDs, tokens)
+.netlify/
+.render/
+
+# ---------------------------------------------------------------------------
+# Student data -> never commit (database exports hold accounts and food logs)
+# ---------------------------------------------------------------------------
+dump/
+*.bson
+*.archive
+server/uploads/
+*.sqlite
+*.sqlite3
 
 # ---------------------------------------------------------------------------
 # Build output
@@ -16,6 +39,7 @@ node_modules/
 dist/
 build/
 client/dist-ssr/
+*.tsbuildinfo
 
 # ---------------------------------------------------------------------------
 # Logs & caches
@@ -30,13 +54,9 @@ pnpm-debug.log*
 .vite/
 .eslintcache
 coverage/
-
-# ---------------------------------------------------------------------------
-# Runtime artifacts (uploads, local dumps)
-# ---------------------------------------------------------------------------
-server/uploads/
-*.sqlite
-*.sqlite3
+.nyc_output/
+# Throwaway MongoDB binaries for the e2e tests (e2e/support/api-server.mjs)
+.cache/
 
 # ---------------------------------------------------------------------------
 # Lockfiles
@@ -45,17 +65,45 @@ server/uploads/
 # ---------------------------------------------------------------------------
 client/package-lock.json
 server/package-lock.json
+shared/package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# ---------------------------------------------------------------------------
+# Playwright (end-to-end test output)
+# ---------------------------------------------------------------------------
+test-results/
+playwright-report/
+blob-report/
+# Saved sign-in state (storageState) holds live session cookies
+.auth/
+
+# ---------------------------------------------------------------------------
+# AI coding assistants (personal settings)
+# ---------------------------------------------------------------------------
+.claude/settings.local.json
+CLAUDE.local.md
 
 # ---------------------------------------------------------------------------
 # Editor / OS
 # ---------------------------------------------------------------------------
 .DS_Store
+._*
 Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
 .idea/
 .vscode/*
 !.vscode/extensions.json
 !.vscode/settings.json
+.history/
 *.suo
 *.njsproj
 *.sln
 *.sw?
+*~
+*.bak
+*.orig
+*.rej
+*.tmp

@@ -12,12 +12,12 @@
   gap: 7px 12px;
 }
 .nutrient-row__label {
-  font-size: 12px;
+  font-size: 0.75rem;
   color: var(--text-heading);
 }
 .nutrient-row__value {
   margin: 0;
-  font-size: 12px;
+  font-size: 0.75rem;
   font-weight: 500;
   color: var(--text-heading);
   white-space: nowrap;
@@ -51,6 +51,6 @@
 }
 .nutrient-row__no-goal {
   margin: 5px 0 0;
-  font-size: 11px;
+  font-size: var(--text-xs);
   color: var(--muted);
 }

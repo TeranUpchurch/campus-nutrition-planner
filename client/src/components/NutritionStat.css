@@ -1,0 +1,113 @@
+/* Calorie and macro cards, shared by the Dashboard and the nutrition report (M6). */
+.dashboard__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+.dashboard__stat {
+  --stat-bg: var(--accent-bg);
+  --stat-color: var(--accent);
+  padding: 20px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.dashboard__stat--protein {
+  --stat-bg: var(--lavender);
+  --stat-color: var(--lavender-strong);
+}
+.dashboard__stat--carbs {
+  --stat-bg: var(--beige);
+  --stat-color: var(--beige-strong);
+}
+.dashboard__stat--fat {
+  --stat-bg: var(--tosca);
+  --stat-color: var(--tosca-strong);
+}
+.dashboard__stat-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.dashboard__stat-heading h2 {
+  margin: 0;
+  font-size: 0.75rem;
+}
+.dashboard__stat-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--stat-color);
+  background: var(--stat-bg);
+}
+.dashboard__stat-value {
+  color: var(--text-heading);
+  font-size: 1.875rem;
+  line-height: 1.2;
+  letter-spacing: -0.04em;
+  margin: 0 0 10px;
+  font-weight: 500;
+}
+.dashboard__stat-value > span {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-left: 7px;
+  letter-spacing: 0;
+  font-weight: 400;
+}
+.dashboard__stat-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+.dashboard__stat-percent {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--stat-bg);
+  color: var(--stat-color);
+  font-size: var(--text-xs);
+}
+.dashboard__stat-meter {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--track);
+  margin-top: 12px;
+  overflow: hidden;
+}
+.dashboard__stat-meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--stat-color);
+}
+@media (max-width: 1050px) {
+  .dashboard__stats {
+    gap: 12px;
+  }
+  .dashboard__stat {
+    padding: 17px;
+  }
+}
+@media (max-width: 850px) {
+  .dashboard__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 400px) {
+  .dashboard__stat {
+    padding: 15px;
+  }
+  .dashboard__stat-value {
+    font-size: 1.6875rem;
+  }
+  .dashboard__stat-heading {
+    gap: 7px;
+  }
+}

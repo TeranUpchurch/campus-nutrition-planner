@@ -1,0 +1,124 @@
+/* Weight log chart (plan task M10): dots for logged weights, a 2 px trend line,
+   a recessive grid, and no colour for direction. */
+.weight-chart {
+  margin: 0;
+}
+.weight-chart__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  color: var(--text);
+}
+.weight-chart__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.weight-chart__key--dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.weight-chart__key--line {
+  width: 16px;
+  height: 2px;
+  background: var(--text-heading);
+}
+.weight-chart__plot {
+  position: relative;
+  height: 200px;
+  margin: 16px 0 0 44px;
+  touch-action: pan-y;
+}
+.weight-chart__grid span {
+  position: absolute;
+  left: -44px;
+  right: 0;
+  border-top: 1px solid var(--border);
+  font-size: 0.6875rem;
+  line-height: 0;
+  color: var(--muted);
+}
+.weight-chart__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.weight-chart__plot polyline {
+  fill: none;
+  stroke: var(--text-heading);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.weight-chart__days,
+.weight-chart__axis {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.weight-chart__days {
+  position: absolute;
+  inset: 0;
+}
+.weight-chart__days li {
+  position: relative;
+}
+.weight-chart__days li.is-active {
+  background: var(--accent-tint);
+  border-radius: 4px;
+}
+.weight-chart__dot {
+  position: absolute;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, 50%);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.weight-chart__axis {
+  margin-left: 44px;
+  padding-top: 6px;
+  font-size: 0.6875rem;
+  color: var(--muted);
+  text-align: center;
+  white-space: nowrap;
+}
+.weight-chart__tooltip {
+  position: absolute;
+  top: -8px;
+  z-index: 2;
+  display: grid;
+  gap: 2px;
+  padding: 7px 10px;
+  transform: translate(-50%, -100%);
+  border-radius: 8px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--surface);
+  background: var(--text-heading);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .weight-chart__dot,
+  .weight-chart__key--dot,
+  .weight-chart__key--line {
+    background: CanvasText;
+  }
+  .weight-chart__plot polyline {
+    stroke: CanvasText;
+  }
+}

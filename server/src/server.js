@@ -1,12 +1,15 @@
 const app = require('./app')
 const env = require('./config/env')
 const { connectDB, disconnectDB } = require('./config/db')
+const { loadCatalog } = require('./routes/commonFoodRoutes')
 
 async function start() {
   const server = app.listen(env.PORT, () => {
     console.log(`Server is running on port ${env.PORT} [${env.NODE_ENV}]`)
     console.log(`API base:       http://localhost:${env.PORT}/api`)
     console.log(`Allowed origin: ${env.CLIENT_ORIGIN}`)
+    // Read the common-food catalog now that requests can be answered (issue 14).
+    loadCatalog().catch((err) => console.warn('Common-food catalog failed to load:', err.message))
   })
 
   const shutdown = (signal) => {

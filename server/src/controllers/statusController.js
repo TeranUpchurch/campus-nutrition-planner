@@ -7,16 +7,18 @@ function getStatus(req, res) {
   res.json({ message: 'Hello from the Express Backend!' })
 }
 
-/** GET /api/health — liveness/readiness style probe. */
+/**
+ * GET /api/health — readiness probe for uptime monitors.
+ *
+ * Public, so it reports only what a monitor needs. Process uptime and the
+ * environment name were removed: they showed anyone when the instance had just
+ * restarted and how it was configured (AGENT_NOTES issue 16).
+ */
 function getHealth(req, res) {
   const database = DB_STATES[mongoose.connection.readyState] || 'unknown'
-
-  res.json({
+  res.set('Cache-Control', 'no-store').json({
     status: database === 'connected' ? 'ok' : 'degraded',
     database,
-    uptime: process.uptime(),
-    environment: process.env.NODE_ENV || 'development',
-    timestamp: new Date().toISOString(),
   })
 }
 

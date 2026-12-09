@@ -9,6 +9,8 @@ import {
 import { campusToday } from '@/data/dining'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
+import { newId } from '@/utils/id'
+import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function initialLog(storageKey) {
   try {
@@ -36,13 +38,16 @@ function FoodLogProvider({ children }) {
 
   const persist = (next) => {
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next))
+      saveWithRoom(storageKey, JSON.stringify(next))
       setLog({ entries: next, storageWarning: '' })
       return true
-    } catch {
+    } catch (error) {
       setLog((previous) => ({
         ...previous,
-        storageWarning: 'Your change could not be saved in this browser. Please try again.',
+        storageWarning: saveFailureMessage(
+          error,
+          'Your change could not be saved in this browser. Please try again.',
+        ),
       }))
       return false
     }
@@ -50,11 +55,12 @@ function FoodLogProvider({ children }) {
   const saveEntry = (draft) => {
     if (Object.keys(validateFoodEntry(draft, campusToday())).length) return false
     const entry = normalizeFoodEntry(draft)
-    if (!entry.id) entry.id = crypto.randomUUID()
+    if (!entry.id) entry.id = newId()
     const next = entries.some((item) => item.id === entry.id)
       ? entries.map((item) => (item.id === entry.id ? entry : item))
       : [...entries, entry]
-    return persist(next)
+    // The saved entry (with its id) lets callers offer Undo; false when nothing was saved.
+    return persist(next) ? entry : false
   }
   const saveEntries = (drafts) => {
     if (
@@ -64,20 +70,35 @@ function FoodLogProvider({ children }) {
     )
       return false
     const merged = new Map(entries.map((entry) => [entry.id, entry]))
+    const added = []
     for (const draft of drafts) {
       const entry = normalizeFoodEntry(draft)
-      if (!entry.id) entry.id = crypto.randomUUID()
+      if (!entry.id) entry.id = newId()
       // Stable plan IDs make a repeated save idempotent.
-      if (!merged.has(entry.id)) merged.set(entry.id, entry)
+      if (!merged.has(entry.id)) {
+        merged.set(entry.id, entry)
+        added.push(entry)
+      }
     }
-    return persist([...merged.values()])
+    // The entries this call added (for Undo); false when nothing was saved.
+    return persist([...merged.values()]) ? added : false
   }
   const removeEntry = (id) => persist(entries.filter((entry) => entry.id !== id))
+  // Several at once: removing them one by one would each start from the same list.
+  const removeEntries = (ids) => persist(entries.filter((entry) => !ids.includes(entry.id)))
   const restoreEntry = (entry) =>
     entries.some((item) => item.id === entry.id) || persist([...entries, entry])
   return (
     <FoodLogContext.Provider
-      value={{ entries, storageWarning, saveEntry, saveEntries, removeEntry, restoreEntry }}
+      value={{
+        entries,
+        storageWarning,
+        saveEntry,
+        saveEntries,
+        removeEntry,
+        removeEntries,
+        restoreEntry,
+      }}
     >
       {children}
     </FoodLogContext.Provider>

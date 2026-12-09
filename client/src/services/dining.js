@@ -1,4 +1,5 @@
 import api from './api'
+import { normalizeDiningFood, normalizeDiningMenu } from '@/data/dining'
 
 export async function fetchDiningMenu(schoolId, date, signal) {
   const response = await api.get(`/dining/${encodeURIComponent(schoolId)}`, {
@@ -6,7 +7,7 @@ export async function fetchDiningMenu(schoolId, date, signal) {
     signal,
     timeout: 20000,
   })
-  return response.data
+  return normalizeDiningMenu(response.data, schoolId)
 }
 
 export async function fetchDiningFood(schoolId, date, mealId, stationId, itemId, signal) {
@@ -15,5 +16,5 @@ export async function fetchDiningFood(schoolId, date, mealId, stationId, itemId,
     signal,
     timeout: 20000,
   })
-  return response.data
+  return normalizeDiningFood(response.data)
 }

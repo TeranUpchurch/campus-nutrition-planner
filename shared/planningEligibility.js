@@ -6,6 +6,7 @@ export function minuteClock(value) {
   return String(Math.floor(value / 60)).padStart(2, '0') + ':' + String(value % 60).padStart(2, '0')
 }
 export function campusMinute(now, timezone = 'America/Los_Angeles') {
+  // Fixed locale on purpose: the parts are parsed, not displayed (see locale.js).
   const parts = new Intl.DateTimeFormat('en-US', {
     timeZone: timezone,
     hour: '2-digit',
@@ -43,7 +44,7 @@ export function serviceWindow(value) {
   return { start, end }
 }
 
-export function availableMealWindows(window, events, date, settings, currentMinute, reserved = []) {
+function availableMealWindows(window, events, date, settings, currentMinute, reserved = []) {
   const day = new Date(date + 'T12:00:00Z').getUTCDay()
   const blocks = [
     ...events

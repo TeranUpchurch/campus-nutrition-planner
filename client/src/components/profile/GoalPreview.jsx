@@ -1,0 +1,59 @@
+import { useMemo } from 'react'
+import { isProfileComplete, normalizeProfile } from '@/data/profile'
+import { energyBreakdown, macroTargetsG, microTargets } from '@/data/requirements'
+import { NUTRIENTS } from '@/data/nutrients'
+import { formatNumber } from '@/utils/format'
+
+const PREVIEW_IDS = ['protein', 'fat', 'carbs', 'iron', 'calcium', 'vitaminD', 'vitaminC', 'sodium']
+
+/** The calorie, macro and selected micronutrient targets for the form as typed. */
+export default function GoalPreview({ form }) {
+  const normalized = useMemo(() => normalizeProfile(form), [form])
+  const complete = isProfileComplete(form)
+  const energy = useMemo(() => energyBreakdown(normalized), [normalized])
+  const macros = useMemo(
+    () => macroTargetsG(normalized, energy.calorieGoal),
+    [normalized, energy.calorieGoal],
+  )
+  const micros = useMemo(() => microTargets(normalized, {}), [normalized])
+  if (!complete) return null
+  return (
+    <section className="profile__preview" aria-label="Your calculated daily goals">
+      <h3 className="profile__preview-title">Your daily targets</h3>
+      <p className="profile__preview-energy">
+        {formatNumber(energy.calorieGoal)} kcal/day
+        <span className="profile__preview-math">
+          (BMR {formatNumber(energy.bmr)} x activity = TDEE {formatNumber(energy.tdee)}
+          {energy.adjustment !== 0 &&
+            ` ${energy.adjustment > 0 ? '+' : ''}${energy.adjustment} goal`}
+          )
+        </span>
+      </p>
+      <ul className="profile__preview-list">
+        {PREVIEW_IDS.map((id) => {
+          const meta = NUTRIENTS[id]
+          const value =
+            id === 'protein'
+              ? macros.protein
+              : id === 'fat'
+                ? macros.fat
+                : id === 'carbs'
+                  ? macros.carbs
+                  : micros[id]
+          if (!Number.isFinite(value)) return null
+          return (
+            <li key={id} className="profile__preview-item">
+              <span>{meta.label}</span>
+              <strong>
+                {value} {meta.unit}
+              </strong>
+            </li>
+          )
+        })}
+      </ul>
+      <p className="profile__preview-note">
+        Full breakdown (all 33 nutrients) updates on the Dashboard after you save.
+      </p>
+    </section>
+  )
+}

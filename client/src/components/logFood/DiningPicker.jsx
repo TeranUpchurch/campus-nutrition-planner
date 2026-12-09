@@ -1,0 +1,251 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import {
+  DINING_SCHOOLS,
+  SCHOOL_STORAGE_KEY,
+  campusToday,
+  filterDiningMeals,
+  formatDiningDate,
+} from '@/data/dining'
+import { foodFromDining, formatCalories, validLogDate } from '@/data/foodLog'
+import { useDiningMenu } from '@/hooks/useDiningMenu'
+import { ROUTES } from '@/utils/navigation'
+import AppIcon from '@/components/AppIcon'
+import FoodReview from './FoodReview'
+import { t } from '@/i18n'
+
+function initialSchool(params) {
+  if (DINING_SCHOOLS.some((school) => school.id === params.get('school')))
+    return params.get('school')
+  try {
+    const stored = localStorage.getItem(SCHOOL_STORAGE_KEY)
+    if (DINING_SCHOOLS.some((school) => school.id === stored)) return stored
+  } catch {
+    /* Default to the first supported school. */
+  }
+  return DINING_SCHOOLS[0].id
+}
+
+function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEditor }) {
+  const [schoolId, setSchoolId] = useState(() => initialSchool(params))
+  const school = DINING_SCHOOLS.find((option) => option.id === schoolId)
+  const [menuDate, setMenuDate] = useState(() =>
+    validLogDate(params.get('menuDate'))
+      ? params.get('menuDate')
+      : campusToday(new Date(), school.timezone),
+  )
+  const [search, setSearch] = useState('')
+  const [period, setPeriod] = useState('all')
+  const [selection, setSelection] = useState(null)
+  const [requestedDismissed, setRequestedDismissed] = useState(false)
+  const { menu, availableDates, loading, error, reload } = useDiningMenu(schoolId, menuDate)
+  const dates = availableDates.some((option) => option.date === menuDate)
+    ? availableDates
+    : [{ date: menuDate }, ...availableDates]
+  const requestedMeal = menu?.meals.find((item) => item.id === params.get('period'))
+  const requestedStation = requestedMeal?.stations.find((item) => item.id === params.get('station'))
+  const requestedItem = requestedStation?.items.find((item) => item.id === params.get('food'))
+  const requested =
+    !requestedDismissed && requestedItem
+      ? {
+          item: requestedItem,
+          menu,
+          period: requestedMeal,
+          station: requestedStation,
+        }
+      : null
+  const selected = selection || requested
+  const filtered = menu ? filterDiningMeals(menu.meals, { mealId: period, search }) : []
+  const count = filtered.reduce(
+    (sum, group) =>
+      sum + group.stations.reduce((total, station) => total + station.items.length, 0),
+    0,
+  )
+  const clearSelection = () => {
+    setSelection(null)
+    setRequestedDismissed(true)
+    setErrors({})
+  }
+  if (selected)
+    return (
+      <FoodReview
+        key={`${selected.menu.school.id}:${selected.item.id}:${selected.menu.date}`}
+        selection={selected}
+        date={date}
+        meal={meal}
+        errors={errors}
+        setErrors={setErrors}
+        onSave={(entry) => {
+          const saved = onSave(entry)
+          if (saved) clearSelection()
+          return saved
+        }}
+        onCancel={clearSelection}
+      />
+    )
+  return (
+    <section className="log-food__picker">
+      <div className="log-food__section-heading">
+        <span className="log-food__section-icon">
+          <AppIcon name="dining" />
+        </span>
+        <div>
+          <h2>Choose a dining hall food</h2>
+          <p>Browse the published menu for your campus.</p>
+        </div>
+      </div>
+      <div className="log-food__form-row">
+        <div className="log-food__field">
+          <label htmlFor="log-school">School</label>
+          <select
+            id="log-school"
+            value={schoolId}
+            onChange={(event) => {
+              const next = DINING_SCHOOLS.find((option) => option.id === event.target.value)
+              setSchoolId(next.id)
+              setMenuDate(campusToday(new Date(), next.timezone))
+              setPeriod('all')
+              setRequestedDismissed(true)
+            }}
+          >
+            {DINING_SCHOOLS.map((school) => (
+              <option key={school.id} value={school.id}>
+                {school.name}
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="log-food__field">
+          <label htmlFor="log-menu-date">Menu date</label>
+          <select
+            id="log-menu-date"
+            value={menuDate}
+            onChange={(event) => {
+              setMenuDate(event.target.value)
+              setPeriod('all')
+              setRequestedDismissed(true)
+            }}
+          >
+            {dates.map((option) => (
+              <option key={option.date} value={option.date}>
+                {formatDiningDate(option.date)}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      <div className="log-food__form-row">
+        <div className="log-food__field">
+          <label htmlFor="log-menu-search">Search foods or ingredients</label>
+          <input
+            id="log-menu-search"
+            type="search"
+            placeholder="e.g. chicken, rice, or cookie"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+          />
+        </div>
+        <div className="log-food__field">
+          <label htmlFor="log-menu-period">Menu meal period</label>
+          <select
+            id="log-menu-period"
+            value={period}
+            onChange={(event) => setPeriod(event.target.value)}
+          >
+            <option value="all">All meal periods</option>
+            {menu?.meals.map((group) => (
+              <option key={group.id} value={group.id}>
+                {group.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {loading && (
+        <p role="status" className="log-food__notice">
+          Loading dining foods…
+        </p>
+      )}
+      {error && (
+        <div className="log-food__notice" role="alert">
+          <p>{error}</p>
+          <button type="button" className="log-food__secondary" onClick={reload}>
+            Try again
+          </button>{' '}
+          <Link to={ROUTES.DINING}>View campus dining</Link>
+        </div>
+      )}
+      {menu?.stale && (
+        <p className="log-food__notice" role="status">
+          Showing the last saved menu for this date. The live menu could not be refreshed.
+        </p>
+      )}
+      {params.get('food') && !requestedDismissed && menu && !requestedItem && (
+        <p className="log-food__notice">
+          That food is no longer listed on this menu. Choose another food below or enter it
+          manually.
+        </p>
+      )}
+      {menu && (
+        <p className="log-food__hint" role="status">
+          {t('count.foodsAvailable', { count })}
+        </p>
+      )}
+      {menu && !count && (
+        <div className="log-food__empty">
+          <h3>{menu.meals.length ? 'No matching foods' : 'No menu published'}</h3>
+          <p>Try another search, meal period, or menu date. You can always add a food manually.</p>
+        </div>
+      )}
+      <div className="log-food__menu-results">
+        {filtered.map((group) => (
+          <section key={group.id}>
+            <h3>{group.name}</h3>
+            {group.stations.map((station) => (
+              <div className="log-food__station" key={station.id}>
+                <h4>{station.name}</h4>
+                {station.items.map((item, index) => {
+                  const food = foodFromDining(item, menu, group, station)
+                  return (
+                    <article className="log-food__menu-item" key={`${item.id}:${index}`}>
+                      <div>
+                        <h5>{item.name}</h5>
+                        {item.description && <p>{item.description}</p>}
+                        <span>
+                          {food.nutrients.calories === undefined
+                            ? item.detailUrl
+                              ? 'See published food details'
+                              : 'Calories not published'
+                            : `${formatCalories(food.nutrients.calories)} kcal per serving`}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        className="log-food__select"
+                        aria-label={`Select ${item.name} from ${group.name}, ${station.name}`}
+                        onClick={() => {
+                          setSelection({ item, menu, period: group, station })
+                          setErrors({})
+                          focusEditor()
+                        }}
+                      >
+                        <AppIcon name="plus" size={18} />
+                        <span>Select</span>
+                      </button>
+                    </article>
+                  )
+                })}
+              </div>
+            ))}
+          </section>
+        ))}
+      </div>
+      <p className="log-food__hint">
+        Nutrition and ingredients are provided by Bon Appétit.{' '}
+        <Link to={ROUTES.DINING}>View dining hours and all menu details.</Link>
+      </p>
+    </section>
+  )
+}
+
+export default DiningPicker

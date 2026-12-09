@@ -1,3 +1,5 @@
+import { t } from '../i18n/index.js'
+
 /**
  * Shared navigation destinations.
  *
@@ -15,16 +17,45 @@ export const ROUTES = {
   LOG: '/log',
   SCHEDULE: '/schedule',
   PROFILE: '/profile',
+  // The nutrition report (plan task M6); linked from the Dashboard, not the menu.
+  TRENDS: '/trends',
+  WEIGHT: '/weight',
+  // About and Help (plan tasks Q8, Q15), linked from the footer.
+  ABOUT: '/about',
+  HELP: '/help',
   LOGIN: '/login',
   SIGNUP: '/signup',
 }
 
+/**
+ * The real route for a mistyped-case path such as `/PROFILE` or `/Log/`, or
+ * null when there is none (AGENT_NOTES issue 85, plan task Q12).
+ */
+export function canonicalRoute(pathname) {
+  const lower = pathname.toLowerCase().replace(/\/+$/, '') || '/'
+  const route = Object.values(ROUTES).find((path) => path === lower)
+  return route && route !== pathname ? route : null
+}
+
+// `shortLabel` is shown in the phone bottom bar, where six full labels do not fit
+// at a readable 12px (AGENT_NOTES issues 21, 43).
 export const NAV_LINKS = [
   // `end` keeps Dashboard highlighted only on exact `/`, not every page.
-  { to: ROUTES.DASHBOARD, label: 'Dashboard', icon: 'dashboard', end: true },
-  { to: ROUTES.MEAL_PLAN, label: 'Meal Plan', icon: 'apple' },
-  { to: ROUTES.DINING, label: 'Campus Dining', icon: 'dining' },
-  { to: ROUTES.LOG, label: 'Log Food', icon: 'log' },
-  { to: ROUTES.SCHEDULE, label: 'Schedule', icon: 'schedule' },
-  { to: ROUTES.PROFILE, label: 'Profile', icon: 'profile' },
+  {
+    to: ROUTES.DASHBOARD,
+    label: t('nav.dashboard'),
+    shortLabel: t('nav.dashboard.short'),
+    icon: 'dashboard',
+    end: true,
+  },
+  {
+    to: ROUTES.MEAL_PLAN,
+    label: t('nav.mealPlan'),
+    shortLabel: t('nav.mealPlan.short'),
+    icon: 'apple',
+  },
+  { to: ROUTES.DINING, label: t('nav.dining'), shortLabel: t('nav.dining.short'), icon: 'dining' },
+  { to: ROUTES.LOG, label: t('nav.log'), shortLabel: t('nav.log.short'), icon: 'log' },
+  { to: ROUTES.SCHEDULE, label: t('nav.schedule'), icon: 'schedule' },
+  { to: ROUTES.PROFILE, label: t('nav.profile'), icon: 'profile' },
 ]

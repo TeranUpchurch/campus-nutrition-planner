@@ -17,20 +17,20 @@ the gap and let the student add their own food.
 
 ## Grounding in the existing documents
 
-- [Requirements analysis](<Initial Requirements Analysis Document  (1).pdf>),
+- Requirements analysis ([summary](REQUIREMENTS.md)),
   sections 2-4: personalized campus meals, schedule and dining-hour awareness,
   quantities, accept/reject controls, manual alternatives, updated
   recommendations after logging, and daily goals beside consumed amounts.
   The initial generation performance goal is under ten seconds.
-- [System design](<Initial System Design Document (3) (2).pdf>), sections 4.1,
+- System design ([summary](REQUIREMENTS.md)), sections 4.1,
   4.4, and 5: a meal recommendation service combines the profile, schedule,
   dining data, and an LLM. Planning continues if the LLM is unavailable.
   Recommendations and nutrition appear on a responsive dashboard.
-- [Test document](<Initial Test Document -1 (3).pdf>): verify inputs,
+- Test document ([summary](REQUIREMENTS.md#test-plan-from-the-initial-test-document)): verify inputs,
   interactions, failures, responsiveness, and LLM performance.
 
-The requirements, design, and test PDF copies in the top-level Documents
-folder are byte-for-byte identical to these copies.
+The course PDFs were replaced by [REQUIREMENTS.md](REQUIREMENTS.md) on
+2026-12-07; the originals remain in the git history.
 
 ## Current foundation
 

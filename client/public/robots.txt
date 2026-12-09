@@ -1,0 +1,7 @@
+# Public pages may be indexed. The API and account pages are not useful in search.
+User-agent: *
+Disallow: /api/
+Disallow: /login
+Disallow: /signup
+
+Sitemap: https://campus-nutrition.netlify.app/sitemap.xml

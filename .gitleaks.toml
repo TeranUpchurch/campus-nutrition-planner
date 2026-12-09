@@ -1,0 +1,14 @@
+# gitleaks settings: every default rule, plus one narrow allowance.
+title = "campus-nutrition-app"
+
+[extend]
+useDefault = true
+
+# Browser storage key names such as 'cnp.schedule.v1' are labels, not secrets,
+# but the generic-api-key rule matches them through variable names like
+# SCHEDULE_STORAGE_KEY. Only this exact shape is allowed; every other match of
+# every rule is still reported.
+[[allowlists]]
+description = "Browser storage key names (cnp.<name>.v1)"
+regexTarget = "secret"
+regexes = ['''^cnp\.[A-Za-z]+\.v1$''']

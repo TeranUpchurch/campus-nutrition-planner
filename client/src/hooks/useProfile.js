@@ -6,16 +6,20 @@
  * Dashboard consumes the same shape through `getNutrientGoals(profile)`.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { PROFILE_EMPTY, PROFILE_STORAGE_KEY, normalizeProfile } from '@/data/profile'
+import {
+  PROFILE_EMPTY,
+  PROFILE_STORAGE_KEY,
+  normalizeProfile,
+  readStoredProfile as readProfile,
+} from '@/data/profile'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
+import { announceSaved, saveWithRoom } from '@/data/storageSpace'
 
+// Only known fields with sensible values reach the pages (plan task D5).
 function readStoredProfile(storageKey) {
   try {
-    const raw = localStorage.getItem(storageKey)
-    if (!raw) return { ...PROFILE_EMPTY }
-    const parsed = JSON.parse(raw)
-    return { ...PROFILE_EMPTY, ...parsed }
+    return readProfile(localStorage.getItem(storageKey))
   } catch {
     return { ...PROFILE_EMPTY }
   }
@@ -46,7 +50,7 @@ export function useProfile() {
       const merged = { ...PROFILE_EMPTY, ...next }
       setProfile(merged)
       try {
-        localStorage.setItem(storageKey, JSON.stringify(normalizeProfile(merged)))
+        saveWithRoom(storageKey, JSON.stringify(normalizeProfile(merged)))
         setSavedAt(new Date().toISOString())
       } catch {
         setSavedAt(null)
@@ -59,6 +63,7 @@ export function useProfile() {
     setProfile({ ...PROFILE_EMPTY })
     try {
       localStorage.removeItem(storageKey)
+      announceSaved(storageKey)
     } catch {
       /* storage unavailable — in-memory state is already cleared */
     }

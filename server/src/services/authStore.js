@@ -19,6 +19,23 @@ const authStore = {
   findUserByEmail: (email) => User.findOne({ email }).select('+passwordHash'),
   createSession: (data) => Session.create(data),
   deleteSession: (tokenHash) => Session.deleteOne({ tokenHash }),
+  // Account session controls (plan task S7).
+  findUserById: (id) => User.findById(id).select('+passwordHash'),
+  updatePasswordHash: (id, passwordHash) => User.updateOne({ _id: id }, { $set: { passwordHash } }),
+  /** Ends every session of the user, except the one with `keepTokenHash` if given. */
+  deleteUserSessions: (userId, keepTokenHash) =>
+    Session.deleteMany(
+      keepTokenHash ? { user: userId, tokenHash: { $ne: keepTokenHash } } : { user: userId },
+    ),
+  /** Keeps the user's `keep` newest sessions and ends the rest. */
+  async trimUserSessions(userId, keep) {
+    const old = await Session.find({ user: userId })
+      .sort({ createdAt: -1, _id: -1 })
+      .skip(keep)
+      .select('_id')
+      .lean()
+    if (old.length) await Session.deleteMany({ _id: { $in: old.map((session) => session._id) } })
+  },
   async findSession(tokenHash) {
     // TTL cleanup is asynchronous; reject expired sessions immediately.
     const session = await Session.findOne({ tokenHash, expiresAt: { $gt: new Date() } }).populate(

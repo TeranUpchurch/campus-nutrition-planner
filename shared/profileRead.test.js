@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { PROFILE_EMPTY, normalizeProfile, readStoredProfile } from './profile.js'
+
+test('a saved profile reads back as the same form state', () => {
+  const form = {
+    age: '20',
+    sex: 'female',
+    heightCm: '165',
+    weightKg: '60',
+    activityLevel: 'light',
+    goal: 'gain',
+    dietPreference: 'vegan',
+    restrictions: ['nuts', 'soy'],
+    focus: 'balanced',
+  }
+  const stored = JSON.stringify(normalizeProfile(form))
+  assert.deepEqual(readStoredProfile(stored), {
+    ...form,
+    age: 20,
+    heightCm: 165,
+    weightKg: 60,
+  })
+})
+
+test('corrupted or hand-edited profiles fall back field by field', () => {
+  for (const raw of [null, '', '{', 'null', '[]', '"text"', '42'])
+    assert.deepEqual(readStoredProfile(raw), PROFILE_EMPTY, String(raw))
+  assert.deepEqual(
+    readStoredProfile(
+      JSON.stringify({
+        age: 'old',
+        sex: 'other',
+        heightCm: -5,
+        weightKg: null,
+        activityLevel: 'extreme',
+        goal: { lose: true },
+        dietPreference: 'omnivore',
+        restrictions: 'nuts',
+        focus: '__proto__',
+        injected: '<script>',
+      }),
+    ),
+    PROFILE_EMPTY,
+  )
+  assert.deepEqual(
+    readStoredProfile(JSON.stringify({ restrictions: ['nuts', 'nuts', 'unknown', 5] }))
+      .restrictions,
+    ['nuts'],
+  )
+})

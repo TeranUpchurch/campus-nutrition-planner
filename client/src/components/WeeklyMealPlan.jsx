@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { campusMinute, mealIsLogged, optionTotals } from '@/data/planning'
-import { formatAmount } from '@/data/foodLog'
+import { formatCalories } from '@/data/foodLog'
 import { formatDiningDate } from '@/data/dining'
 import { mealTimeLabel } from '@/data/mealTimes'
-import { weekDates } from '../../../shared/planningWeek.js'
+import { upcomingDates, weekDates } from '../../../shared/planningWeek.js'
 import { ROUTES } from '@/utils/navigation'
 import PlannerSettings from './PlannerSettings'
+import PrintButton from '@/components/PrintButton'
 import WeekSchedule from './WeekSchedule'
 
 export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
@@ -16,7 +17,12 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
     const timer = setInterval(() => setNow(new Date()), 30000)
     return () => clearInterval(timer)
   }, [])
-  const dates = weekDates(today)
+  // The rolling week: today and the next six days (AGENT_NOTES 52). Earlier days of
+  // this calendar week that have a saved plan are kept under "Earlier this week".
+  const dates = upcomingDates(today)
+  const earlierDates = weekDates(today).filter(
+    (date) => date < today && planner.savedByDate[date]?.plan,
+  )
   const changed = dates.some(
     (date) =>
       date >= today &&
@@ -24,7 +30,7 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
       planner.needsReviewFor(planner.savedByDate[date].plan),
   )
   const visiblePlans = Object.fromEntries(
-    dates.map((date) => {
+    [...earlierDates, ...dates].map((date) => {
       const saved = planner.savedByDate[date]
       const plan = saved?.plan
       if (!plan || date < today) return [date, saved]
@@ -36,16 +42,16 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
   const options = (
     <>
       <p className="planner__hint">
-        Plans from today through Sunday update automatically using each date’s menu and food log.
-        Earlier saved days stay visible.
+        Shows today and the next six days. Open a day to plan it, or plan them all at once. Each
+        plan uses that date’s menu and your food log.
       </p>
-      <PlannerSettings planner={planner} />
       {!planner.weekReady && (
         <p className="planner__notice">
           Complete your <Link to={ROUTES.PROFILE}>nutrition profile</Link> and check your{' '}
           <Link to={ROUTES.SCHEDULE}>schedule</Link> before creating the week.
         </p>
       )}
+      <PlannerSettings planner={planner} />
       {planner.warning && (
         <p className="planner__notice" role="alert">
           {planner.warning}
@@ -71,98 +77,101 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
       )}
     </>
   )
+  const dayCard = (date) => {
+    const saved = visiblePlans[date]
+    const plan = saved?.plan
+    const error = planner.dayErrors[date]
+    const totals = plan ? optionTotals(plan.meals.flatMap((meal) => meal.foods)) : null
+    if (view === 'schedule' && !error && !saved?.warning && !plan?.warnings.length) return null
+    return (
+      <article className="planner-week__day" key={date}>
+        <div className="planner-week__heading">
+          <h3>
+            {formatDiningDate(date)}
+            {date === today ? ' · Today' : ''}
+          </h3>
+          {date >= today && (
+            <button className="planner__secondary" type="button" onClick={() => onOpenDay(date)}>
+              View day
+            </button>
+          )}
+        </div>
+        {error && (
+          <p className="planner__error" role="alert">
+            {error} {plan ? 'Your saved plan is still shown.' : ''}
+          </p>
+        )}
+        {saved?.warning && (
+          <p className="planner__notice" role="alert">
+            {saved.warning}
+          </p>
+        )}
+        {!plan && view === 'meals' && (
+          <p className="planner__hint">
+            {date < today ? 'No saved plan for this day.' : 'No plan yet.'}
+          </p>
+        )}
+        {plan && view === 'meals' && (
+          <>
+            <p className="planner__hint">
+              {plan.mode === 'claude' ? 'Claude-assisted' : 'Menu-based'} ·{' '}
+              {totals.knownCounts.calories
+                ? formatCalories(totals.totals.calories) + ' known kcal planned'
+                : 'Calories not published'}
+              {date >= today && planner.needsReviewFor(plan) ? ' · Update needed' : ''}
+            </p>
+            {!plan.meals.length && (
+              <p className="planner__notice">No meals to show for this date.</p>
+            )}
+            {plan.meals.map((meal) => (
+              <div className="planner-week__meal" key={meal.id}>
+                <div>
+                  <strong>{meal.name}</strong>
+                  <span>{mealTimeLabel(meal)}</span>
+                </div>
+                <p>
+                  {meal.foods
+                    .map(({ food, servings }) => food.name + ' (' + servings + ' ×)')
+                    .join(' · ')}
+                </p>
+                {meal.timingStatus === 'conflict' && (
+                  <p className="planner__error">
+                    Schedule conflict: no free eating time remains during service.
+                  </p>
+                )}
+                {meal.timingStatus === 'short' && (
+                  <p className="planner__hint">Only shorter free portions are available.</p>
+                )}
+                {meal.timingStatus === 'split' && (
+                  <p className="planner__hint">Eating time is split around your events.</p>
+                )}
+              </div>
+            ))}
+            {plan.notice && <p className="planner__hint">{plan.notice}</p>}
+          </>
+        )}
+        {plan?.warnings.length > 0 && (
+          <details className="planner__notes" open={!plan.meals.length || undefined}>
+            <summary>Plan notes ({plan.warnings.length})</summary>
+            <ul>
+              {plan.warnings.map((warning, index) => (
+                <li key={index}>{warning}</li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </article>
+    )
+  }
   const planDays = (
     <div className="planner-week">
-      {dates.map((date) => {
-        const saved = visiblePlans[date]
-        const plan = saved?.plan
-        const error = planner.dayErrors[date]
-        const totals = plan ? optionTotals(plan.meals.flatMap((meal) => meal.foods)) : null
-        if (view === 'schedule' && !error && !saved?.warning && !plan?.warnings.length) return null
-        return (
-          <article className="planner-week__day" key={date}>
-            <div className="planner-week__heading">
-              <h3>
-                {formatDiningDate(date)}
-                {date === today ? ' · Today' : ''}
-              </h3>
-              {date >= today && (
-                <button
-                  className="planner__secondary"
-                  type="button"
-                  onClick={() => onOpenDay(date)}
-                >
-                  View day
-                </button>
-              )}
-            </div>
-            {error && (
-              <p className="planner__error" role="alert">
-                {error} {plan ? 'Your saved plan is still shown.' : ''}
-              </p>
-            )}
-            {saved?.warning && (
-              <p className="planner__notice" role="alert">
-                {saved.warning}
-              </p>
-            )}
-            {!plan && view === 'meals' && (
-              <p className="planner__hint">
-                {date < today ? 'No saved plan for this day.' : 'No plan yet.'}
-              </p>
-            )}
-            {plan && view === 'meals' && (
-              <>
-                <p className="planner__hint">
-                  {plan.mode === 'claude' ? 'Claude-assisted' : 'Menu-based'} ·{' '}
-                  {totals.knownCounts.calories
-                    ? formatAmount(totals.totals.calories) + ' known kcal planned'
-                    : 'Calories not published'}
-                  {date >= today && planner.needsReviewFor(plan) ? ' · Update needed' : ''}
-                </p>
-                {!plan.meals.length && (
-                  <p className="planner__notice">No meals to show for this date.</p>
-                )}
-                {plan.meals.map((meal) => (
-                  <div className="planner-week__meal" key={meal.id}>
-                    <div>
-                      <strong>{meal.name}</strong>
-                      <span>{mealTimeLabel(meal)}</span>
-                    </div>
-                    <p>
-                      {meal.foods
-                        .map(({ food, servings }) => food.name + ' (' + servings + ' ×)')
-                        .join(' · ')}
-                    </p>
-                    {meal.timingStatus === 'conflict' && (
-                      <p className="planner__error">
-                        Schedule conflict: no free eating time remains during service.
-                      </p>
-                    )}
-                    {meal.timingStatus === 'short' && (
-                      <p className="planner__hint">Only shorter free portions are available.</p>
-                    )}
-                    {meal.timingStatus === 'split' && (
-                      <p className="planner__hint">Eating time is split around your events.</p>
-                    )}
-                  </div>
-                ))}
-                {plan.notice && <p className="planner__hint">{plan.notice}</p>}
-              </>
-            )}
-            {plan?.warnings.length > 0 && (
-              <details className="planner__notes" open={!plan.meals.length || undefined}>
-                <summary>Plan notes ({plan.warnings.length})</summary>
-                <ul>
-                  {plan.warnings.map((warning, index) => (
-                    <li key={index}>{warning}</li>
-                  ))}
-                </ul>
-              </details>
-            )}
-          </article>
-        )
-      })}
+      {dates.map(dayCard)}
+      {view === 'meals' && earlierDates.length > 0 && (
+        <details className="planner-week__earlier">
+          <summary>Earlier this week ({earlierDates.length})</summary>
+          {earlierDates.map(dayCard)}
+        </details>
+      )}
     </div>
   )
   const heading = (
@@ -181,13 +190,18 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
           disabled={!planner.weekReady || planner.busy}
           onClick={planner.generateWeek}
         >
-          {planner.busy ? 'Updating plans…' : 'Refresh this week'}
+          {planner.busy
+            ? 'Updating plans…'
+            : planner.weekMissing
+              ? 'Plan all 7 days'
+              : 'Refresh all 7 days'}
         </button>
         {planner.busy && (
           <button type="button" className="planner__secondary" onClick={planner.cancel}>
             Stop
           </button>
         )}
+        <PrintButton disabled={planner.busy} />
       </div>
     </div>
   )

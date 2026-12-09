@@ -3,9 +3,14 @@ const test = require('node:test')
 const express = require('express')
 const { DINING_SCHOOLS } = require('../src/data/diningSchools')
 const { parseBonAppetitMenu } = require('../src/services/bonAppetitParser')
-const { createDiningService, campusDate, isValidDate } = require('../src/services/diningService')
+const {
+  createDiningService,
+  campusDate,
+  isValidDate,
+  USER_AGENT,
+} = require('../src/services/diningService')
 const { createDiningRouter } = require('../src/routes/diningRoutes')
-const { parseTexas, parseUcla } = require('../src/services/campusMenuSources')
+const { parseDavis, parseTexas, parseUcla } = require('../src/services/campusMenuSources')
 
 const school = DINING_SCHOOLS.pacific
 const date = '2026-10-11'
@@ -41,8 +46,8 @@ const meal = {
 function page(menuItems = items, meals = [meal]) {
   return `<section id="cafe-hours"><ul class="site-panel__cafeinfo-hours"><li><span class="pull-left">Brunch</span><span class="pull-right">9:00 am - 2:00 pm</span></li></ul><ul><li class="day-part"><span class="pull-left">Breakfast</span><span class="pull-right">Mon-Fri, 7:00 am - 10:00 am</span></li></ul><a href="https://legacy.cafebonappetit.com/weekly-menu/630019">Weekly menu</a></section><div id="site-panel__cafenav-popup--days"><a href="${school.cafe.sourceUrl}${date}/">Today</a></div><div id="site-panel__cafenav-popup--cafes"><a href="https://pacific.cafebonappetit.com/cafe/river-room/">River Room</a><a href="javascript:alert(1)">Unsafe</a></div><script>Bamco.menu_items = ${JSON.stringify(menuItems)};${meals.map((value) => `Bamco.dayparts['${value.id}'] = ${JSON.stringify(value)};`).join('')}</script>`
 }
-const response = () =>
-  new Response(page(), { headers: { 'Content-Type': 'text/html; charset=UTF-8' } })
+const response = (html = page()) =>
+  new Response(html, { headers: { 'Content-Type': 'text/html; charset=UTF-8' } })
 const startTime = '2026-10-12T01:00:00Z'
 
 test('parses source hours, dates, stations, safe links, and literal braces inside menu text', () => {
@@ -152,12 +157,53 @@ test('marks stale menus on failure, waits before retry, and recovers after synch
   assert.equal(calls, 3)
 })
 
-test('reports an upstream error without cache', async () => {
+test('reports an upstream error without cache, and logs the reason without page contents', async () => {
+  const logs = []
   const service = createDiningService({
     now: () => new Date(startTime),
-    fetchImpl: async () => new Response('Not found', { status: 404 }),
+    fetchImpl: async () => new Response('secret page body', { status: 404 }),
+    log: (message) => logs.push(message),
   })
   await assert.rejects(service.getDiningMenu('pacific'), { statusCode: 502 })
+  assert.equal(logs.length, 1)
+  assert.match(logs[0], /Dining source failed: school=pacific date=2026-10-11 stale=false/)
+  assert.match(logs[0], /\(404\)/)
+  assert.equal(logs[0].includes('secret page body'), false)
+})
+
+test('logs empty published menus so broken scrapers are visible', async () => {
+  const logs = []
+  const service = createDiningService({
+    now: () => new Date(startTime),
+    fetchImpl: async () => response(page({}, [])),
+    log: (message) => logs.push(message),
+  })
+  assert.deepEqual((await service.getDiningMenu('pacific')).meals, [])
+  assert.deepEqual(logs, ['Dining menu empty: school=pacific date=2026-10-11'])
+})
+
+test('the menu cache keeps recently used dates (LRU), so cycling dates cannot evict them', async () => {
+  const fetched = []
+  const service = createDiningService({
+    now: () => new Date(startTime),
+    fetchImpl: async (url) => {
+      fetched.push(url.match(/(\d{4}-\d{2}-\d{2})\/$/)[1])
+      return response()
+    },
+    menuCacheSize: 3,
+    log: () => {},
+  })
+  for (const day of ['2026-10-11', '2026-10-12', '2026-10-13'])
+    await service.getDiningMenu('pacific', day)
+  await service.getDiningMenu('pacific', '2026-10-11') // hit: now most recently used
+  await service.getDiningMenu('pacific', '2026-10-14') // evicts 10-12, the least recently used
+  fetched.length = 0
+  await service.getDiningMenu('pacific', '2026-10-11')
+  await service.getDiningMenu('pacific', '2026-10-13')
+  await service.getDiningMenu('pacific', '2026-10-14')
+  assert.deepEqual(fetched, [])
+  await service.getDiningMenu('pacific', '2026-10-12')
+  assert.deepEqual(fetched, ['2026-10-12'])
 })
 
 test('uses the requested UT date and scales each-based servings without inventing nutrients', () => {
@@ -240,4 +286,69 @@ test('routes list schools, forward dates, and reject repeated date parameters', 
   const foodUrl = `${base}/ucla/food?date=${date}&meal=lunch&station=0&item=5`
   assert.deepEqual((await (await fetch(foodUrl)).json()).ids, ['ucla', date, 'lunch', '0', '5'])
   assert.equal((await fetch(`${foodUrl}&item=6`)).status, 400)
+})
+
+// UC Davis (issues 7, 86, plan task Q13). The fixture is synthetic but mirrors the
+// source page: one Sunday-Saturday week per page, empty days, colour zones as stations.
+const davisPage = require('node:fs').readFileSync(
+  require('node:path').join(__dirname, 'fixtures', 'davis-week.html'),
+  'utf8',
+)
+
+test('UC Davis: reads a published day with zones, labels, allergens, nutrition and hours', () => {
+  const school = DINING_SCHOOLS['uc-davis']
+  const menu = parseDavis(davisPage, school, '2026-11-30')
+  assert.equal(menu.date, '2026-11-30')
+  assert.deepEqual(
+    menu.meals.map((meal) => meal.name),
+    ['Lunch'],
+  )
+  const [lunch] = menu.meals
+  assert.deepEqual(
+    lunch.stations.map((station) => station.name),
+    ['Red Zone', 'Blue Zone'],
+  )
+  // Shown hours are when every listed zone is open: 11:30 AM to 2 PM.
+  assert.equal(lunch.hours, '11:30 - 14:00')
+  const burger = lunch.stations[0].items[0]
+  assert.equal(burger.name, 'Test veggie burger')
+  assert.deepEqual(burger.labels, ['Vegan', 'Contains Soy', 'Contains Wheat/Gluten'])
+  assert.equal(burger.ingredients, 'test patty, bun')
+  const calories = burger.nutrition.find((row) => row.id === 'calories')
+  assert.equal(Number(calories.value), 420)
+})
+
+test('UC Davis: only days with a published menu are offered; empty days stay empty', () => {
+  const school = DINING_SCHOOLS['uc-davis']
+  const sunday = parseDavis(davisPage, school, '2026-11-29')
+  assert.deepEqual(sunday.meals, [])
+  assert.deepEqual(
+    sunday.availableDates.map((option) => option.date),
+    ['2026-11-30'],
+  )
+  // A date outside the published week is empty, not an error.
+  assert.deepEqual(parseDavis(davisPage, school, '2026-12-07').meals, [])
+  assert.throws(
+    () => parseDavis(davisPage.replace(/Date Check/, 'Changed'), school, '2026-11-30'),
+    /format changed/,
+  )
+})
+
+test('school sites are asked with a User-Agent that links to the site (issue 82)', async () => {
+  const agents = []
+  const service = createDiningService({
+    now: () => new Date(startTime),
+    fetchImpl: async (url, options) => {
+      agents.push(options.headers['User-Agent'])
+      return response(page({}, []))
+    },
+    log: () => {},
+  })
+  await service.getDiningMenu('pacific')
+  assert.ok(agents.length > 0)
+  assert.ok(agents.every((agent) => agent === USER_AGENT))
+  assert.match(
+    USER_AGENT,
+    /^CampusNutritionPlanner\/1\.0 \(\+https:\/\/campus-nutrition\.netlify\.app\)$/,
+  )
 })

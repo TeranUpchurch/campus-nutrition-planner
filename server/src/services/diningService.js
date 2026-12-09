@@ -10,8 +10,14 @@ const {
 const ApiError = require('../utils/ApiError')
 
 const CACHE_TTL_MS = 5 * 60 * 1000
+// Says who is asking and links to the site, so a dining office can see what uses
+// its menus and how to reach us (docs/DATA_SOURCES.md, AGENT_NOTES issues 39 and 82).
+const USER_AGENT = 'CampusNutritionPlanner/1.0 (+https://campus-nutrition.netlify.app)'
 const RETRY_DELAY_MS = 60 * 1000
 const MAX_PAGE_BYTES = 4 * 1024 * 1024
+// 5 schools x 16 bookable dates = 80 possible keys; a smaller cache let anyone
+// cycling dates force a fresh scrape on every request (AGENT_NOTES issue 64).
+const MENU_CACHE_SIZE = 128
 
 function campusDate(now, timezone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -36,7 +42,14 @@ function dateIsInRange(date, today) {
   return daysAway >= -1 && daysAway <= 14
 }
 
-function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {}) {
+function createDiningService({
+  fetchImpl = fetch,
+  now = () => new Date(),
+  // Scraper failures used to be swallowed, so broken parsers were invisible in
+  // production logs (issues 7, 18). Never log page contents, only the reason.
+  log = (message) => console.warn(message),
+  menuCacheSize = MENU_CACHE_SIZE,
+} = {}) {
   const cache = new Map()
   const pending = new Map()
   const documents = new Map()
@@ -45,7 +58,7 @@ function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {})
     const response = await fetchImpl(url, {
       signal: AbortSignal.timeout(10000),
       redirect: 'error',
-      headers: { Accept: type, 'User-Agent': 'CampusNutritionPlanner/1.0' },
+      headers: { Accept: type, 'User-Agent': USER_AGENT },
     })
     if (!response.ok || !response.headers.get('content-type')?.includes(type) || !response.body)
       throw new Error(`Invalid dining source response (${response.status})`)
@@ -122,7 +135,12 @@ function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {})
     const key = `${schoolId}:${date}`
     const cached = cache.get(key)
     const time = currentTime.getTime()
-    if (cached && time - cached.fetchedAt < CACHE_TTL_MS) return { ...cached.data, stale: false }
+    if (cached && time - cached.fetchedAt < CACHE_TTL_MS) {
+      // Least-recently-used order: a hit moves the entry to the end.
+      cache.delete(key)
+      cache.set(key, cached)
+      return { ...cached.data, stale: false }
+    }
     if (cached?.retryAfter > time) return { ...cached.data, stale: true }
     if (pending.has(key)) return pending.get(key)
 
@@ -134,10 +152,16 @@ function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {})
           availableDates: menu.availableDates.filter((option) => dateIsInRange(option.date, today)),
           fetchedAt: now().toISOString(),
         }
-        if (cache.size >= 32 && !cache.has(key)) cache.delete(cache.keys().next().value)
+        if (!data.meals?.length) log(`Dining menu empty: school=${school.id} date=${date}`)
+        cache.delete(key)
+        while (cache.size >= menuCacheSize) cache.delete(cache.keys().next().value)
         cache.set(key, { data, fetchedAt: now().getTime() })
         return { ...data, stale: false }
-      } catch {
+      } catch (error) {
+        log(
+          `Dining source failed: school=${school.id} date=${date}` +
+            ` stale=${Boolean(cached)} reason=${String(error?.message).slice(0, 200)}`,
+        )
         if (cached) {
           cached.retryAfter = now().getTime() + RETRY_DELAY_MS
           return { ...cached.data, stale: true }
@@ -174,7 +198,10 @@ function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {})
         labels: [...new Set([...food.labels, ...(details.labels ?? [])])],
         nutrition: details.nutrition.length ? details.nutrition : food.nutrition,
       }
-    } catch {
+    } catch (error) {
+      log(
+        `Dining food details failed: school=${schoolId} reason=${String(error?.message).slice(0, 200)}`,
+      )
       throw new ApiError(
         502,
         'The published nutrition could not be loaded. Try again or open the official food details.',
@@ -186,4 +213,4 @@ function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {})
 }
 
 const diningService = createDiningService()
-module.exports = { ...diningService, createDiningService, campusDate, isValidDate }
+module.exports = { ...diningService, createDiningService, campusDate, isValidDate, USER_AGENT }

@@ -1,0 +1,113 @@
+/*
+ * Minimum 44 x 44 px tap targets (AGENT_NOTES issue 42; WCAG 2.5.5).
+ *
+ * Kept in one file, imported last in App.jsx, so the overrides win over page
+ * styles and are easy to audit. Three techniques:
+ *   1. Buttons that were 36-42 px tall get a min-height.
+ *   2. Standalone text links keep their look; a transparent pseudo-element
+ *      extends the hit area to 44 px tall without moving the layout.
+ *   3. Stacked list links and disclosure rows become real 44 px rows, since an
+ *      extended hit area there would overlap the neighbouring item.
+ * Links inside running text are exempt (WCAG "inline" exception).
+ */
+
+/* 1. Buttons and button-like links */
+.account-control__signin,
+.app__workspace
+  :is(
+    .dashboard__browse,
+    .planner__views button,
+    .planner__primary,
+    .planner__secondary,
+    .planner__ai,
+    .dining__primary,
+    .dining__secondary,
+    .dining-food__log,
+    .log-food__select,
+    .log-food__source-toggle button,
+    .schedule__primary,
+    .schedule__secondary,
+    .schedule__delete,
+    .schedule__day-option,
+    .profile__save,
+    .profile__reset,
+    .profile__radio,
+    .profile__check
+  ),
+.auth__tabs a,
+.auth__brand {
+  min-height: var(--tap-target);
+}
+.account-control__signin,
+.auth__tabs a,
+.auth__brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth__brand {
+  justify-content: flex-start;
+}
+
+/* 2. Standalone text links and small icon buttons: same look, larger hit area */
+.app__workspace
+  :is(
+    .dashboard__panel-heading a,
+    .planner__settings > a,
+    .dining__quick-links a,
+    .meal-card__add-btn,
+    .profile__unit-toggle button
+  ),
+.auth__back {
+  position: relative;
+}
+.app__workspace
+  :is(
+    .dashboard__panel-heading a,
+    .planner__settings > a,
+    .dining__quick-links a,
+    .meal-card__add-btn,
+    .profile__unit-toggle button
+  )::after,
+.auth__back::after {
+  content: '';
+  position: absolute;
+  /* Negative when the element is shorter than the target: centres a 44 px box on it. */
+  inset-block: min(0px, calc((100% - var(--tap-target)) / 2));
+  inset-inline: 0;
+}
+/* Square icon buttons also need the width. (`a.` matches the specificity of the
+   :is() rule above, which takes its most specific argument.) */
+.app__workspace a.meal-card__add-btn::after {
+  inset-inline: min(0px, calc((100% - var(--tap-target)) / 2));
+}
+.app__workspace .profile__unit-toggle button {
+  min-width: var(--tap-target);
+}
+
+/* 3. Stacked links and disclosure rows */
+.app__workspace :is(.dining__cafe-links a, .dining__panel > a) {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-target);
+}
+.app__workspace .dining__cafe-links {
+  gap: 0;
+}
+.app__workspace
+  :is(
+    .micro-group__summary,
+    .planner__settings summary,
+    .dining-food__details summary,
+    .dining__weekly-hours summary
+  ) {
+  min-height: var(--tap-target);
+  padding-block: 12px;
+  box-sizing: border-box;
+}
+
+/* Log Food "Select" shrinks to an icon on small phones; keep it square. */
+.app__workspace .log-food__select {
+  min-width: var(--tap-target);
+  justify-content: center;
+}
