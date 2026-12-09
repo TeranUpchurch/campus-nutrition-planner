@@ -224,6 +224,8 @@ test.describe('Switching the day on Log Food', () => {
     await page.getByRole('button', { name: 'Add to food log' }).click()
     await expect(page.locator('.toast')).toContainText('added to lunch')
 
+    // The week strip is on Home (docs/UX_PLAN.md, U9).
+    await page.goto(`/?date=${yesterday}`)
     const week = page.getByRole('list', { name: 'This week' })
     const current = week.locator('[aria-current="date"]')
     await expect(current).toHaveAccessibleName(/1 food logged$/)
@@ -238,7 +240,7 @@ test.describe('Switching the day on Log Food', () => {
         .getByRole('button', { name: /0 foods logged$/ })
         .last()
         .click()
-      await expect(page.locator('#log-date')).toHaveValue(today)
+      await expect(page.locator('#dashboard-date')).toHaveValue(today)
     }
     expect(errors).toEqual([])
   })
@@ -294,7 +296,7 @@ test.describe('Copying meals and days', () => {
     const today = campusToday()
     const twoDaysAgo = addDays(today, -2)
     await logBanana(page, twoDaysAgo, 'breakfast')
-    await page.locator('#log-meal').selectOption('dinner')
+    await page.getByRole('radio', { name: 'Dinner' }).check()
     await page.locator('#log-common-search').fill('banana')
     await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
     await page.getByRole('button', { name: 'Add to food log' }).click()
@@ -1106,7 +1108,7 @@ test.describe('Reviewing a past day on the Dashboard', () => {
     // Add from a past day's meal opens Log Food on that day and meal.
     await meals.getByRole('link', { name: 'Add food to Breakfast' }).click()
     await expect(page.locator('#log-date')).toHaveValue(yesterday)
-    await expect(page.locator('#log-meal')).toHaveValue('breakfast')
+    await expect(page.getByRole('radio', { name: 'Breakfast' })).toBeChecked()
 
     await page.goto(`/?date=${yesterday}`)
     await page.getByRole('button', { name: 'Back to today' }).click()

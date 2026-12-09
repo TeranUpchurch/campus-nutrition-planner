@@ -56,7 +56,7 @@ Screenshots of every page as a first-time visitor, 2026-12-09.
 
 ## Phases
 
-### Phase 1 (this PR): structure
+### Phase 1 (done, PR #9): structure
 
 - **U1:** tab bar in loop order, five tabs: **Home, Dining, Log, Plan,
   Profile**. Schedule leaves the bar; it stays one tap away from Plan (setup
@@ -72,15 +72,19 @@ Screenshots of every page as a first-time visitor, 2026-12-09.
   optional) instead of one sentence.
 - **U7, Log:** the Recent foods card only appears once there is something in it.
 
-### Phase 2: the logging path and header
+### Phase 2 (PR after #9): the logging path and header
 
-- **U9:** Log opens on the search for the current meal (meal chosen from the
-  time of day, as now), with the date as a compact line ("Today, Wed Dec 9 ·
-  change") instead of the full picker. The journal stays below.
-- **U8:** on phones, drop header icons that repeat the tab bar; keep Sign in
-  (or the account button) and theme.
-- **U10:** the plan button says "Make my plan" before there is a plan; the AI
-  option moves into the plan settings.
+- **U9, Log:** the meal is four one-tap choices instead of a dropdown (still
+  chosen from the time of day), and the day is one compact row: the week strip
+  stays on Home. The food search moves up by about the strip's height.
+- **U8, header:** the profile button is gone (Profile is in the navigation on
+  every screen size), and on phones the food search link is hidden (the Dining
+  tab is right below). Calendar (Schedule), Sign in and theme stay.
+- **U10, Plan:** the button says "Make my plan" until there is a plan, then
+  "Refresh this day". Guests, who can't use AI, see one "Sign in for AI meal
+  plans" link instead of a disabled box and its paragraph; signed-in students
+  keep the box with the notice next to it, because it says what the AI
+  receives (S9).
 
 ### Phase 3: check with students
 

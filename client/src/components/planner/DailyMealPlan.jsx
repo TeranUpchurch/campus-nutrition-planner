@@ -41,7 +41,11 @@ export default function DailyMealPlan({ date, today, planner, onOpenDay }) {
             onClick={planner.generate}
           >
             <AppIcon name="dining" size={18} />
-            {planner.busyForDay ? 'Updating this day…' : 'Refresh this day'}
+            {planner.busyForDay
+              ? 'Updating this day…'
+              : planner.plan
+                ? 'Refresh this day'
+                : 'Make my plan'}
           </button>
           {planner.busy && (
             <button type="button" className="planner__secondary" onClick={planner.cancel}>
