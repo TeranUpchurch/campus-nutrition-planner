@@ -1,0 +1,43 @@
+.theme-control {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-heading);
+}
+.theme-control select {
+  min-height: 44px;
+  max-width: 82px;
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.theme-control:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.theme-control select:focus-visible {
+  outline: none;
+}
+.theme-control option {
+  background: var(--surface);
+  color: var(--text-heading);
+}
+@media (max-width: 700px) {
+  .theme-control {
+    padding-inline: 10px;
+    gap: 4px;
+  }
+  .theme-control select {
+    font-size: 16px;
+    max-width: 88px;
+  }
+}

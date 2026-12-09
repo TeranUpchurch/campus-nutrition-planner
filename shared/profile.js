@@ -1,0 +1,236 @@
+/**
+ * Profile schema, options, and validation — frontend only.
+ *
+ * The profile is the ONE object that personalizes every nutrition goal.
+ * It is stored in localStorage (see `hooks/useProfile.js`) so no backend is
+ * needed yet; when the API exists this exact shape becomes the MongoDB
+ * document / request body with no component changes.
+ *
+ * Canonical units are metric (cm / kg). The form accepts imperial input and
+ * converts immediately, so the rest of the app only ever sees metric.
+ */
+
+/** Sex matters for DRI tables (iron, zinc, vitamin A/C/K, magnesium, ...). */
+export const SEX_OPTIONS = [
+  { value: 'female', label: 'Female' },
+  { value: 'male', label: 'Male' },
+]
+
+/** Mifflin-St Jeor activity multipliers (most validated for BMR-based TDEE). */
+export const ACTIVITY_LEVELS = [
+  {
+    value: 'sedentary',
+    label: 'Sedentary',
+    description: 'Little or no exercise, mostly sitting (desk + classes).',
+    factor: 1.2,
+  },
+  {
+    value: 'light',
+    label: 'Lightly active',
+    description: 'Light exercise 1-3 days/week or lots of campus walking.',
+    factor: 1.375,
+  },
+  {
+    value: 'moderate',
+    label: 'Moderately active',
+    description: 'Moderate exercise 3-5 days/week.',
+    factor: 1.55,
+  },
+  {
+    value: 'very',
+    label: 'Very active',
+    description: 'Hard exercise 6-7 days/week or physical job + training.',
+    factor: 1.725,
+  },
+  {
+    value: 'extra',
+    label: 'Extra active',
+    description: 'Very hard training twice a day or labor-intensive days.',
+    factor: 1.9,
+  },
+]
+
+/** Weight goal adjusts the TDEE up or down (see requirements.js). */
+export const GOAL_OPTIONS = [
+  { value: 'maintain', label: 'Maintain weight', description: 'Eat at TDEE.' },
+  { value: 'lose', label: 'Lose weight', description: 'Gentle deficit (~500 kcal/day).' },
+  { value: 'gain', label: 'Gain weight', description: 'Lean surplus (~300 kcal/day).' },
+]
+
+/** Eating pattern. Affects protein/iron/zinc guidance, never blocks saving. */
+export const DIET_PREFERENCES = [
+  { value: 'omnivore', label: 'Omnivore', description: 'No pattern restrictions.' },
+  { value: 'flexitarian', label: 'Flexitarian', description: 'Mostly plants, meat sometimes.' },
+  { value: 'vegetarian', label: 'Vegetarian', description: 'No meat or fish.' },
+  { value: 'vegan', label: 'Vegan', description: 'No animal products.' },
+  { value: 'pescatarian', label: 'Pescatarian', description: 'Fish but no other meat.' },
+  {
+    value: 'mediterranean',
+    label: 'Mediterranean',
+    description: 'Plants, olive oil, fish, whole grains.',
+  },
+  { value: 'halal', label: 'Halal', description: 'Permissible foods under Islamic law.' },
+  { value: 'kosher', label: 'Kosher', description: 'Prepared per Jewish dietary law.' },
+  { value: 'keto', label: 'Ketogenic / low-carb', description: 'Very low carbs, higher fat.' },
+  { value: 'paleo', label: 'Paleo', description: 'Whole foods, no grains or legumes.' },
+]
+
+/** Allergies / intolerances / religious rules for dining-hall filtering. */
+export const RESTRICTION_OPTIONS = [
+  { value: 'dairy', label: 'Dairy-free / lactose-free' },
+  { value: 'gluten', label: 'Gluten-free' },
+  { value: 'nuts', label: 'Tree nut / peanut allergy' },
+  { value: 'soy', label: 'Soy-free' },
+  { value: 'eggs', label: 'Egg-free' },
+  { value: 'shellfish', label: 'Shellfish-free' },
+  { value: 'fish', label: 'Fish-free' },
+  { value: 'sesame', label: 'Sesame-free' },
+  { value: 'pork', label: 'No pork' },
+  { value: 'alcohol', label: 'No alcohol' },
+  { value: 'caffeine', label: 'No caffeine' },
+  { value: 'spicy', label: 'No spicy foods' },
+]
+
+/**
+ * Health focus — the "dietary need" knob that tweaks macro/micronutrient
+ * targets beyond the DRI defaults.
+ */
+export const FOCUS_OPTIONS = [
+  { value: 'balanced', label: 'Balanced', description: 'Standard AMDR split.' },
+  {
+    value: 'highProtein',
+    label: 'High-protein',
+    description: 'More protein for training / muscle (up to ~35% of calories).',
+  },
+  {
+    value: 'lowCarb',
+    label: 'Lower-carb',
+    description: 'Fewer carbs, more fat within AMDR ranges.',
+  },
+  {
+    value: 'lowFat',
+    label: 'Lower-fat',
+    description: 'Less fat, more carbs within AMDR ranges.',
+  },
+  {
+    value: 'lowSodium',
+    label: 'Low-sodium',
+    description: 'Caps sodium at 1,500 mg (AHA guidance).',
+  },
+  {
+    value: 'highFiber',
+    label: 'High-fiber',
+    description: 'Aims for 14 g fiber per 1,000 kcal (IOM guidance).',
+  },
+  {
+    value: 'boneHealth',
+    label: 'Bone health',
+    description: 'Prioritizes calcium, vitamin D, and magnesium.',
+  },
+]
+
+/** Height input modes offered by the form. */
+export const HEIGHT_UNITS = ['cm', 'ftin']
+
+/** Weight input modes offered by the form. */
+export const WEIGHT_UNITS = ['kg', 'lb']
+
+/**
+ * Empty profile — every field blank except safe defaults for dropdowns.
+ * `restrictions` is always an array so checkbox toggling never null-checks.
+ */
+export const PROFILE_EMPTY = {
+  age: '',
+  sex: '',
+  heightCm: '',
+  weightKg: '',
+  activityLevel: 'moderate',
+  goal: 'maintain',
+  dietPreference: 'omnivore',
+  restrictions: [],
+  focus: 'balanced',
+}
+
+/** LocalStorage key (bump the suffix to invalidate old saved shapes). */
+export const PROFILE_STORAGE_KEY = 'cnp.profile.v1'
+
+/** Unit conversions (canonical storage is metric). */
+export function lbToKg(lb) {
+  return lb / 2.20462
+}
+
+export function kgToLb(kg) {
+  return kg * 2.20462
+}
+
+export function feetInchesToCm(feet, inches) {
+  return (Number(feet) * 12 + Number(inches)) * 2.54
+}
+
+/** Split a cm value into feet + remaining inches for the imperial inputs. */
+export function cmToFtIn(cm) {
+  const totalIn = Number(cm) / 2.54
+  const feet = Math.floor(totalIn / 12)
+  const inches = Math.round((totalIn - feet * 12) * 10) / 10
+  return { feet, inches }
+}
+
+function isPositiveNumber(value) {
+  const n = Number(value)
+  return value !== '' && value !== null && Number.isFinite(n) && n > 0
+}
+
+/**
+ * Coerces raw form state into the canonical profile shape the goal
+ * calculator consumes: numbers become numbers, blanks become null.
+ */
+export function normalizeProfile(raw = {}) {
+  const toNumberOrNull = (v) => {
+    if (v === '' || v === null || v === undefined) return null
+    const n = Number(v)
+    return Number.isFinite(n) ? n : null
+  }
+  return {
+    age: toNumberOrNull(raw.age),
+    sex: raw.sex === 'female' || raw.sex === 'male' ? raw.sex : null,
+    heightCm: toNumberOrNull(raw.heightCm),
+    weightKg: toNumberOrNull(raw.weightKg),
+    activityLevel: raw.activityLevel ?? 'moderate',
+    goal: raw.goal ?? 'maintain',
+    dietPreference: raw.dietPreference ?? 'omnivore',
+    restrictions: Array.isArray(raw.restrictions) ? raw.restrictions : [],
+    focus: raw.focus ?? 'balanced',
+  }
+}
+
+/**
+ * Validates raw form state. Returns `{ field: message }` (empty = valid).
+ * Only age/sex/height/weight block energy math; diet fields never block.
+ */
+export function validateProfile(raw = {}) {
+  const errors = {}
+  if (!isPositiveNumber(raw.age)) {
+    errors.age = 'Enter your age in years.'
+  } else if (Number(raw.age) < 14 || Number(raw.age) > 100) {
+    errors.age = 'Age should be between 14 and 100.'
+  }
+  if (raw.sex !== 'female' && raw.sex !== 'male') {
+    errors.sex = 'Select an option so iron and vitamin targets can adjust.'
+  }
+  if (!isPositiveNumber(raw.heightCm)) {
+    errors.heightCm = 'Enter your height.'
+  } else if (Number(raw.heightCm) < 120 || Number(raw.heightCm) > 230) {
+    errors.heightCm = 'Height looks off — expected 120-230 cm.'
+  }
+  if (!isPositiveNumber(raw.weightKg)) {
+    errors.weightKg = 'Enter your weight.'
+  } else if (Number(raw.weightKg) < 30 || Number(raw.weightKg) > 300) {
+    errors.weightKg = 'Weight looks off — expected 30-300 kg.'
+  }
+  return errors
+}
+
+/** True when the profile has enough data for BMR/TDEE math. */
+export function isProfileComplete(raw = {}) {
+  return Object.keys(validateProfile(raw)).length === 0
+}

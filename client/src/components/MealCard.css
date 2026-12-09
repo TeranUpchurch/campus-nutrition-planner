@@ -1,0 +1,77 @@
+.meal-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 17px 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.meal-card:last-child {
+  border-bottom: 0;
+}
+.meal-card__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
+.meal-card--lunch .meal-card__icon {
+  background: var(--beige);
+  color: var(--beige-strong);
+}
+.meal-card--dinner .meal-card__icon {
+  background: var(--lavender);
+  color: var(--lavender-strong);
+}
+.meal-card--snacks .meal-card__icon {
+  background: var(--tosca);
+  color: var(--tosca-strong);
+}
+.meal-card__body {
+  min-width: 0;
+  flex: 1;
+}
+.meal-card__title {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 0 0 5px;
+}
+.meal-card__foods {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.55;
+}
+.meal-card__add-btn {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  color: var(--text-heading);
+  background: var(--surface);
+  text-decoration: none;
+}
+.meal-card__add-btn:hover {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+@media (max-width: 700px) {
+  .meal-card__title {
+    font-size: 14px;
+  }
+  .meal-card__foods {
+    font-size: 12px;
+  }
+}
+.meal-card__empty {
+  color: var(--muted);
+}

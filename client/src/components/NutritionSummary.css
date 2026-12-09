@@ -1,0 +1,98 @@
+.nutrition__energy {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 24px 0 20px;
+}
+.nutrition__ring {
+  position: relative;
+  width: 158px;
+  height: 158px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--fill-green) 0 var(--ring-progress),
+    var(--track) var(--ring-progress) 100%
+  );
+}
+.nutrition__ring::before {
+  content: '';
+  position: absolute;
+  inset: 21px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.nutrition__ring > div {
+  position: relative;
+  text-align: center;
+}
+.nutrition__ring strong {
+  display: block;
+  color: var(--text-heading);
+  font-size: 28px;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+  font-weight: 500;
+}
+.nutrition__ring span {
+  font-size: 10px;
+  color: var(--muted);
+}
+.nutrition__goal {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.nutrition__goal > span {
+  font-size: 11px;
+  color: var(--muted);
+}
+.nutrition__goal > strong {
+  font-size: 21px;
+  font-weight: 500;
+  color: var(--text-heading);
+  letter-spacing: -0.03em;
+}
+.nutrition__goal small {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.nutrition__goal p {
+  margin: 4px 0 8px;
+  font-size: 11px;
+  color: var(--accent);
+}
+.nutrition__goal .nutrition__goal-note {
+  font-size: 10px;
+  max-width: 14ch;
+}
+.nutrition__list {
+  margin: 0;
+}
+@media (max-width: 1100px) and (min-width: 851px) {
+  .nutrition__energy {
+    gap: 15px;
+  }
+  .nutrition__ring {
+    width: 132px;
+    height: 132px;
+  }
+  .nutrition__ring::before {
+    inset: 17px;
+  }
+}
+@media (max-width: 400px) {
+  .nutrition__energy {
+    gap: 16px;
+  }
+  .nutrition__ring {
+    width: 135px;
+    height: 135px;
+  }
+  .nutrition__ring::before {
+    inset: 18px;
+  }
+}

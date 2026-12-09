@@ -1,0 +1,295 @@
+import { NUTRIENTS, NUTRIENT_LIST } from './nutrients.js'
+
+export const FOOD_LOG_STORAGE_KEY = 'cnp.foodLog.v1'
+export const MEALS = [
+  { id: 'breakfast', name: 'Breakfast' },
+  { id: 'lunch', name: 'Lunch' },
+  { id: 'dinner', name: 'Dinner' },
+  { id: 'snacks', name: 'Snacks' },
+]
+export const MAIN_NUTRIENTS = NUTRIENT_LIST.filter((item) =>
+  ['energy', 'macros'].includes(item.group),
+)
+export const EXTRA_NUTRIENTS = NUTRIENT_LIST.filter(
+  (item) => !['energy', 'macros'].includes(item.group),
+)
+
+const PUBLISHED_IDS = {
+  calories: 'calories',
+  proteinContent: 'protein',
+  carbohydrateContent: 'carbs',
+  fatContent: 'fat',
+  sodiumContent: 'sodium',
+  potassiumContent: 'potassium',
+  calciumContent: 'calcium',
+  ironContent: 'iron',
+}
+const MASS_UNITS = { g: 1, mg: 0.001, mcg: 0.000001, µg: 0.000001, μg: 0.000001 }
+const NUMBER_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/
+
+export function exactNumber(value) {
+  if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null
+  if (typeof value !== 'string' || !NUMBER_PATTERN.test(value.trim())) return null
+  const number = Number(value)
+  return Number.isFinite(number) ? number : null
+}
+
+export function validLogDate(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false
+  const parsed = new Date(`${date}T12:00:00Z`)
+  return (
+    Number.isFinite(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === date &&
+    date >= '2000-01-01'
+  )
+}
+
+/** Only exact amounts with compatible units contribute to dashboard totals. */
+export function diningNutrients(item) {
+  const result = {}
+  for (const nutrient of item.nutrition ?? []) {
+    const id = Object.hasOwn(PUBLISHED_IDS, nutrient.id)
+      ? PUBLISHED_IDS[nutrient.id]
+      : Object.hasOwn(NUTRIENTS, nutrient.id)
+        ? nutrient.id
+        : null
+    if (!id) continue
+    const value = exactNumber(nutrient.value)
+    if (value === null) continue
+    const targetUnit = NUTRIENTS[id].unit
+    const unit = String(nutrient.unit ?? '')
+      .trim()
+      .toLowerCase()
+    if (targetUnit === 'kcal' && (!unit || unit === 'kcal')) result[id] = value
+    else if (MASS_UNITS[unit] && MASS_UNITS[targetUnit])
+      result[id] = (value * MASS_UNITS[unit]) / MASS_UNITS[targetUnit]
+  }
+  return result
+}
+
+export function foodFromDining(item, menu, meal, station) {
+  const serving = item.nutrition.find((row) => row.id === 'servingSize')
+  return {
+    name: item.name,
+    serving: serving ? `${serving.value} ${serving.unit}`.trim() : '1 serving (size not published)',
+    ingredients: item.ingredients,
+    nutrients: diningNutrients(item),
+    source: 'dining',
+    dining: {
+      itemId: item.id,
+      schoolId: menu.school.id,
+      schoolName: menu.school.name,
+      cafeName: menu.cafe.name,
+      menuDate: menu.date,
+      mealPeriod: meal.name,
+      station: station.name,
+      sourceUrl: item.detailUrl || menu.cafe.sourceUrl,
+      labels: [...item.labels],
+      publishedNutrition: item.nutrition.map((row) => ({ ...row })),
+    },
+  }
+}
+
+export function emptyManualFood() {
+  return { name: '', serving: '', ingredients: '', nutrients: {} }
+}
+
+export function foodFromCommon(food, portion) {
+  return {
+    name: food.name,
+    serving: portion.label === '100 g' ? portion.label : `${portion.label} (${portion.grams} g)`,
+    ingredients: '',
+    nutrients: Object.fromEntries(
+      Object.entries(food.nutrients).map(([id, amount]) => [id, (amount * portion.grams) / 100]),
+    ),
+    source: 'common',
+    common: { fdcId: food.id },
+  }
+}
+
+export function validateFoodEntry(entry, today) {
+  const errors = {}
+  if (!entry || typeof entry !== 'object') return { entry: 'Choose a food to log.' }
+  if (
+    typeof entry.name !== 'string' ||
+    !entry.name.trim() ||
+    entry.name.trim().length > (entry.source === 'manual' ? 100 : 500)
+  )
+    errors.name = 'Enter a food name (up to 100 characters).'
+  if (
+    typeof entry.serving !== 'string' ||
+    !entry.serving.trim() ||
+    entry.serving.trim().length > 120
+  )
+    errors.serving = 'Describe one serving, such as 1 cup or 100 g.'
+  if (!validLogDate(entry.date) || (today && entry.date > today))
+    errors.date = 'Choose today or an earlier valid date.'
+  if (!MEALS.some((meal) => meal.id === entry.meal))
+    errors.meal = 'Choose breakfast, lunch, dinner, or snacks.'
+  const servings = exactNumber(entry.servings)
+  if (servings === null || servings < 0.01 || servings > 1000)
+    errors.servings = 'Enter a serving amount from 0.01 to 1,000.'
+  if (!['manual', 'dining', 'common'].includes(entry.source))
+    errors.source = 'Choose a food source.'
+  if (
+    typeof entry.ingredients !== 'string' ||
+    entry.ingredients.length > (entry.source === 'dining' ? 10000 : 1000)
+  )
+    errors.ingredients = 'Keep ingredients under 1,000 characters.'
+  if (!entry.nutrients || typeof entry.nutrients !== 'object' || Array.isArray(entry.nutrients))
+    errors.nutrients = 'Nutrition values could not be read.'
+  else
+    for (const [id, value] of Object.entries(entry.nutrients)) {
+      if (value === '' || value === null || value === undefined) continue
+      if (
+        !Object.hasOwn(NUTRIENTS, id) ||
+        exactNumber(value) === null ||
+        exactNumber(value) > 1000000
+      )
+        errors[id] = 'Enter a number from 0 to 1,000,000, or leave it blank.'
+    }
+  if (entry.source === 'dining') {
+    const dining = entry.dining
+    if (
+      !dining ||
+      !validLogDate(dining.menuDate) ||
+      !['itemId', 'schoolId', 'schoolName', 'cafeName', 'mealPeriod', 'station', 'sourceUrl'].every(
+        (key) => typeof dining[key] === 'string',
+      ) ||
+      !Array.isArray(dining.labels) ||
+      !dining.labels.every((label) => typeof label === 'string') ||
+      !Array.isArray(dining.publishedNutrition) ||
+      !dining.publishedNutrition.every(
+        (row) =>
+          row && ['id', 'label', 'value', 'unit'].every((key) => typeof row[key] === 'string'),
+      )
+    )
+      errors.dining = 'Dining details could not be read. Choose this food from the menu again.'
+  }
+  if (
+    entry.source === 'common' &&
+    (!Number.isSafeInteger(entry.common?.fdcId) || entry.common.fdcId <= 0)
+  )
+    errors.common = 'USDA food details could not be read. Choose the food again.'
+  return errors
+}
+
+export function normalizeFoodEntry(entry) {
+  const nutrients = {}
+  for (const [id, value] of Object.entries(entry.nutrients ?? {})) {
+    const amount = exactNumber(value)
+    if (Object.hasOwn(NUTRIENTS, id) && amount !== null) nutrients[id] = amount
+  }
+  return {
+    id: typeof entry.id === 'string' ? entry.id : '',
+    name: entry.name.trim(),
+    serving: entry.serving.trim(),
+    ingredients: entry.ingredients.trim(),
+    date: entry.date,
+    meal: entry.meal,
+    servings: exactNumber(entry.servings),
+    source: entry.source,
+    nutrients,
+    dining: entry.source === 'dining' ? entry.dining : null,
+    ...(entry.source === 'common' ? { common: { fdcId: entry.common.fdcId } } : {}),
+  }
+}
+
+export function readFoodLog(raw) {
+  if (!raw) return { entries: [], storageWarning: '' }
+  try {
+    const parsed = JSON.parse(raw)
+    if (!Array.isArray(parsed)) throw new Error('Invalid food log')
+    const ids = new Set()
+    const entries = parsed
+      .filter((entry) => {
+        if (
+          !entry?.id ||
+          typeof entry.id !== 'string' ||
+          ids.has(entry.id) ||
+          Object.keys(validateFoodEntry(entry)).length
+        )
+          return false
+        ids.add(entry.id)
+        return true
+      })
+      .map(normalizeFoodEntry)
+    return {
+      entries,
+      storageWarning:
+        entries.length === parsed.length
+          ? ''
+          : 'Some saved foods could not be loaded. Please check your food log.',
+    }
+  } catch {
+    return {
+      entries: [],
+      storageWarning:
+        'Your saved food log could not be loaded. Browser storage may be unavailable.',
+    }
+  }
+}
+
+export function entriesForDate(entries, date) {
+  return entries.filter((entry) => entry.date === date)
+}
+
+/** Most recent distinct foods, retaining the latest portion and nutrition snapshot. */
+export function recentFoods(entries, limit = 6) {
+  const seen = new Set()
+  return entries
+    .slice()
+    .reverse()
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .filter((entry) => {
+      const key = JSON.stringify([
+        entry.source,
+        entry.common?.fdcId,
+        entry.dining?.schoolId,
+        entry.dining?.cafeName,
+        entry.name,
+        entry.serving,
+        entry.ingredients,
+        Object.entries(entry.nutrients).sort(([a], [b]) => a.localeCompare(b)),
+      ])
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .slice(0, limit)
+}
+
+/** A repeat is a new log, never an update to the historical entry. */
+export function repeatFoodEntry(entry, date, meal) {
+  return normalizeFoodEntry({ ...entry, id: '', date, meal })
+}
+
+export function summarizeFoodLog(entries) {
+  const totals = {}
+  const knownCounts = {}
+  for (const entry of entries) {
+    for (const [id, value] of Object.entries(entry.nutrients)) {
+      if (!Object.hasOwn(NUTRIENTS, id) || !Number.isFinite(value) || value < 0) continue
+      totals[id] = (totals[id] ?? 0) + value * entry.servings
+      knownCounts[id] = (knownCounts[id] ?? 0) + 1
+    }
+  }
+  for (const id of Object.keys(totals)) totals[id] = Math.round(totals[id] * 10000) / 10000
+  return { totals, knownCounts, count: entries.length }
+}
+
+export function formatAmount(value) {
+  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value)
+}
+
+export function foodLogLink({ item, menu, meal, station }) {
+  const params = new URLSearchParams({
+    source: 'dining',
+    school: menu.school.id,
+    menuDate: menu.date,
+    food: item.id,
+    period: meal.id,
+    station: station.id,
+  })
+  return `/log?${params}`
+}

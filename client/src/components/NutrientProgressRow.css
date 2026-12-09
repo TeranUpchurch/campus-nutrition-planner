@@ -1,0 +1,56 @@
+.nutrient-row {
+  padding: 12px 0;
+}
+.nutrition__row + .nutrition__row {
+  border-top: 1px solid var(--border-subtle);
+}
+.nutrient-row__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+}
+.nutrient-row__label {
+  font-size: 12px;
+  color: var(--text-heading);
+}
+.nutrient-row__value {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-heading);
+  white-space: nowrap;
+}
+.nutrient-row__sep,
+.nutrient-row__unit {
+  font-weight: 400;
+  color: var(--muted);
+}
+.nutrient-row__bar {
+  height: 6px;
+  margin-top: 9px;
+  border-radius: 999px;
+  background: var(--surface-hover);
+  overflow: hidden;
+}
+.nutrient-row__fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--fill-green);
+  transition: width 0.3s ease;
+}
+.nutrient-row--protein .nutrient-row__fill {
+  background: var(--fill-lavender);
+}
+.nutrient-row--carbs .nutrient-row__fill {
+  background: var(--fill-beige);
+}
+.nutrient-row--fat .nutrient-row__fill {
+  background: var(--fill-tosca);
+}
+.nutrient-row__no-goal {
+  margin: 5px 0 0;
+  font-size: 11px;
+  color: var(--muted);
+}

@@ -1,0 +1,43 @@
+# User accounts
+
+Run `npm run dev`, then open `http://localhost:5173/signup` or choose **Sign in** in the planner header. Signup asks for a name, email, and a password of 12–128 characters. Successful signup signs the user in immediately. Signing in accepts the same email regardless of letter case; passwords are used exactly as entered.
+
+## Storage and sessions
+
+- The existing `MONGO_URI` in `server/.env` is all that is needed locally. No additional API key or signing secret is required. Never put it in the client environment or commit it.
+- MongoDB `users` stores unique normalized emails and salted scrypt password hashes, with a stable user ID for future data ownership. `sessions` stores a SHA-256 hash of a random token and an expiry time. Password hashes are excluded from normal user queries and every account response.
+- The browser receives an HttpOnly, SameSite=Lax cookie scoped to `/api`, expiring seven days after login. Login rotates the current browser session; logout revokes it in MongoDB. Sessions on other devices stay signed in. A TTL index removes expired sessions; authorization also checks expiry immediately.
+- Reload restores the account from `/api/auth/me`. Other tabs recheck on account changes and window focus. No session token is stored in localStorage. Database failures show an error instead of reporting a successful signup/login/logout.
+- Public planner pages remain available without signing in. Nutrition profiles, schedules, and food logs are currently **local to each browser and account**. Guest data remains at its existing keys and is not automatically assigned to a new account. Signed-in keys include the user ID. Changing accounts remounts the planner to discard the previous account's in-memory state. These browser keys are convenience storage, not protection against someone with access to the same browser profile.
+- Migrating nutrition data into MongoDB is separate work. Future private routes should use `createRequireAuth()` from `server/src/middleware/auth.js` and constrain every database query to `req.user.id`; never accept another user's ID as authority.
+
+## API
+
+| Method | Path               | Body                              | Success                                          |
+| ------ | ------------------ | --------------------------------- | ------------------------------------------------ |
+| POST   | `/api/auth/signup` | `{ "name", "email", "password" }` | 201 `{ user: { id, name, email } }`, sets cookie |
+| POST   | `/api/auth/login`  | `{ "email", "password" }`         | 200 `{ user: { id, name, email } }`, sets cookie |
+| GET    | `/api/auth/me`     | —                                 | 200 `{ user: { id, name, email } }`, or 401      |
+| POST   | `/api/auth/logout` | `{}`                              | 204, clears cookie                               |
+
+POST requests require `Content-Type: application/json` and `X-CNP-Request: 1`. Browser origins must match `CLIENT_ORIGIN`. The shared client API instance supplies the header and sends credentials. Signup and login share a limit of 20 attempts per IP per 15 minutes. Authentication responses are not cached. No email verification or password recovery service is included yet.
+
+## Verification
+
+`npm run test:auth` exercises the HTTP routes with an isolated memory adapter, actual password hashing, and browser storage key isolation, without connecting to Atlas. The optional MongoDB test creates one uniquely named `@example.invalid` account, exercises registration/login/logout and expiry using the real adapter, then removes that exact test account and its sessions. Enable it when you have database access:
+
+```bash
+AUTH_MONGO_TEST=1 node --test server/tests/auth.test.js
+```
+
+```powershell
+$env:AUTH_MONGO_TEST = '1'
+node --test server/tests/auth.test.js
+Remove-Item Env:AUTH_MONGO_TEST
+```
+
+## Deployment
+
+Serve the client and `/api` through the same HTTPS origin. On Netlify, the Vite build copies `client/public/_redirects` into `client/dist`. The `/api/*` rewrite forwards requests to Render while keeping the session cookie on the Netlify site.
+
+Set `NODE_ENV=production` (which enables Secure cookies), `CLIENT_ORIGIN` to the site's exact origin, and `MONGO_URI` in the server host's private environment. Allow the server's outgoing IPs in Atlas. Configure Express's trusted proxy hops for the specific hosting topology before relying on client IP limits behind a reverse proxy. The current rate limiter is process-local; use a shared rate-limit store if the backend runs multiple processes or instances.

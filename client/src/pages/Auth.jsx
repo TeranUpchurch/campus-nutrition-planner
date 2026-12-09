@@ -1,0 +1,243 @@
+import { useRef, useState } from 'react'
+import { Link, Navigate, useLocation } from 'react-router-dom'
+import AppIcon from '@/components/AppIcon'
+import ThemeControl from '@/components/ThemeControl'
+import useAuth from '@/hooks/useAuth'
+import { ROUTES } from '@/utils/navigation'
+import './Auth.css'
+
+export default function Auth({ mode }) {
+  const signup = mode === 'signup'
+  const { user, authenticate } = useAuth()
+  const location = useLocation()
+  const from = location.state?.from
+  const destination =
+    typeof from === 'string' &&
+    from.startsWith('/') &&
+    !from.startsWith('//') &&
+    !/^\/(login|signup)(?:[/?#]|$)/.test(from)
+      ? from
+      : ROUTES.DASHBOARD
+  const [form, setForm] = useState({ name: '', email: '', password: '', confirmPassword: '' })
+  const [showPassword, setShowPassword] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [fields, setFields] = useState({})
+  const errorRef = useRef(null)
+
+  if (user) return <Navigate to={destination} replace />
+
+  const update = (event) => {
+    const { name, value } = event.target
+    setForm((previous) => ({ ...previous, [name]: value }))
+    setFields((previous) => ({ ...previous, [name]: '' }))
+  }
+  const submit = async (event) => {
+    event.preventDefault()
+    if (busy) return
+    setError('')
+    setFields({})
+    if (signup && form.password !== form.confirmPassword) {
+      setFields({ confirmPassword: 'Your passwords do not match.' })
+      event.currentTarget.elements.confirmPassword.focus()
+      return
+    }
+    setBusy(true)
+    try {
+      await authenticate(mode, { name: form.name, email: form.email, password: form.password })
+    } catch (failure) {
+      setError(failure.message || 'Please try again in a moment.')
+      setFields(failure.data?.fields || {})
+      setBusy(false)
+      // Focus after React displays the message, including for screen reader users.
+      requestAnimationFrame(() => errorRef.current?.focus())
+    }
+  }
+
+  const field = (name, label, options = {}) => (
+    <div className="auth__field">
+      <label htmlFor={`auth-${name}`}>{label}</label>
+      <input
+        id={`auth-${name}`}
+        name={name}
+        value={form[name]}
+        onChange={update}
+        required
+        aria-invalid={Boolean(fields[name])}
+        aria-describedby={
+          fields[name]
+            ? `auth-${name}-error`
+            : name === 'password' && signup
+              ? 'password-hint'
+              : undefined
+        }
+        {...options}
+      />
+      {fields[name] && (
+        <span className="auth__field-error" id={`auth-${name}-error`}>
+          {fields[name]}
+        </span>
+      )}
+    </div>
+  )
+
+  return (
+    <main className="auth">
+      <section className="auth__story" aria-label="Campus Nutrition Planner">
+        <Link to={ROUTES.DASHBOARD} className="auth__brand">
+          <AppIcon name="leaf" size={28} />
+          Campus Nutrition Planner
+        </Link>
+        <div className="auth__story-content">
+          <p className="auth__eyebrow">A little planning. A better day.</p>
+          <h2>
+            Good food.
+            <br />
+            Your kind of routine.
+          </h2>
+          <p>Make room for eating well, between everything else on your calendar.</p>
+          <div className="auth__routine" aria-hidden="true">
+            <div className="auth__routine-top">
+              <span>Your daily rhythm</span>
+              <AppIcon name="sun" size={22} />
+            </div>
+            <div className="auth__routine-row">
+              <span className="auth__routine-icon">
+                <AppIcon name="apple" />
+              </span>
+              <div>
+                <strong>A nourishing start</strong>
+                <span>Meals that fit your day</span>
+              </div>
+              <span className="auth__routine-check">✓</span>
+            </div>
+            <div className="auth__routine-row">
+              <span className="auth__routine-icon auth__routine-icon--beige">
+                <AppIcon name="schedule" />
+              </span>
+              <div>
+                <strong>Space for your routine</strong>
+                <span>Classes, workouts, and you</span>
+              </div>
+            </div>
+            <div className="auth__routine-progress">
+              <span />
+            </div>
+            <p>Small steps, every day.</p>
+          </div>
+        </div>
+        <p className="auth__story-footer">Made for life on campus.</p>
+      </section>
+      <section className="auth__panel" aria-labelledby="auth-title">
+        <div className="auth__toolbar">
+          <Link to={ROUTES.DASHBOARD} className="auth__back">
+            ← Back to planner
+          </Link>
+          <ThemeControl />
+        </div>
+        <div className="auth__form-wrap">
+          <div className="auth__tabs" aria-label="Account access">
+            <Link
+              to={ROUTES.LOGIN}
+              state={{ from: destination }}
+              aria-current={!signup ? 'page' : undefined}
+            >
+              Sign in
+            </Link>
+            <Link
+              to={ROUTES.SIGNUP}
+              state={{ from: destination }}
+              aria-current={signup ? 'page' : undefined}
+            >
+              Create account
+            </Link>
+          </div>
+          <p className="auth__eyebrow">
+            {signup ? 'Make yourself at home' : 'Your next good day starts here'}
+          </p>
+          <h1 id="auth-title">{signup ? 'A fresh start.' : 'Welcome back.'}</h1>
+          <p className="auth__intro">
+            {signup
+              ? 'Create your account to get started with your campus nutrition planner.'
+              : 'Sign in to your Campus Nutrition Planner account.'}
+          </p>
+          <form onSubmit={submit} className="auth__form" aria-busy={busy}>
+            {error && (
+              <p className="auth__error" role="alert" tabIndex={-1} ref={errorRef}>
+                {error}
+              </p>
+            )}
+            <fieldset disabled={busy}>
+              <legend className="auth__sr-only">
+                {signup ? 'Create your account' : 'Sign in to your account'}
+              </legend>
+              {signup &&
+                field('name', 'Your name', {
+                  autoComplete: 'name',
+                  maxLength: 80,
+                  placeholder: 'Alex Chen',
+                })}
+              {field('email', 'Email address', {
+                type: 'email',
+                autoComplete: 'email',
+                maxLength: 254,
+                placeholder: 'you@example.com',
+                autoCapitalize: 'none',
+                spellCheck: false,
+              })}
+              <div className="auth__password">
+                {field('password', 'Password', {
+                  type: showPassword ? 'text' : 'password',
+                  autoComplete: signup ? 'new-password' : 'current-password',
+                  minLength: signup ? 12 : 1,
+                  maxLength: 128,
+                })}
+                <button
+                  className="auth__reveal"
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              {signup && (
+                <p className="auth__hint" id="password-hint">
+                  Use at least 12 characters. A few memorable words work well.
+                </p>
+              )}
+              {signup &&
+                field('confirmPassword', 'Confirm password', {
+                  type: showPassword ? 'text' : 'password',
+                  autoComplete: 'new-password',
+                  maxLength: 128,
+                })}
+              <button type="submit" className="auth__submit">
+                {busy
+                  ? signup
+                    ? 'Creating account…'
+                    : 'Signing in…'
+                  : signup
+                    ? 'Create account'
+                    : 'Sign in'}
+                <AppIcon name="arrow" size={18} />
+              </button>
+            </fieldset>
+          </form>
+          <p className="auth__switch">
+            {signup ? 'Already have an account?' : 'New around here?'}{' '}
+            <Link to={signup ? ROUTES.LOGIN : ROUTES.SIGNUP} state={{ from: destination }}>
+              {signup ? 'Sign in' : 'Create an account'}
+            </Link>
+          </p>
+          <p className="auth__storage-note">
+            Your account works across devices. For now, nutrition profiles, schedules, and food logs
+            stay in the browser where you save them.
+          </p>
+        </div>
+        <p className="auth__panel-footer">Your campus. Your pace.</p>
+      </section>
+    </main>
+  )
+}

@@ -1,0 +1,439 @@
+/* Shared page treatment adapted from the Paperpillar dashboard reference. */
+.app__workspace :is(.profile__field, .schedule__field, .dining__field) {
+  font-size: 13px;
+  gap: 8px;
+}
+.app__workspace :is(.profile__field, .schedule__field, .dining__field) :is(input, select) {
+  min-height: 46px;
+  border-radius: var(--control-radius);
+  border-color: var(--border-control);
+  background: var(--surface-subtle);
+  padding: 10px 13px;
+  font-size: 13px;
+  color: var(--text-heading);
+}
+.app__workspace input::placeholder {
+  color: var(--muted);
+}
+.app__workspace input[type='checkbox'],
+.app__workspace input[type='radio'] {
+  accent-color: var(--accent);
+}
+.app__workspace
+  :is(
+    .profile__save,
+    .profile__reset,
+    .schedule__primary,
+    .schedule__secondary,
+    .schedule__delete,
+    .dining__primary,
+    .dining__secondary
+  ) {
+  border-radius: 999px;
+  min-height: 42px;
+  font-size: 12px;
+  padding: 10px 18px;
+}
+.app__workspace .profile__save,
+.app__workspace .schedule .schedule__primary,
+.app__workspace .dining .dining__primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 500;
+}
+.app__workspace :is(.profile__save, .schedule__primary, .dining__primary):hover {
+  background: var(--primary-hover);
+}
+.app__workspace
+  :is(.profile__reset, .schedule__secondary, .schedule__delete, .dining__secondary):hover {
+  background: var(--surface-hover);
+}
+.app__workspace
+  :is(
+    .profile__hint,
+    .profile__status,
+    .schedule__hint,
+    .schedule__count,
+    .schedule__status,
+    .dining__muted
+  ) {
+  font-size: 12px;
+}
+.app__workspace :is(.profile__error, .schedule__error, .dining__error) {
+  font-size: 12px;
+}
+
+/* Profile: personal details alongside preferences, followed by the target preview. */
+.app__workspace .profile__form {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.app__workspace .profile__card {
+  border-color: transparent;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  gap: 20px;
+}
+.app__workspace .profile__card:first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+.app__workspace .profile__card:nth-child(2) {
+  grid-column: 1;
+  grid-row: 2;
+}
+.app__workspace .profile__card:nth-child(3) {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+.app__workspace .profile__card legend {
+  font-size: 16px;
+  font-weight: 500;
+  padding: 0 8px;
+}
+.app__workspace .profile__radio {
+  font-size: 12px;
+}
+.app__workspace .profile__radio--card,
+.app__workspace .profile__check {
+  border-radius: var(--control-radius);
+  font-size: 12px;
+}
+.app__workspace .profile__unit-toggle {
+  border-radius: 999px;
+}
+.app__workspace .profile__unit-toggle button {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+.app__workspace .profile__preview {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  border: 0;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.app__workspace .profile__preview-title {
+  font-size: 16px;
+  font-weight: 500;
+}
+.app__workspace .profile__preview-energy {
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+.app__workspace .profile__preview-math {
+  font-size: 12px;
+  margin-top: 8px;
+  letter-spacing: 0;
+}
+.app__workspace .profile__preview-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.app__workspace .profile__preview-item {
+  display: grid;
+  gap: 8px;
+  font-size: 12px;
+  border: 0;
+  padding: 14px;
+  background: var(--surface-inset);
+  border-radius: var(--control-radius);
+}
+.app__workspace .profile__preview-item strong {
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--accent);
+}
+.app__workspace .profile__preview-note {
+  font-size: 11px;
+}
+.app__workspace .profile__actions,
+.app__workspace .profile__status {
+  grid-column: 1 / -1;
+}
+
+/* Schedule: a fixed event editor and a weekly grid of light cards. */
+.app__workspace .schedule__layout {
+  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+  gap: 24px;
+}
+.app__workspace .schedule__editor {
+  border: 0;
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+.app__workspace .schedule h3 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.app__workspace .schedule__status:empty {
+  min-height: 0;
+  margin: 0;
+}
+.app__workspace .schedule__agenda {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+.app__workspace .schedule__day {
+  border: 1px solid transparent;
+  padding: 20px;
+  box-shadow: var(--shadow);
+}
+.app__workspace .schedule__day--today {
+  border-color: var(--border-strong);
+  background: var(--surface-subtle);
+}
+.app__workspace .schedule__day-heading h4 {
+  font-size: 13px;
+  font-weight: 500;
+}
+.app__workspace .schedule__today {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+}
+.app__workspace .schedule__free {
+  font-size: 11px;
+  margin-top: 16px;
+}
+.app__workspace .schedule__day-option {
+  min-height: 42px;
+  border-radius: var(--control-radius);
+  font-size: 11px;
+}
+.app__workspace .schedule__days-field legend {
+  font-size: 13px;
+}
+.app__workspace .schedule__empty {
+  border: 0;
+  background: var(--accent-tint);
+  padding: 20px;
+  font-size: 13px;
+}
+.app__workspace .schedule__event-title {
+  font-size: 13px;
+  font-weight: 500;
+}
+.app__workspace .schedule__event-time,
+.app__workspace .schedule__event-location,
+.app__workspace .schedule__overlap {
+  font-size: 11px;
+}
+.app__workspace .schedule__event-type {
+  font-size: 10px;
+}
+.app__workspace .schedule__event-actions {
+  gap: 5px;
+}
+.app__workspace .schedule__event-actions button {
+  min-height: 36px;
+  font-size: 11px;
+  padding: 7px 12px;
+}
+.app__workspace .schedule__conflict {
+  border-radius: var(--control-radius);
+  font-size: 12px;
+}
+
+/* Dining: a campus header and browsable menu cards with full source details. */
+.app__workspace .dining__school-form {
+  border: 0;
+  padding: 20px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.app__workspace .dining__school-form > .dining__primary {
+  margin-top: 27px;
+}
+.app__workspace .dining__cafe-heading {
+  padding: 24px;
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+}
+.app__workspace .dining__cafe-heading h3 {
+  font-size: 27px;
+  letter-spacing: -0.03em;
+  font-weight: 500;
+}
+.app__workspace .dining__eyebrow {
+  font-size: 11px;
+  color: var(--accent);
+}
+.app__workspace .dining__quick-links,
+.app__workspace .dining__source-link {
+  font-size: 12px;
+}
+.app__workspace .dining__date-bar {
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.app__workspace .dining__date-bar .dining__field {
+  max-width: 310px;
+}
+.app__workspace .dining__checked {
+  font-size: 11px;
+}
+.app__workspace .dining__panel,
+.app__workspace .dining-food {
+  border: 0;
+  padding: 22px;
+  box-shadow: var(--shadow);
+}
+.app__workspace .dining__panel h4 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.app__workspace .dining__panel p,
+.app__workspace .dining__panel a,
+.app__workspace .dining__hours-list {
+  font-size: 12px;
+}
+.app__workspace .dining__hours-list dt {
+  font-weight: 500;
+}
+.app__workspace .dining__menu > h4 {
+  font-size: 16px;
+  font-weight: 500;
+}
+.app__workspace .dining__meal-heading h4 {
+  font-size: 18px;
+  font-weight: 500;
+}
+.app__workspace .dining__station-heading h5 {
+  font-size: 14px;
+  font-weight: 500;
+}
+.app__workspace .dining__foods {
+  gap: 14px;
+}
+.app__workspace .dining__foods:has(> .dining-food:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.app__workspace .dining-food__heading h5 {
+  font-size: 15px;
+  font-weight: 500;
+}
+.app__workspace .dining-food__heading {
+  flex-wrap: wrap;
+}
+.app__workspace .dining-food__price {
+  font-size: 13px;
+}
+.app__workspace .dining-food__description {
+  font-size: 12px;
+  line-height: 1.65;
+}
+.app__workspace .dining-food__labels li {
+  border: 0;
+  background: var(--accent-bg);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 10px;
+  color: var(--accent);
+}
+.app__workspace .dining-food__macros {
+  padding: 12px;
+  border-radius: var(--control-radius);
+  background: var(--surface-inset);
+}
+.app__workspace .dining-food__macros dd {
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.app__workspace .dining-food__details summary {
+  font-size: 12px;
+  padding: 4px 0;
+}
+.app__workspace .dining-food__details-content {
+  font-size: 12px;
+}
+.app__workspace .dining-food__details-content h6 {
+  font-size: 13px;
+  font-weight: 500;
+}
+.app__workspace .dining-food__nutrition td {
+  font-variant-numeric: tabular-nums;
+}
+.app__workspace .dining__loading,
+.app__workspace .dining__welcome,
+.app__workspace .dining__empty {
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.app__workspace .dining__notice {
+  border-radius: var(--control-radius);
+}
+
+/* Placeholder routes receive the same finished application frame. */
+.app__workspace .placeholder-page {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+@media (max-width: 1100px) {
+  .app__workspace .schedule__agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app__workspace .schedule__layout {
+    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
+  }
+}
+@media (max-width: 950px) {
+  .app__workspace .profile__form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app__workspace .profile__card:nth-child(-n + 3) {
+    grid-column: auto;
+    grid-row: auto;
+  }
+  .app__workspace .profile__preview-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 850px) {
+  .app__workspace .schedule__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app__workspace .schedule__agenda {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .app__workspace :is(.profile__field, .schedule__field, .dining__field) :is(input, select) {
+    font-size: 16px;
+  }
+  .app__workspace .profile__card,
+  .app__workspace .schedule__editor,
+  .app__workspace .dining__school-form {
+    padding: 20px;
+  }
+  .app__workspace .dining__cafe-heading {
+    padding: 22px;
+  }
+}
+@media (max-width: 600px) {
+  .app__workspace .schedule__agenda {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app__workspace .dining__school-form > .dining__primary {
+    margin-top: 0;
+  }
+}
+@media (max-width: 400px) {
+  .app__food-search > .app-icon {
+    display: none;
+  }
+  .app__workspace .profile__preview-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

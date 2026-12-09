@@ -1,0 +1,143 @@
+import { Link } from 'react-router-dom'
+import { useState } from 'react'
+import AppIcon from '@/components/AppIcon'
+import { useDiningFood } from '@/hooks/useDiningFood'
+
+const SUMMARY_NUTRIENTS = [
+  { id: 'calories', label: 'Calories', unit: 'kcal' },
+  { id: 'proteinContent', label: 'Protein', unit: 'g' },
+  { id: 'carbohydrateContent', label: 'Carbs', unit: 'g' },
+  { id: 'fatContent', label: 'Fat', unit: 'g' },
+]
+
+function DiningFoodCard({ item: preview, location, logTo }) {
+  const [open, setOpen] = useState(false)
+  const { food: item, loading, error, retry } = useDiningFood(preview, location, open)
+  const serving = item.nutrition.find((nutrient) => nutrient.id === 'servingSize')
+  const nutrients = item.nutrition.filter((nutrient) => nutrient.id !== 'servingSize')
+  return (
+    <article className="dining-food">
+      <div className="dining-food__heading">
+        <h5>{item.name}</h5>
+        {item.price && <span className="dining-food__price">{item.price}</span>}
+      </div>
+      {item.subStation && <p className="dining-food__substation">{item.subStation}</p>}
+      {item.description && <p className="dining-food__description">{item.description}</p>}
+      {item.labels.length > 0 && (
+        <ul className="dining-food__labels" aria-label="Published dietary and allergen labels">
+          {item.labels.map((label) => (
+            <li key={label}>{label}</li>
+          ))}
+        </ul>
+      )}
+      {serving && (
+        <p className="dining-food__serving">
+          Serving size: {serving.value} {serving.unit}
+        </p>
+      )}
+      {nutrients.length > 0 ? (
+        <dl className="dining-food__macros">
+          {SUMMARY_NUTRIENTS.map((meta) => {
+            const nutrient = nutrients.find((value) => value.id === meta.id)
+            return (
+              <div key={meta.id}>
+                <dt>{meta.label}</dt>
+                <dd>
+                  {nutrient ? `${nutrient.value} ${nutrient.unit || meta.unit}` : 'Not listed'}
+                </dd>
+              </div>
+            )
+          })}
+        </dl>
+      ) : (
+        <p className="dining-food__missing">
+          {item.detailUrl
+            ? 'See food details for published nutrition.'
+            : 'Nutrition not published for this item.'}
+        </p>
+      )}
+      <details
+        className="dining-food__details"
+        onToggle={(event) => setOpen(event.currentTarget.open)}
+      >
+        <summary>
+          Nutrition &amp; ingredients<span className="dining__sr-only"> for {item.name}</span>
+        </summary>
+        <div className="dining-food__details-content">
+          {loading && <p role="status">Loading published nutrition…</p>}
+          {error && (
+            <p role="status">
+              {error}{' '}
+              <button type="button" onClick={retry}>
+                Retry
+              </button>
+            </p>
+          )}
+          <h6>Ingredients</h6>
+          <p>{item.ingredients || 'Ingredients not published for this item.'}</p>
+          <h6>Published nutrition</h6>
+          {serving && (
+            <p>
+              Per {serving.value} {serving.unit} serving
+            </p>
+          )}
+          {nutrients.length > 0 ? (
+            <table className="dining-food__nutrition">
+              <caption className="dining__sr-only">Published nutrition for {item.name}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Nutrient</th>
+                  <th scope="col">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                {nutrients.map((nutrient) => (
+                  <tr key={nutrient.id}>
+                    <th scope="row">{nutrient.label}</th>
+                    <td>
+                      {nutrient.value} {nutrient.unit || (nutrient.id === 'calories' ? 'kcal' : '')}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : !loading && !error ? (
+            <p>Nutrition not published for this item.</p>
+          ) : null}
+          {item.detailUrl && (
+            <a href={item.detailUrl} target="_blank" rel="noreferrer">
+              Official food details ↗
+            </a>
+          )}
+          {item.labels.length > 0 && (
+            <p>
+              <strong>Published labels:</strong> {item.labels.join(', ')}
+            </p>
+          )}
+          {item.sizes.length > 0 && (
+            <>
+              <h6>Sizes &amp; prices</h6>
+              <ul className="dining-food__sizes">
+                {item.sizes.map((size, index) => (
+                  <li key={index}>
+                    {size.label}
+                    {Number(size.portion) > 0 ? ` (${size.portion} ${size.unit})` : ''}
+                    {size.price ? `: ${size.price}` : ''}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </details>
+      {logTo && (
+        <Link className="dining-food__log" to={logTo} aria-label={`Log ${item.name}`}>
+          <AppIcon name="plus" size={16} />
+          Log this food
+        </Link>
+      )}
+    </article>
+  )
+}
+
+export default DiningFoodCard

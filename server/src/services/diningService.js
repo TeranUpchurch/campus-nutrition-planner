@@ -1,0 +1,189 @@
+const { DINING_SCHOOLS } = require('../data/diningSchools')
+const { parseBonAppetitMenu } = require('./bonAppetitParser')
+const {
+  loadHarvard,
+  parseDavis,
+  parseTexas,
+  parseUcla,
+  parseDishDetails,
+} = require('./campusMenuSources')
+const ApiError = require('../utils/ApiError')
+
+const CACHE_TTL_MS = 5 * 60 * 1000
+const RETRY_DELAY_MS = 60 * 1000
+const MAX_PAGE_BYTES = 4 * 1024 * 1024
+
+function campusDate(now, timezone) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: timezone,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(now)
+  const get = (type) => parts.find((part) => part.type === type).value
+  return `${get('year')}-${get('month')}-${get('day')}`
+}
+
+function isValidDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const timestamp = Date.parse(`${value}T00:00:00Z`)
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value
+}
+
+function dateIsInRange(date, today) {
+  if (!isValidDate(date)) return false
+  const daysAway = (Date.parse(date) - Date.parse(today)) / 86400000
+  return daysAway >= -1 && daysAway <= 14
+}
+
+function createDiningService({ fetchImpl = fetch, now = () => new Date() } = {}) {
+  const cache = new Map()
+  const pending = new Map()
+  const documents = new Map()
+
+  async function fetchDocument(url, type = 'text/html') {
+    const response = await fetchImpl(url, {
+      signal: AbortSignal.timeout(10000),
+      redirect: 'error',
+      headers: { Accept: type, 'User-Agent': 'CampusNutritionPlanner/1.0' },
+    })
+    if (!response.ok || !response.headers.get('content-type')?.includes(type) || !response.body)
+      throw new Error(`Invalid dining source response (${response.status})`)
+    const reader = response.body.getReader()
+    const chunks = []
+    let size = 0
+    while (true) {
+      const { done, value } = await reader.read()
+      if (done) break
+      size += value.byteLength
+      if (size > MAX_PAGE_BYTES) {
+        await reader.cancel()
+        throw new Error('Dining source page is too large')
+      }
+      chunks.push(Buffer.from(value))
+    }
+    return Buffer.concat(chunks).toString('utf8')
+  }
+
+  function cachedDocument(url, type, ttl, parse = (value) => value) {
+    const current = documents.get(url)
+    if (current && current.expiresAt > now().getTime()) return current.result
+    const entry = { expiresAt: Infinity }
+    entry.result = fetchDocument(url, type)
+      .then((body) => {
+        const result = parse(body)
+        entry.expiresAt = now().getTime() + ttl
+        return result
+      })
+      .catch((error) => {
+        if (documents.get(url) === entry) documents.delete(url)
+        throw error
+      })
+    if (documents.size >= 128) documents.delete(documents.keys().next().value)
+    documents.set(url, entry)
+    return entry.result
+  }
+
+  async function loadSchoolMenu(school, date) {
+    const { sourceUrl } = school.cafe
+    switch (school.id) {
+      case 'ut-austin': {
+        const feedUrl = new URL('data_all_endpoint.php?menu=1', sourceUrl).href
+        const feed = await cachedDocument(feedUrl, 'application/json', CACHE_TTL_MS, JSON.parse)
+        return parseTexas(feed, school, date)
+      }
+      case 'uc-davis':
+        return parseDavis(await cachedDocument(sourceUrl, 'text/html', CACHE_TTL_MS), school, date)
+      case 'ucla': {
+        const url = `${sourceUrl}?date=${date}`
+        return parseUcla(await fetchDocument(url), school, date, url)
+      }
+      case 'harvard':
+        return loadHarvard(school, date, fetchDocument)
+      default: {
+        const url = `${sourceUrl}${date}/`
+        return {
+          ...parseBonAppetitMenu(await fetchDocument(url), { school, date }),
+          sourceUrl: url,
+        }
+      }
+    }
+  }
+
+  async function getDiningMenu(schoolId, requestedDate) {
+    const school = Object.hasOwn(DINING_SCHOOLS, schoolId) ? DINING_SCHOOLS[schoolId] : null
+    if (!school) throw new ApiError(404, 'This school is not available yet.')
+    const currentTime = now()
+    const today = campusDate(currentTime, school.timezone)
+    const date = requestedDate === undefined ? today : requestedDate
+    if (!isValidDate(date)) throw new ApiError(400, 'Choose a valid menu date (YYYY-MM-DD).')
+    if (!dateIsInRange(date, today))
+      throw new ApiError(400, 'Choose a menu date between yesterday and the next two weeks.')
+    const key = `${schoolId}:${date}`
+    const cached = cache.get(key)
+    const time = currentTime.getTime()
+    if (cached && time - cached.fetchedAt < CACHE_TTL_MS) return { ...cached.data, stale: false }
+    if (cached?.retryAfter > time) return { ...cached.data, stale: true }
+    if (pending.has(key)) return pending.get(key)
+
+    const request = (async () => {
+      try {
+        const menu = await loadSchoolMenu(school, date)
+        const data = {
+          ...menu,
+          availableDates: menu.availableDates.filter((option) => dateIsInRange(option.date, today)),
+          fetchedAt: now().toISOString(),
+        }
+        if (cache.size >= 32 && !cache.has(key)) cache.delete(cache.keys().next().value)
+        cache.set(key, { data, fetchedAt: now().getTime() })
+        return { ...data, stale: false }
+      } catch {
+        if (cached) {
+          cached.retryAfter = now().getTime() + RETRY_DELAY_MS
+          return { ...cached.data, stale: true }
+        }
+        throw new ApiError(
+          502,
+          `${school.name} dining information could not be loaded. Try again or view the dining website.`,
+        )
+      }
+    })()
+    pending.set(key, request)
+    try {
+      return await request
+    } finally {
+      pending.delete(key)
+    }
+  }
+
+  async function getDiningFood(schoolId, date, mealId, stationId, itemId) {
+    const menu = await getDiningMenu(schoolId, date)
+    const station = menu.meals
+      .find(({ id }) => id === mealId)
+      ?.stations.find(({ id }) => id === stationId)
+    const food = station?.items.find(({ id }) => id === itemId)
+    if (!food) throw new ApiError(404, 'This food is no longer on the selected menu.')
+    if (!food.detailUrl) return food
+    try {
+      const details = await cachedDocument(food.detailUrl, 'text/html', CACHE_TTL_MS, (html) =>
+        parseDishDetails(html, schoolId),
+      )
+      return {
+        ...food,
+        ...details,
+        labels: [...new Set([...food.labels, ...(details.labels ?? [])])],
+        nutrition: details.nutrition.length ? details.nutrition : food.nutrition,
+      }
+    } catch {
+      throw new ApiError(
+        502,
+        'The published nutrition could not be loaded. Try again or open the official food details.',
+      )
+    }
+  }
+
+  return { getDiningMenu, getDiningFood }
+}
+
+const diningService = createDiningService()
+module.exports = { ...diningService, createDiningService, campusDate, isValidDate }

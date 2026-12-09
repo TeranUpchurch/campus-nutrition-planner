@@ -1,0 +1,242 @@
+import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { campusMinute, mealIsLogged, optionTotals } from '@/data/planning'
+import { formatAmount } from '@/data/foodLog'
+import { formatDiningDate } from '@/data/dining'
+import { mealTimeLabel } from '@/data/mealTimes'
+import { weekDates } from '../../../shared/planningWeek.js'
+import { ROUTES } from '@/utils/navigation'
+import PlannerSettings from './PlannerSettings'
+import WeekSchedule from './WeekSchedule'
+
+export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
+  const [view, setView] = useState('meals')
+  const [now, setNow] = useState(() => new Date())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(new Date()), 30000)
+    return () => clearInterval(timer)
+  }, [])
+  const dates = weekDates(today)
+  const changed = dates.some(
+    (date) =>
+      date >= today &&
+      planner.savedByDate[date]?.plan &&
+      planner.needsReviewFor(planner.savedByDate[date].plan),
+  )
+  const visiblePlans = Object.fromEntries(
+    dates.map((date) => {
+      const saved = planner.savedByDate[date]
+      const plan = saved?.plan
+      if (!plan || date < today) return [date, saved]
+      const meals = plan.meals.filter((meal) => !mealIsLogged(plan, meal, planner.entries))
+      return [date, { ...saved, plan: { ...plan, meals } }]
+    }),
+  )
+  const scheduleView = view === 'schedule'
+  const options = (
+    <>
+      <p className="planner__hint">
+        Plans from today through Sunday update automatically using each date’s menu and food log.
+        Earlier saved days stay visible.
+      </p>
+      <PlannerSettings planner={planner} />
+      {!planner.weekReady && (
+        <p className="planner__notice">
+          Complete your <Link to={ROUTES.PROFILE}>nutrition profile</Link> and check your{' '}
+          <Link to={ROUTES.SCHEDULE}>schedule</Link> before creating the week.
+        </p>
+      )}
+      {planner.warning && (
+        <p className="planner__notice" role="alert">
+          {planner.warning}
+        </p>
+      )}
+      {planner.message && (
+        <p className="planner__notice" role="status">
+          {planner.message}
+        </p>
+      )}
+      {planner.busyDate && (
+        <p className="planner__notice" role="status">
+          {planner.progress || `Planning ${formatDiningDate(planner.busyDate)}…`} Completed days
+          appear below.
+        </p>
+      )}
+      {changed && (
+        <p className="planner__notice">
+          {planner.busy
+            ? 'Updating the days affected by your latest changes.'
+            : 'Some saved days need an update to reflect your latest information.'}
+        </p>
+      )}
+    </>
+  )
+  const planDays = (
+    <div className="planner-week">
+      {dates.map((date) => {
+        const saved = visiblePlans[date]
+        const plan = saved?.plan
+        const error = planner.dayErrors[date]
+        const totals = plan ? optionTotals(plan.meals.flatMap((meal) => meal.foods)) : null
+        if (view === 'schedule' && !error && !saved?.warning && !plan?.warnings.length) return null
+        return (
+          <article className="planner-week__day" key={date}>
+            <div className="planner-week__heading">
+              <h3>
+                {formatDiningDate(date)}
+                {date === today ? ' · Today' : ''}
+              </h3>
+              {date >= today && (
+                <button
+                  className="planner__secondary"
+                  type="button"
+                  onClick={() => onOpenDay(date)}
+                >
+                  View day
+                </button>
+              )}
+            </div>
+            {error && (
+              <p className="planner__error" role="alert">
+                {error} {plan ? 'Your saved plan is still shown.' : ''}
+              </p>
+            )}
+            {saved?.warning && (
+              <p className="planner__notice" role="alert">
+                {saved.warning}
+              </p>
+            )}
+            {!plan && view === 'meals' && (
+              <p className="planner__hint">
+                {date < today ? 'No saved plan for this day.' : 'No plan yet.'}
+              </p>
+            )}
+            {plan && view === 'meals' && (
+              <>
+                <p className="planner__hint">
+                  {plan.mode === 'claude' ? 'Claude-assisted' : 'Menu-based'} ·{' '}
+                  {totals.knownCounts.calories
+                    ? formatAmount(totals.totals.calories) + ' known kcal planned'
+                    : 'Calories not published'}
+                  {date >= today && planner.needsReviewFor(plan) ? ' · Update needed' : ''}
+                </p>
+                {!plan.meals.length && (
+                  <p className="planner__notice">No meals to show for this date.</p>
+                )}
+                {plan.meals.map((meal) => (
+                  <div className="planner-week__meal" key={meal.id}>
+                    <div>
+                      <strong>{meal.name}</strong>
+                      <span>{mealTimeLabel(meal)}</span>
+                    </div>
+                    <p>
+                      {meal.foods
+                        .map(({ food, servings }) => food.name + ' (' + servings + ' ×)')
+                        .join(' · ')}
+                    </p>
+                    {meal.timingStatus === 'conflict' && (
+                      <p className="planner__error">
+                        Schedule conflict: no free eating time remains during service.
+                      </p>
+                    )}
+                    {meal.timingStatus === 'short' && (
+                      <p className="planner__hint">Only shorter free portions are available.</p>
+                    )}
+                    {meal.timingStatus === 'split' && (
+                      <p className="planner__hint">Eating time is split around your events.</p>
+                    )}
+                  </div>
+                ))}
+                {plan.notice && <p className="planner__hint">{plan.notice}</p>}
+              </>
+            )}
+            {plan?.warnings.length > 0 && (
+              <details className="planner__notes" open={!plan.meals.length || undefined}>
+                <summary>Plan notes ({plan.warnings.length})</summary>
+                <ul>
+                  {plan.warnings.map((warning, index) => (
+                    <li key={index}>{warning}</li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </article>
+        )
+      })}
+    </div>
+  )
+  const heading = (
+    <div className="planner__heading">
+      <div>
+        <p className="planner__eyebrow">A week at a glance</p>
+        <h2 id="weekly-planner-heading">Your weekly dining plan</h2>
+        <p>
+          {formatDiningDate(dates[0])} – {formatDiningDate(dates[6])}
+        </p>
+      </div>
+      <div className="planner-meal__actions">
+        <button
+          type="button"
+          className="planner__primary"
+          disabled={!planner.weekReady || planner.busy}
+          onClick={planner.generateWeek}
+        >
+          {planner.busy ? 'Updating plans…' : 'Refresh this week'}
+        </button>
+        {planner.busy && (
+          <button type="button" className="planner__secondary" onClick={planner.cancel}>
+            Stop
+          </button>
+        )}
+      </div>
+    </div>
+  )
+  return (
+    <section
+      className={'planner planner--weekly' + (scheduleView ? ' planner--schedule' : '')}
+      aria-labelledby={scheduleView ? undefined : 'weekly-planner-heading'}
+      aria-label={scheduleView ? 'Weekly dining plan' : undefined}
+      aria-busy={planner.busy}
+    >
+      {!scheduleView && (
+        <>
+          {heading}
+          {options}
+        </>
+      )}
+      <div className="planner__weekly-toolbar">
+        <div className="planner__views" role="group" aria-label="Weekly plan display">
+          <button type="button" aria-pressed={!scheduleView} onClick={() => setView('meals')}>
+            Meals
+          </button>
+          <button type="button" aria-pressed={scheduleView} onClick={() => setView('schedule')}>
+            Schedule
+          </button>
+        </div>
+        {scheduleView && (
+          <details className="week-schedule__options">
+            <summary>Settings and notes</summary>
+            <div className="week-schedule__options-content">
+              {heading}
+              {options}
+              {planDays}
+            </div>
+          </details>
+        )}
+      </div>
+      {scheduleView ? (
+        <WeekSchedule
+          dates={dates}
+          savedByDate={visiblePlans}
+          events={planner.events}
+          settings={planner.settings}
+          today={today}
+          minute={campusMinute(now, planner.timezone)}
+          onOpenDay={onOpenDay}
+        />
+      ) : (
+        planDays
+      )}
+    </section>
+  )
+}

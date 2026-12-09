@@ -1,0 +1,11 @@
+.nvmrc
+.npmrc
+node_modules
+package-lock.json
+client/dist
+dist
+coverage
+*.log
+.env
+.env.*
+!.env.example
