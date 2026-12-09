@@ -99,14 +99,7 @@ function PageHeader() {
         >
           <AppIcon name="schedule" />
         </Link>
-        <Link
-          to={ROUTES.PROFILE}
-          className="app__header-button app__header-button--profile"
-          aria-label="View profile"
-          title="Your profile"
-        >
-          <AppIcon name="profile" />
-        </Link>
+        {/* No profile button: Profile is in the navigation on every screen (U8). */}
         <AccountControl />
         <ThemeControl />
       </div>

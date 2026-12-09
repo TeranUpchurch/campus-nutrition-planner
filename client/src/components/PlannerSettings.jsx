@@ -5,21 +5,28 @@ import { t } from '@/i18n'
 export default function PlannerSettings({ planner }) {
   return (
     <div className="planner__settings">
-      <label className="planner__ai">
-        <input
-          type="checkbox"
-          checked={planner.useAI}
-          disabled={!planner.user || planner.busy}
-          onChange={(event) => planner.setUseAI(event.target.checked)}
-          aria-describedby="planner-ai-notice"
-        />
-        Use AI recommendations
-      </label>
-      {!planner.user && <Link to={ROUTES.LOGIN}>Sign in for AI</Link>}
-      {/* What the AI receives (plan task S9; draft wording for the owner). */}
-      <p id="planner-ai-notice" className="planner__ai-notice">
-        {t('planner.aiNotice')}
-      </p>
+      {/* Guests can't use AI, so one link instead of a disabled box and its
+          notice (docs/UX_PLAN.md, U10). Signed in, the notice stays next to the
+          choice: it says what the AI receives (plan task S9). */}
+      {planner.user ? (
+        <>
+          <label className="planner__ai">
+            <input
+              type="checkbox"
+              checked={planner.useAI}
+              disabled={planner.busy}
+              onChange={(event) => planner.setUseAI(event.target.checked)}
+              aria-describedby="planner-ai-notice"
+            />
+            Use AI recommendations
+          </label>
+          <p id="planner-ai-notice" className="planner__ai-notice">
+            {t('planner.aiNotice')}
+          </p>
+        </>
+      ) : (
+        <Link to={ROUTES.LOGIN}>Sign in for AI meal plans</Link>
+      )}
       <details>
         <summary>Meal timing</summary>
         <div className="planner__timing">
