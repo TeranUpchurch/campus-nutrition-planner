@@ -1,13 +1,7 @@
 # Reviewed false positives for the CI "Secret scan" (docs/SECURITY.md). One line per
 # finding fingerprint, each with the reason. Never add a real secret here: rotate it.
+# Storage key names (cnp.<name>.v1) are allowed by .gitleaks.toml instead.
 
-# The browser storage key name 'cnp.schedule.v1' (a label, not a secret); the
-# generic-api-key rule matches the variable name SCHEDULE_STORAGE_KEY.
-09943feca5a6dcee776cf88980578932c2f4742b:client/src/data/schedule.js:generic-api-key:2
-
-# The browser storage key name 'cnp.weight.v1' (a label, not a secret); the
-# generic-api-key rule matches the variable name WEIGHT_STORAGE_KEY.
-c3eeceea99a4d70e568493761f858ca18ebff4cc:shared/weight.js:generic-api-key:8
 # A deliberately weak test password ('qwertyuiop123') that sign-up must refuse
 # (plan task S8); the generic-api-key rule matches `password: '...'`.
-8d91d2ff14e6bc5cb68899832b5f8ae4c5f695ea:server/tests/auth.test.js:generic-api-key:160
+fcc0ad32dc8ed270deb6ac8c471f8c891b41fd5c:server/tests/auth.test.js:generic-api-key:176
