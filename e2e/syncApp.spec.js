@@ -62,6 +62,9 @@ const removeButton = (page, food) =>
   page.getByRole('button', { name: new RegExp(`^Remove ${food}`) })
 
 test.describe('Device sync', () => {
+  // Two browsers, sign-ups and real sync rounds: slower than one page, more so in parallel.
+  test.describe.configure({ timeout: 60000 })
+
   test('a food logged on one device appears on the other, and a deletion follows', async ({
     page,
     browser,
@@ -142,27 +145,26 @@ test.describe('Device sync', () => {
     await phone.context.close()
   })
 
-  test('guest entries: add them to the account, or not now, or never', async ({ page }) => {
-    const toast = await logFood(page, 'banana')
-    await signUp(page, uniqueEmail('sync-guest'))
+  test('guest entries: "Not now" hides the card and is remembered', async ({ page }) => {
+    await logFood(page, 'banana')
+    await signUp(page, uniqueEmail('sync-later'))
     const card = page.getByRole('region', { name: 'Entries from before you signed in' })
     await expect(card).toContainText('1 entry from before you signed in')
-
-    // Not now: gone, and still gone after a reload.
     await card.getByRole('button', { name: 'Not now' }).click()
     await expect(card).toBeHidden()
     await page.reload()
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await page.waitForTimeout(1500)
     await expect(card).toBeHidden()
+  })
 
-    // Add them (the snooze is cleared to show the card again).
-    await page.evaluate(() => {
-      const key = Object.keys(localStorage).find((name) => name.startsWith('cnp.sync.v1.user.'))
-      const state = JSON.parse(localStorage.getItem(key))
-      state.guestImport = {}
-      localStorage.setItem(key, JSON.stringify(state))
-    })
-    await page.reload()
+  test('guest entries: "Add them" puts them in the account, then removes the guest copy', async ({
+    page,
+  }) => {
+    const toast = await logFood(page, 'banana')
+    await signUp(page, uniqueEmail('sync-add'))
+    const card = page.getByRole('region', { name: 'Entries from before you signed in' })
+    await expect(card).toContainText('1 entry from before you signed in')
     const sent = pushed(page)
     await card.getByRole('button', { name: 'Add them' }).click()
     await expect(card).toBeHidden()
