@@ -96,6 +96,15 @@ export default function AuthProvider({ children }) {
     setSessionError('')
     announceChange()
   }
+  // Delete my account: the server removes the account, its synced entries and
+  // every session; the caller removes this browser's copy.
+  const deleteAccount = async (password) => {
+    await api.post('/auth/delete-account', { password })
+    sequence.current.version++
+    setUser(null)
+    setSessionError('')
+    announceChange()
+  }
   const retrySession = () => refreshSession({ timeout: COLD_START_TIMEOUT_MS })
   const dismissAccountNotice = () => {
     setSessionError('')
@@ -114,6 +123,7 @@ export default function AuthProvider({ children }) {
         dismissAccountNotice,
         authenticate,
         logout,
+        deleteAccount,
       }}
     >
       {children}

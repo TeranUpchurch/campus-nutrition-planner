@@ -196,7 +196,7 @@ export default function Auth({ mode }) {
           <h1 id="auth-title">{signup ? 'A fresh start.' : 'Welcome back.'}</h1>
           <p className="auth__intro">
             {signup
-              ? 'Create your account to get started with your campus nutrition planner.'
+              ? 'Create your account to get started with your campus nutrition planner. Accounts are for students 18 and over.'
               : 'Sign in to your Campus Nutrition Planner account.'}
           </p>
           <form onSubmit={submit} className="auth__form" aria-busy={busy}>

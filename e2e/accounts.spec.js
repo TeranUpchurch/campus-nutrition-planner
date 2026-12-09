@@ -502,6 +502,45 @@ test.describe('Account controls on Profile (plan task S7)', () => {
     await expect(phone.getByRole('link', { name: 'Sign in' })).toBeVisible()
     await other.close()
   })
+  test('delete my account needs the password, removes the account and this browser’s copy, and keeps guest data', async ({
+    page,
+  }) => {
+    const guestFood = await logFood(page, 'banana')
+    const email = uniqueEmail('delete')
+    await signUp(page, { email })
+    const accountFood = await logFood(page, 'yogurt')
+    await page.goto('/profile#account')
+    const account = page.getByRole('region', { name: 'Account' })
+    await account.getByRole('button', { name: 'Delete my account…' }).click()
+    const password = account.getByLabel('Enter your password to confirm')
+    await expect(password).toBeFocused()
+    await account.getByRole('button', { name: 'Delete my account', exact: true }).click()
+    await expect(account.getByText('Enter your password to delete your account.')).toBeVisible()
+    await password.fill('not my password at all')
+    await account.getByRole('button', { name: 'Delete my account', exact: true }).click()
+    await expect(account.getByText('Your password is not right.')).toBeVisible()
+    await expect(password).toBeFocused()
+    await account.getByRole('button', { name: 'Cancel' }).click()
+    await expect(account.getByRole('button', { name: 'Delete my account…' })).toBeFocused()
+
+    await account.getByRole('button', { name: 'Delete my account…' }).click()
+    await account.getByLabel('Enter your password to confirm').fill(PASSWORD)
+    await account.getByRole('button', { name: 'Delete my account', exact: true }).click()
+    await expect(page.locator('.toast--open')).toContainText('Your account was deleted.')
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    // This browser's copy of the account is gone; the guest's food is still here.
+    const keys = await page.evaluate(() => Object.keys(localStorage))
+    expect(keys.filter((key) => key.includes('.user.'))).toEqual([])
+    await page.goto('/log')
+    const removeButton = (food) => page.getByRole('button', { name: new RegExp(`^Remove ${food}`) })
+    await expect(removeButton(guestFood)).toHaveCount(1)
+    await expect(removeButton(accountFood)).toHaveCount(0)
+    // The account no longer exists.
+    await page.goto('/login')
+    await signIn(page, email)
+    await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.')
+  })
 })
 
 test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
@@ -535,7 +574,7 @@ test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
     // The destructive choice comes last.
     const account = page.getByRole('region', { name: 'Account' })
     const headings = await account.getByRole('heading', { level: 3 }).allTextContents()
-    expect(headings.at(-1)).toBe('Delete my synced data')
+    expect(headings.at(-1)).toBe('Delete my account')
   })
 })
 

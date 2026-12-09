@@ -1,6 +1,8 @@
 const mongoose = require('mongoose')
 const User = require('../models/User')
 const Session = require('../models/Session')
+const SyncRecord = require('../models/SyncRecord')
+const SyncCounter = require('../models/SyncCounter')
 
 const authStore = {
   async ready() {
@@ -35,6 +37,17 @@ const authStore = {
       .select('_id')
       .lean()
     if (old.length) await Session.deleteMany({ _id: { $in: old.map((session) => session._id) } })
+  },
+  /**
+   * Deletes the account and everything stored for it: synced entries, the
+   * change counter and every session. The user goes last, so a failure part
+   * way leaves an account the student can sign in to and delete again.
+   */
+  async deleteAccount(userId) {
+    await SyncRecord.deleteMany({ user: userId })
+    await SyncCounter.deleteMany({ user: userId })
+    await Session.deleteMany({ user: userId })
+    await User.deleteOne({ _id: userId })
   },
   async findSession(tokenHash) {
     // TTL cleanup is asynchronous; reject expired sessions immediately.
