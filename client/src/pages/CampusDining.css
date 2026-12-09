@@ -626,3 +626,10 @@
 .dining-food__log:hover {
   background: var(--primary-hover);
 }
+
+/* Allergen note beside the dietary label filter (AGENT_NOTES issue 38). */
+.dining__diet-note {
+  margin: 4px 0 0;
+  font-size: var(--text-xs);
+  color: var(--text);
+}
