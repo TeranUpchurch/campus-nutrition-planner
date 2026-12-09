@@ -26,7 +26,7 @@ function initialSchool(params) {
   return DINING_SCHOOLS[0].id
 }
 
-function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEditor }) {
+function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEditor, onManual }) {
   const [schoolId, setSchoolId] = useState(() => initialSchool(params))
   const school = DINING_SCHOOLS.find((option) => option.id === schoolId)
   const [menuDate, setMenuDate] = useState(() =>
@@ -172,7 +172,12 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
           <button type="button" className="log-food__secondary" onClick={reload}>
             Try again
           </button>{' '}
-          <Link to={ROUTES.DINING}>View campus dining</Link>
+          {/* The Dining page needs the same menu, so offer a way that works (U20). */}
+          {onManual && (
+            <button type="button" className="log-food__secondary" onClick={onManual}>
+              Enter it yourself
+            </button>
+          )}
         </div>
       )}
       {menu?.stale && (

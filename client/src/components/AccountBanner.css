@@ -13,6 +13,9 @@
   color: var(--text-heading);
   font-size: 0.8125rem;
 }
+.account-banner--info {
+  border-left-color: var(--accent);
+}
 .account-banner p {
   margin: 0;
   flex: 1 1 220px;

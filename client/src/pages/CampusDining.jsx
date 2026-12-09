@@ -225,14 +225,17 @@ function CampusDining() {
                 ))}
               </select>
             </div>
-            <button
-              type="button"
-              className="dining__link-button"
-              disabled={loading}
-              onClick={reload}
-            >
-              Reload menu
-            </button>
+            {/* While the error shows, its own Try again does this (U21). */}
+            {!error && (
+              <button
+                type="button"
+                className="dining__link-button"
+                disabled={loading}
+                onClick={reload}
+              >
+                Reload menu
+              </button>
+            )}
             {menu?.fetchedAt && (
               <p className="dining__checked">
                 Menu checked{' '}

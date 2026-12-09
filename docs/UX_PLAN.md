@@ -140,6 +140,35 @@ Considered, not done: dropping "Confirm password" on sign-up. Guidance favours
 one password field with a Show toggle (already there), but it's a change to an
 approved security flow and its tests; worth revisiting after the student round.
 
+### Phase 2d: when the menu or the network fails (2026-12-10)
+
+Walkthrough at 375 px with the dining menu answering 503, the API unreachable,
+and the device going offline mid-use.
+
+| #   | Where      | Problem                                                                                                                           |
+| --- | ---------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| U18 | Every page | With the server unreachable, guests (who never signed in) were told "We could not check your account", in a red error style.      |
+| U19 | Every page | Going offline showed nothing, though logging keeps working offline; students had no way to know their entries were safe.          |
+| U20 | Log        | When common foods or the dining menu failed, the only options were Try again and "View campus dining", which needs the same menu. |
+| U21 | Dining     | A failed menu showed "Reload menu" and the error's "Try again" side by side, doing the same thing.                                |
+
+Fixes:
+
+- **U18:** the notice now says "We can't reach the server right now, so
+  sign-in and dining menus may not work. Anything you log is still saved in
+  this browser." in a calm (accent) style; red stays for real account errors
+  such as a failed sign-out.
+- **U19:** an offline note ("You're offline. You can keep logging…") appears
+  while the browser reports no connection and goes away on reconnect; the
+  server notice is held back meanwhile so there is one message, not two.
+- **U20:** both failures offer "Enter it yourself", which opens manual entry.
+- **U21:** "Reload menu" is hidden while the error and its Try again show.
+
+Checked and fine: the Plan page keeps the last plan and says the saved menu
+could not be checked; dining's own error message names the problem.
+
+Not done: a full offline mode (service worker, issue 46) stays parked.
+
 ### Phase 3: check with students
 
 Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or

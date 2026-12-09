@@ -401,6 +401,7 @@ function FoodLogger({ params, setSearchParams }) {
               setErrors={setFormErrors}
               onSave={save}
               focusEditor={focusEditor}
+              onManual={() => switchSource('manual')}
             />
           ) : (
             <DiningPicker
@@ -411,6 +412,7 @@ function FoodLogger({ params, setSearchParams }) {
               setErrors={setFormErrors}
               onSave={save}
               focusEditor={focusEditor}
+              onManual={() => switchSource('manual')}
             />
           )}
         </section>

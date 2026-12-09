@@ -12,8 +12,11 @@ const AUTH_CHANGE_KEY = 'cnp.auth.changed'
 const COLD_START_TIMEOUT_MS = 45000
 
 const SESSION_MESSAGES = {
-  timeout: 'The server is taking a while to wake up. Try again in a moment.',
-  default: 'We could not check your account. Check your connection and try again.',
+  // Guests see this too, so it doesn't assume an account (docs/UX_PLAN.md, U18).
+  timeout:
+    'The server is still waking up, so sign-in and dining menus may not work yet. Anything you log is still saved in this browser.',
+  default:
+    'We can’t reach the server right now, so sign-in and dining menus may not work. Anything you log is still saved in this browser.',
 }
 
 function announceChange() {

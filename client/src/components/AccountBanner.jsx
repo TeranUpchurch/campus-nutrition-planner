@@ -1,4 +1,5 @@
 import useAuth from '@/hooks/useAuth'
+import useOnline from '@/hooks/useOnline'
 import './AccountBanner.css'
 
 /**
@@ -9,11 +10,13 @@ import './AccountBanner.css'
  */
 export default function AccountBanner() {
   const { sessionError, accountError, retrySession, dismissAccountNotice } = useAuth()
-  const message = accountError || sessionError
+  const online = useOnline()
+  // Offline, OfflineNotice already explains it; one notice is enough (U19).
+  const message = accountError || (online ? sessionError : '')
   if (!message) return null
   return (
     <div
-      className="account-banner"
+      className={accountError ? 'account-banner' : 'account-banner account-banner--info'}
       role="alert"
       onKeyDown={(event) => {
         if (event.key === 'Escape') dismissAccountNotice()
