@@ -512,7 +512,10 @@ test.describe('Signing out on a shared computer (plan task S17)', () => {
     await expect(dialog).toBeHidden()
     await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click()
     await dialog.getByLabel('Also remove my entries from this browser').check()
-    await expect(dialog.getByText('This cannot be undone.', { exact: false })).toBeVisible()
+    // Sync is on in the e2e server, so the note says entries come back (owner wording).
+    await expect(
+      dialog.getByText('Your account keeps the last 90 days', { exact: false }),
+    ).toBeVisible()
     await dialog.getByRole('button', { name: 'Cancel' }).click()
     await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible()
 
