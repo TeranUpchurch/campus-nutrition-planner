@@ -10,15 +10,19 @@ function setHeadValue(selector, attribute, value) {
  * and, when `path` is given, point the canonical link and share URL at that page
  * (plan task Q10), so search engines do not treat every page as the home page.
  */
-export default function usePageTitle(title, path) {
+export default function usePageTitle(title, path, description) {
   useEffect(() => {
     const fullTitle = title ? `${title} · ${APP_NAME}` : APP_NAME
     document.title = fullTitle
     setHeadValue('meta[property="og:title"]', 'content', fullTitle)
+    if (description) {
+      setHeadValue('meta[name="description"]', 'content', description)
+      setHeadValue('meta[property="og:description"]', 'content', description)
+    }
     if (path) {
       const url = SITE_ORIGIN + path
       setHeadValue('link[rel="canonical"]', 'href', url)
       setHeadValue('meta[property="og:url"]', 'content', url)
     }
-  }, [title, path])
+  }, [title, path, description])
 }
