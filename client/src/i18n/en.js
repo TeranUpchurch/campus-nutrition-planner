@@ -470,6 +470,9 @@ const en = {
     'Your food log, profile, schedule and other entries stay in this browser for when you sign in again. On a shared or public computer, tick the box.',
   'signOut.removeNote':
     'Your food log, profile, schedule, meal plans, notes, water, weight and activity will be deleted from this browser. This cannot be undone.',
+  // With device sync on (owner-approved wording, 2026-12-09).
+  'signOut.removeNoteSynced':
+    'Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in.',
   'signOut.download': 'Download a copy first',
   'signOut.confirm': 'Sign out',
   'signOut.confirmRemove': 'Sign out and remove',

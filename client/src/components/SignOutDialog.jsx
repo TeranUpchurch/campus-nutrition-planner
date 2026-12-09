@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { removeAccountData } from '@/data/accountStorage'
 import useAuth from '@/hooks/useAuth'
+import useSync from '@/hooks/useSync'
 import { ROUTES } from '@/utils/navigation'
 import { t } from '@/i18n'
 
@@ -12,6 +13,7 @@ import { t } from '@/i18n'
  */
 export default function SignOutDialog({ open, onClose }) {
   const { user, logout } = useAuth()
+  const { enabled: syncOn } = useSync()
   const dialog = useRef(null)
   const [remove, setRemove] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -71,7 +73,11 @@ export default function SignOutDialog({ open, onClose }) {
           {t('signOut.remove')}
         </label>
         <p id={noteId} className="sign-out-dialog__note">
-          {remove ? t('signOut.removeNote') : t('signOut.keepNote')}{' '}
+          {remove
+            ? syncOn
+              ? t('signOut.removeNoteSynced')
+              : t('signOut.removeNote')
+            : t('signOut.keepNote')}{' '}
           {remove && (
             <Link to={ROUTES.PROFILE} onClick={onClose}>
               {t('signOut.download')}
