@@ -14,6 +14,7 @@ import { SCHEDULE_STORAGE_KEY, normalizeScheduleEvent, validateScheduleEvent } f
 import { checkSyncRecord, oldestSyncedDay } from './syncRecords.js'
 import { WATER_STORAGE_KEY, readWater } from './water.js'
 import { WEIGHT_STORAGE_KEY, readWeight } from './weight.js'
+import { newId } from '../utils/id.js'
 
 export const SYNC_STORAGE_KEY = 'cnp.sync.v1'
 /** Entries never synced go up as "oldest possible": any copy already stored wins. */
@@ -216,6 +217,12 @@ export function readSyncState(storage, userId) {
     lastFullPullAt: valid && typeof parsed.lastFullPullAt === 'string' ? parsed.lastFullPullAt : '',
     known: valid && parsed.known && typeof parsed.known === 'object' ? parsed.known : {},
     pending: valid && parsed.pending && typeof parsed.pending === 'object' ? parsed.pending : {},
+    // Guest entries card (plan task D4): 'never', a snooze date, or guest keys
+    // to remove once the merged entries have synced.
+    guestImport:
+      valid && parsed.guestImport && typeof parsed.guestImport === 'object'
+        ? parsed.guestImport
+        : {},
   }
 }
 
@@ -342,4 +349,139 @@ export function syncedStorageKeys(userId) {
 /** The base key of an account storage key, or '' when sync does not cover it. */
 export function syncedBase(storageKey, userId) {
   return AREAS.find((area) => accountStorageKey(area.base, userId) === storageKey)?.base ?? ''
+}
+
+// Guest entries (plan task D4): entries saved in this browser before signing in
+// live in the unprefixed keys. Adding them to the account never overwrites
+// anything the account already has.
+
+const SNOOZE_DAYS = 7
+
+/** The guest keys that hold entries sync covers, with how many entries each has. */
+export function guestEntryCount(storage, today) {
+  let count = 0
+  for (const area of AREAS) {
+    const raw = storage.getItem(area.base)
+    if (!raw) continue
+    const { list } = area.records(raw)
+    count += list.filter(([kind, recordId, data]) => {
+      if (kind === 'weightUnit') return false
+      return !checkSyncRecord(kind, recordId, data, { today }).error
+    }).length
+  }
+  return count
+}
+
+/** True when the card should ask about guest entries now. */
+export function shouldAskAboutGuest(storage, userId, { today, now }) {
+  const { guestImport } = readSyncState(storage, userId)
+  if (guestImport.never || guestImport.removeAfterSync) return false
+  if (guestImport.snoozedUntil && guestImport.snoozedUntil > now) return false
+  return guestEntryCount(storage, today) > 0
+}
+
+export function answerGuest(storage, userId, answer, { now }) {
+  const state = readSyncState(storage, userId)
+  if (answer === 'never') state.guestImport = { never: true }
+  else {
+    const until = new Date(new Date(now).getTime() + SNOOZE_DAYS * 86400000)
+    state.guestImport = { snoozedUntil: until.toISOString() }
+  }
+  writeSyncState(storage, userId, state)
+}
+
+function mergeList(accountRaw, guestRaw) {
+  const account = Array.isArray(parse(accountRaw)) ? parse(accountRaw) : []
+  const guest = Array.isArray(parse(guestRaw)) ? parse(guestRaw) : []
+  const byId = new Map(account.map((item) => [item?.id, item]))
+  const merged = [...account]
+  for (const item of guest) {
+    if (!item || typeof item !== 'object') continue
+    const same = byId.get(item.id)
+    if (same && fingerprint(same) === fingerprint(item)) continue
+    merged.push(same ? { ...item, id: newId() } : item)
+  }
+  return merged
+}
+
+function mergeMap(account, guest, combine) {
+  const merged = { ...account }
+  for (const [key, value] of Object.entries(guest)) {
+    if (!(key in merged)) merged[key] = value
+    else if (combine) merged[key] = combine(merged[key], value)
+  }
+  return merged
+}
+
+const asMap = (raw) => {
+  const parsed = parse(raw)
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+}
+
+/**
+ * Adds this browser's guest entries to the account's keys: list entries are
+ * appended (a clashing id gets a new one), days the account has no value for
+ * are filled, two different notes for one day are both kept, and the guest
+ * profile is used only when the account has none. Returns the keys changed.
+ * The guest keys are removed later, once the entries have synced.
+ */
+export function addGuestEntries(storage, userId, { today, now }) {
+  const changed = []
+  const merged = []
+  for (const area of AREAS) {
+    const guestRaw = storage.getItem(area.base)
+    if (!guestRaw || !shapeOk(area, guestRaw)) continue
+    const key = accountStorageKey(area.base, userId)
+    const accountRaw = storage.getItem(key)
+    if (!shapeOk(area, accountRaw)) continue
+    let next
+    if (area.shape === 'list') next = mergeList(accountRaw, guestRaw)
+    else if (area.base === PROFILE_STORAGE_KEY) {
+      if (accountRaw) {
+        merged.push(area.base)
+        continue
+      }
+      next = asMap(guestRaw)
+    } else if (area.base === WEIGHT_STORAGE_KEY) {
+      const account = asMap(accountRaw)
+      const guest = asMap(guestRaw)
+      next = {
+        ...guest,
+        ...account,
+        days: mergeMap(asMap(JSON.stringify(account.days)), asMap(JSON.stringify(guest.days))),
+      }
+    } else if (area.base === NOTES_STORAGE_KEY) {
+      next = mergeMap(asMap(accountRaw), asMap(guestRaw), (mine, theirs) =>
+        mine === theirs ? mine : `${mine}\n\n${theirs}`,
+      )
+    } else next = mergeMap(asMap(accountRaw), asMap(guestRaw))
+    merged.push(area.base)
+    const text = JSON.stringify(next)
+    if (text === accountRaw) continue
+    storage.setItem(key, text)
+    changed.push(key)
+  }
+  // Marked as changed now, so the guest keys wait until these have synced.
+  const state = markChanges(storage, userId, { today, now })
+  // Only keys that were merged are removed later; unreadable ones are left alone.
+  state.guestImport = { removeAfterSync: true, keys: merged }
+  writeSyncState(storage, userId, state)
+  return changed
+}
+
+/**
+ * After a sync run with nothing left to send, removes the guest keys whose
+ * entries were added to the account. Returns the keys removed.
+ */
+export function finishGuestImport(storage, userId) {
+  const state = readSyncState(storage, userId)
+  if (!state.guestImport.removeAfterSync || Object.keys(state.pending).length) return []
+  const merged = Array.isArray(state.guestImport.keys) ? state.guestImport.keys : []
+  const removed = AREAS.map((area) => area.base).filter(
+    (key) => merged.includes(key) && storage.getItem(key) !== null,
+  )
+  for (const key of removed) storage.removeItem(key)
+  state.guestImport = { never: true }
+  writeSyncState(storage, userId, state)
+  return removed
 }

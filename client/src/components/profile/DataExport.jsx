@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { buildDataExport, exportFileName } from '@/data/dataExport'
 import useAuth from '@/hooks/useAuth'
+import useSync from '@/hooks/useSync'
 import { t } from '@/i18n'
 
 /**
@@ -9,11 +10,24 @@ import { t } from '@/i18n'
  */
 export default function DataExport() {
   const { user } = useAuth()
+  const { enabled: syncOn, fetchServerCopy } = useSync()
   const [status, setStatus] = useState('')
-  const download = () => {
+  const [busy, setBusy] = useState(false)
+  const download = async () => {
+    setBusy(true)
     try {
       const exportedAt = new Date().toISOString()
       const data = buildDataExport(localStorage, user?.id, exportedAt)
+      // With device sync, the account's server copy is included too (plan task D4).
+      if (syncOn) {
+        try {
+          data.serverCopy = await fetchServerCopy()
+        } catch {
+          data.serverCopy = null
+          data.serverCopyNote =
+            'The server copy could not be fetched; this file has this browser’s entries.'
+        }
+      }
       const url = URL.createObjectURL(
         new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }),
       )
@@ -27,13 +41,15 @@ export default function DataExport() {
       setStatus(t('export.done'))
     } catch {
       setStatus(t('export.failed'))
+    } finally {
+      setBusy(false)
     }
   }
   return (
     <section className="profile__data" aria-labelledby="data-export-heading">
       <h2 id="data-export-heading">{t('export.heading')}</h2>
       <p>{user ? t('export.textAccount') : t('export.textGuest')}</p>
-      <button type="button" className="profile__reset" onClick={download}>
+      <button type="button" className="profile__reset" onClick={download} disabled={busy}>
         {t('export.button')}
       </button>
       <p className="profile__status" role="status">

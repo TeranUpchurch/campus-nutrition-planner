@@ -2,11 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
 import api from '@/services/api'
 import { SyncContext } from '@/data/syncContext'
-import { SAVED_EVENT, isQuotaError } from '@/data/storageSpace'
+import { SAVED_EVENT, announceSaved, isQuotaError } from '@/data/storageSpace'
+import { removeAccountData } from '@/data/accountStorage'
 import {
   applyRecord,
   confirmChange,
+  addGuestEntries,
+  answerGuest,
+  finishGuestImport,
+  guestEntryCount,
   markChanges,
+  shouldAskAboutGuest,
   pendingChanges,
   readSyncState,
   syncedBase,
@@ -65,8 +71,10 @@ export default function SyncProvider({ children }) {
     syncing: false,
     lastSyncedAt: userId ? readStoredSyncTime(userId) : '',
     problem: '',
+    guestCount: 0,
   }))
   const runRef = useRef(null)
+  const lockRef = useRef(null)
 
   useEffect(() => {
     if (!userId) return undefined
@@ -146,7 +154,16 @@ export default function SyncProvider({ children }) {
           }
           state.lastSyncedAt = new Date().toISOString()
           writeSyncState(storage, userId, state)
-          if (!stopped) setStatus({ syncing: false, lastSyncedAt: state.lastSyncedAt, problem: '' })
+          // Guest entries added to the account have synced: their old keys go.
+          for (const key of finishGuestImport(storage, userId)) changedKeys.add(key)
+          const guestCount = shouldAskAboutGuest(storage, userId, {
+            today,
+            now: new Date().toISOString(),
+          })
+            ? guestEntryCount(storage, today)
+            : 0
+          if (!stopped)
+            setStatus({ syncing: false, lastSyncedAt: state.lastSyncedAt, problem: '', guestCount })
         } catch (error) {
           // offline: tried again on reconnecting; storage: this browser is full;
           // busy: rate limited for a minute; error: anything else.
@@ -163,6 +180,7 @@ export default function SyncProvider({ children }) {
         }
       })
     runRef.current = run
+    lockRef.current = lock
 
     const later = () => {
       clearTimeout(timer)
@@ -205,6 +223,7 @@ export default function SyncProvider({ children }) {
     return () => {
       stopped = true
       runRef.current = null
+      lockRef.current = null
       clearTimeout(timer)
       clearInterval(poll)
       stopReturn()
@@ -215,9 +234,66 @@ export default function SyncProvider({ children }) {
   }, [userId, enabled])
 
   const syncNow = useCallback(() => runRef.current?.() ?? Promise.resolve(), [])
+
+  /** The guest entries card's answers: 'add', 'later' or 'never'. */
+  const answerGuestCard = useCallback(
+    async (answer) => {
+      const lock = lockRef.current
+      if (!lock) return
+      await lock(() => {
+        const storage = window.localStorage
+        if (answer === 'add') {
+          const now = new Date()
+          const keys = addGuestEntries(storage, userId, {
+            today: localToday(now),
+            now: now.toISOString(),
+          })
+          for (const key of keys) announceSaved(key)
+        } else answerGuest(storage, userId, answer, { now: new Date().toISOString() })
+      })
+      setStatus((current) => ({ ...current, guestCount: 0 }))
+      if (answer === 'add') await runRef.current?.()
+    },
+    [userId],
+  )
+
+  /**
+   * Deletes the account's server copy and this browser's entries for it.
+   * Other devices keep theirs and send only new changes.
+   */
+  const deleteSyncedData = useCallback(async () => {
+    const run = async () => {
+      await api.delete('/sync')
+      removeAccountData(window.localStorage, userId)
+      window.dispatchEvent(new StorageEvent('storage', { key: null }))
+    }
+    const lock = lockRef.current
+    await (lock ? lock(run) : run())
+    setStatus((current) => ({ ...current, lastSyncedAt: '', problem: '' }))
+  }, [userId])
+
+  /** Every record in the account's server copy, for "Download my data". */
+  const fetchServerCopy = useCallback(async () => {
+    const records = []
+    let after = 0
+    for (;;) {
+      const { data } = await api.get('/sync', { params: { after } })
+      records.push(...data.records)
+      after = data.cursor
+      if (!data.more) return records
+    }
+  }, [])
+
   const value = useMemo(
-    () => ({ enabled: Boolean(userId) && enabled, ...status, syncNow }),
-    [userId, enabled, status, syncNow],
+    () => ({
+      enabled: Boolean(userId) && enabled,
+      ...status,
+      syncNow,
+      answerGuestCard,
+      deleteSyncedData,
+      fetchServerCopy,
+    }),
+    [userId, enabled, status, syncNow, answerGuestCard, deleteSyncedData, fetchServerCopy],
   )
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>
 }

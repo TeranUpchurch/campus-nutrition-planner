@@ -68,8 +68,8 @@ const syncStore = {
       .lean(),
   pruneBefore: (userId, day) => SyncRecord.deleteMany({ user: userId, day: { $gt: '', $lt: day } }),
   async deleteAll(userId) {
+    // The change counter is kept, so other devices' cursors stay valid.
     await SyncRecord.deleteMany({ user: userId })
-    await SyncCounter.deleteOne({ user: userId })
   },
 }
 

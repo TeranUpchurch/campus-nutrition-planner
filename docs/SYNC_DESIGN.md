@@ -133,6 +133,12 @@ both keep their food.
 - **Export and delete:** "Download my data" adds the server copy. A new "Delete my
   synced data" button calls `DELETE /api/sync`.
 
+- **As built (D4):** the card appears only while sync is on. "Not now" waits a
+  week. Merging appends list entries (a clashing id gets a new id), fills days
+  the account has no value for, keeps both notes when a day has two, and keeps
+  the account's profile. "Delete my synced data" deletes the server copy and
+  this browser's copy; other devices keep theirs and send only new changes.
+
 ## 8. Privacy, security and operations
 
 - **Sensitivity:** the server will hold food, weight and exercise history, which

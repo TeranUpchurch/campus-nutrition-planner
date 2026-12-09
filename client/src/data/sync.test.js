@@ -9,6 +9,11 @@ import {
   pendingChanges,
   readSyncState,
   writeSyncState,
+  addGuestEntries,
+  answerGuest,
+  finishGuestImport,
+  guestEntryCount,
+  shouldAskAboutGuest,
 } from './sync.js'
 import { readFoodLog } from './foodLog.js'
 
@@ -266,4 +271,61 @@ test('pulled records never overwrite stored text that does not read', () => {
     changedAt: record.changedAt,
   }
   assert.equal(applyRecord(phone, USER, state, entry, { today }), '')
+})
+
+test('guest entries are added to the account without overwriting anything', () => {
+  const laptop = memoryStorage()
+  const now = '2026-12-08T10:00:00.000Z'
+  laptop.setItem('cnp.foodLog.v1', JSON.stringify([food('g1', 'Guest toast'), food('f1', 'Clash')]))
+  laptop.setItem('cnp.water.v1', JSON.stringify({ [today]: 2, '2026-12-07': 5 }))
+  laptop.setItem('cnp.notes.v1', JSON.stringify({ [today]: 'guest note' }))
+  laptop.setItem('cnp.profile.v1', JSON.stringify({ age: 30 }))
+  laptop.setItem(key('cnp.foodLog.v1'), JSON.stringify([food('f1', 'Account rice')]))
+  laptop.setItem(key('cnp.water.v1'), JSON.stringify({ [today]: 4 }))
+  laptop.setItem(key('cnp.notes.v1'), JSON.stringify({ [today]: 'account note' }))
+  laptop.setItem(key('cnp.profile.v1'), JSON.stringify({ age: 19 }))
+  assert.equal(guestEntryCount(laptop, today), 6)
+  assert.equal(shouldAskAboutGuest(laptop, USER, { today, now }), true)
+
+  addGuestEntries(laptop, USER, { today, now })
+  const names = laptop.json('cnp.foodLog.v1').map((entry) => entry.name)
+  assert.deepEqual(names, ['Account rice', 'Guest toast', 'Clash'])
+  const ids = laptop.json('cnp.foodLog.v1').map((entry) => entry.id)
+  assert.equal(new Set(ids).size, 3, 'a clashing id gets a new one')
+  assert.deepEqual(laptop.json('cnp.water.v1'), { [today]: 4, '2026-12-07': 5 })
+  assert.equal(laptop.json('cnp.notes.v1')[today], 'account note\n\nguest note')
+  assert.equal(laptop.json('cnp.profile.v1').age, 19, 'the account profile is kept')
+  assert.equal(shouldAskAboutGuest(laptop, USER, { today, now }), false)
+
+  // Guest keys stay until everything has synced, then go.
+  const server = fakeServer()
+  assert.deepEqual(finishGuestImport(laptop, USER), [])
+  syncRound(laptop, server, now)
+  assert.ok(finishGuestImport(laptop, USER).includes('cnp.foodLog.v1'))
+  assert.equal(laptop.getItem('cnp.foodLog.v1'), null)
+  assert.equal(laptop.json('cnp.foodLog.v1').length, 3)
+})
+
+test('guest keys that could not be merged are never removed', () => {
+  const laptop = memoryStorage()
+  laptop.setItem('cnp.water.v1', JSON.stringify({ [today]: 2 }))
+  laptop.setItem(key('cnp.water.v1'), '{damaged')
+  const now = '2026-12-08T10:00:00.000Z'
+  addGuestEntries(laptop, USER, { today, now })
+  const state = readSyncState(laptop, USER)
+  state.pending = {}
+  writeSyncState(laptop, USER, state)
+  finishGuestImport(laptop, USER)
+  assert.equal(laptop.getItem('cnp.water.v1'), JSON.stringify({ [today]: 2 }))
+})
+
+test('"Not now" waits a week; "Don\'t ask again" stops asking', () => {
+  const laptop = memoryStorage()
+  laptop.setItem('cnp.water.v1', JSON.stringify({ [today]: 2 }))
+  const now = '2026-12-08T10:00:00.000Z'
+  answerGuest(laptop, USER, 'later', { now })
+  assert.equal(shouldAskAboutGuest(laptop, USER, { today, now: '2026-12-14T10:00:00.000Z' }), false)
+  assert.equal(shouldAskAboutGuest(laptop, USER, { today, now: '2026-12-16T10:00:00.000Z' }), true)
+  answerGuest(laptop, USER, 'never', { now })
+  assert.equal(shouldAskAboutGuest(laptop, USER, { today, now: '2027-06-01T00:00:00.000Z' }), false)
 })
