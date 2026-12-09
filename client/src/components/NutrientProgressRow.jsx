@@ -1,7 +1,7 @@
 /**
  * One nutrient row: label + "value / goal unit" + progress bar.
  *
- * Shared by the macro card (NutritionSummary) and every micronutrient group,
+ * Shared by every micronutrient group,
  * so all 33 nutrients look and behave the same. Goal-aware by design:
  * - `goal` is a number → shows "value / goal unit" + a clamped progress bar.
  * - `goal` is null/undefined → shows just "value unit" + a "No daily target"

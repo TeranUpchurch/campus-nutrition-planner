@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
 import { campusMinute, mealIsLogged, optionTotals } from '@/data/planning'
 import { formatCalories } from '@/data/foodLog'
 import { formatDiningDate } from '@/data/dining'
 import { mealTimeLabel } from '@/data/mealTimes'
 import { upcomingDates, weekDates } from '../../../shared/planningWeek.js'
-import { ROUTES } from '@/utils/navigation'
+import PlanSetup from './planner/PlanSetup'
 import PlannerSettings from './PlannerSettings'
 import PrintButton from '@/components/PrintButton'
 import WeekSchedule from './WeekSchedule'
@@ -45,12 +44,7 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
         Shows today and the next six days. Open a day to plan it, or plan them all at once. Each
         plan uses that date’s menu and your food log.
       </p>
-      {!planner.weekReady && (
-        <p className="planner__notice">
-          Complete your <Link to={ROUTES.PROFILE}>nutrition profile</Link> and check your{' '}
-          <Link to={ROUTES.SCHEDULE}>schedule</Link> before creating the week.
-        </p>
-      )}
+      <PlanSetup planner={planner} ready={planner.weekReady} id="planner-week-setup" />
       <PlannerSettings planner={planner} />
       {planner.warning && (
         <p className="planner__notice" role="alert">

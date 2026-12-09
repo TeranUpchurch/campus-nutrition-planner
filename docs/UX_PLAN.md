@@ -1,0 +1,94 @@
+# Making the everyday flow clearer (UX plan)
+
+The owner asked (2026-12-09) for the site to be more intuitive: a smoother,
+more guided standard flow, buttons in an order that makes sense, tested, and
+based on what is known to work. This is the working plan; each phase ships as
+its own PR into `dev`.
+
+## What a student is trying to do
+
+The daily loop, in the order it happens:
+
+1. **What's on at my dining hall?** (Dining)
+2. **Log what I ate.** (Log)
+3. **How am I doing today?** (Home)
+4. Occasionally: **plan the rest of my day or week** (Plan), which needs
+   targets (Profile) and, optionally, class times (Schedule).
+
+Everything else (trends, weight, water, notes, micronutrients) is secondary:
+useful, but it should not compete with the loop for attention.
+
+## What the walkthrough found (fresh guest, 375 px and 1280 px)
+
+Screenshots of every page as a first-time visitor, 2026-12-09.
+
+| #   | Where      | Problem                                                                                                                                                                                                |
+| --- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| U1  | Navigation | Six tabs (Home, Plan, Dining, Log, Schedule, Profile). The order doesn't follow the loop: Plan, which needs setup, comes before Dining and Log. Six is over the 3–5 that phone tab bars are meant for. |
+| U2  | Home       | The same calories/protein/carbs/fat appear twice (four cards, then the "Daily nutrition" panel). The action ("Today's meals", where you add food) sits below both.                                     |
+| U3  | Home       | A new visitor is asked for their profile twice: the Get started card, then "Your personal metrics: complete profile" right below.                                                                      |
+| U4  | Home       | Four micronutrient groups full of zeros on a day with nothing logged.                                                                                                                                  |
+| U5  | Dining     | Two school pickers on a first visit: a search box with "View dining", and a list of school cards below it.                                                                                             |
+| U6  | Plan       | A new visitor sees a greyed-out "Refresh this day" button and one sentence saying what's missing. It doesn't show what's already done, or which step is optional.                                      |
+| U7  | Log        | An empty "Recent foods" card ("Foods you log will appear here") sits above the food search, pushing the search below the fold on phones.                                                               |
+| U8  | Header     | Five round icon buttons on phones (food search, calendar, profile, Sign in, theme). Three repeat the tab bar: search opens Dining, the person icon opens Profile, the calendar opens Schedule.         |
+| U9  | Log        | Before you can search, the page asks for the date (picker and week strip) and the meal. On a phone the search starts about a screen down.                                                              |
+| U10 | Plan       | The first button says "Refresh this day" even when there's no plan yet; the AI checkbox and its privacy text come before the plan itself.                                                              |
+
+## What the guidance says
+
+- **Tab bars:** Material Design and Apple both recommend **3–5 top-level
+  destinations of equal importance**, consistent on every screen; more belong
+  elsewhere (a page link or a menu).
+  [Android: layouts and navigation patterns](https://developer.android.com/design/ui/mobile/guides/layout-and-content/layout-and-nav-patterns)
+- **Onboarding:** Nielsen Norman Group's advice is to make the interface itself
+  usable before adding onboarding screens, and to keep any onboarding short and
+  skippable. [NN/g: mobile app onboarding](https://www.nngroup.com/articles/mobile-app-onboarding/)
+- **Empty states and progressive disclosure:** a first-run screen should give
+  one clear next step, not an empty frame; show details when they become
+  useful, not before. [Smashing: empty states in onboarding](https://smashingmagazine.com/2017/02/user-onboarding-empty-states-mobile-apps)
+- **Food logging:** people mostly eat from a small set of repeat foods, so
+  recent and favourite foods are the fastest path, and every extra tap before
+  search costs adherence. Logging friction is the main reason people stop
+  ([UW study of food journals, 2015](https://washington.edu/news/?p=36478)).
+- **One primary action per screen**, placed where the eye lands first, with
+  secondary actions visually quieter.
+
+## Phases
+
+### Phase 1 (this PR): structure
+
+- **U1:** tab bar in loop order, five tabs: **Home, Dining, Log, Plan,
+  Profile**. Schedule leaves the bar; it stays one tap away from Plan (setup
+  checklist and a link), from Profile, and from the header's calendar button.
+- **U2/U3/U4, Home:** action first. Order: Get started (new visitors) → day and
+  water → the four totals with "Your targets" and "Trends" links → Today's
+  meals. The duplicate "Daily nutrition" panel goes; "Your personal metrics"
+  only shows once the Get started card is gone; micronutrients only show on a
+  day with food logged.
+- **U5, Dining:** on a first visit, only the school cards; the search picker
+  appears once a school is chosen (to change it).
+- **U6, Plan:** a short setup checklist (school ✓, targets, classes
+  optional) instead of one sentence.
+- **U7, Log:** the Recent foods card only appears once there is something in it.
+
+### Phase 2: the logging path and header
+
+- **U9:** Log opens on the search for the current meal (meal chosen from the
+  time of day, as now), with the date as a compact line ("Today, Wed Dec 9 ·
+  change") instead of the full picker. The journal stays below.
+- **U8:** on phones, drop header icons that repeat the tab bar; keep Sign in
+  (or the account button) and theme.
+- **U10:** the plan button says "Make my plan" before there is a plan; the AI
+  option moves into the plan settings.
+
+### Phase 3: check with students
+
+Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or
+more of the 5 students trip on. Their results outrank this plan.
+
+## Not planned
+
+- Multi-screen onboarding or tours (guidance above: fix the interface
+  instead).
+- A new design system or visual restyle: this is about structure and order.

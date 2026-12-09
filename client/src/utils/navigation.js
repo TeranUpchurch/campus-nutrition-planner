@@ -48,14 +48,16 @@ export const NAV_LINKS = [
     icon: 'dashboard',
     end: true,
   },
+  // The daily loop first: what's on, log it, then plan (docs/UX_PLAN.md, U1).
+  // Five tabs, the most a phone tab bar should hold; Schedule is linked from
+  // Plan, Profile and the header's calendar button instead.
+  { to: ROUTES.DINING, label: t('nav.dining'), shortLabel: t('nav.dining.short'), icon: 'dining' },
+  { to: ROUTES.LOG, label: t('nav.log'), shortLabel: t('nav.log.short'), icon: 'log' },
   {
     to: ROUTES.MEAL_PLAN,
     label: t('nav.mealPlan'),
     shortLabel: t('nav.mealPlan.short'),
     icon: 'apple',
   },
-  { to: ROUTES.DINING, label: t('nav.dining'), shortLabel: t('nav.dining.short'), icon: 'dining' },
-  { to: ROUTES.LOG, label: t('nav.log'), shortLabel: t('nav.log.short'), icon: 'log' },
-  { to: ROUTES.SCHEDULE, label: t('nav.schedule'), icon: 'schedule' },
   { to: ROUTES.PROFILE, label: t('nav.profile'), icon: 'profile' },
 ]

@@ -769,15 +769,19 @@ test('choosing a school card keeps focus on the page: it moves to the dining hal
   await expect(page.locator('.skip-link')).not.toBeFocused()
 })
 
-test('on a first visit, the Meal Plan says why it cannot plan yet, right under the button', async ({
+test('on a first visit, the Meal Plan shows a setup checklist right under the button', async ({
   page,
 }) => {
   await page.goto('/meal-plan')
   const refresh = page.getByRole('button', { name: 'Refresh this day' })
   await expect(refresh).toBeDisabled()
   await expect(refresh).toHaveAccessibleDescription(
-    /Complete your nutrition profile and check your schedule/,
+    'To make a plan, choose your dining hall and add your targets.',
   )
+  const setup = page.getByRole('region', { name: 'Before your plan' })
+  await expect(setup.getByRole('link', { name: 'Choose: Your dining hall' })).toBeVisible()
+  await expect(setup.getByRole('link', { name: 'Add: Your targets' })).toBeVisible()
+  await expect(setup.getByRole('link', { name: 'Add: Your classes (optional)' })).toBeVisible()
   // The reason is above the planner settings, so it shows without scrolling on a phone.
   const reason = page.locator('#planner-not-ready')
   const settings = page.getByText('Use AI recommendations')

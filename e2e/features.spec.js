@@ -133,7 +133,7 @@ test.describe('Food flows between pages', () => {
     await expect(page.getByRole('button', { name: 'Remove Banana, raw' })).toHaveCount(0)
   })
 
-  test('Dashboard nutrient rows round like the cards above them', async ({ page }) => {
+  test('Dashboard totals round to two decimals', async ({ page }) => {
     await page.goto('/log?meal=lunch')
     await page.locator('#log-common-search').fill('banana')
     await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
@@ -141,10 +141,9 @@ test.describe('Food flows between pages', () => {
     await expect(page.locator('.toast')).toContainText('added to lunch')
     await page.goto('/')
     // A banana has 0.9324 g protein: the card and the row both say 0.93.
-    await expect(page.getByRole('article', { name: 'Protein overview' })).toContainText('0.93')
-    const row = page.locator('.nutrient-row--protein .nutrient-row__value')
-    await expect(row).toContainText('0.93')
-    await expect(row).not.toHaveText(/\.\d{3}/)
+    const card = page.getByRole('article', { name: 'Protein overview' })
+    await expect(card).toContainText('0.93')
+    await expect(card).not.toHaveText(/\.\d{3}/)
   })
 
   test('the Profile preview and the Dashboard show the same calorie target', async ({ page }) => {
@@ -1178,7 +1177,10 @@ test.describe('Whole app', () => {
     // The navigation appears once the account check has answered.
     await expect(links.first()).toBeVisible()
     const count = await links.count()
-    expect(count).toBe(6)
+    // Five tabs in the daily order (docs/UX_PLAN.md, U1).
+    expect(count).toBe(5)
+    const hrefs = await links.evaluateAll((all) => all.map((a) => a.getAttribute('href')))
+    expect(hrefs).toEqual(['/', '/dining', '/log', '/meal-plan', '/profile'])
     for (let index = 0; index < count; index++) {
       const link = links.nth(index)
       await link.click()

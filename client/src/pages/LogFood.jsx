@@ -297,7 +297,8 @@ function FoodLogger({ params, setSearchParams }) {
           onRemove={removeSaved}
         />
       )}
-      {!editing && !repeating && (
+      {/* Only once there is something in it, so search comes first (U7). */}
+      {!editing && !repeating && recent.length > 0 && (
         <RecentFoods
           recent={recent}
           mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
