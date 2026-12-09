@@ -6,5 +6,9 @@ export const SyncContext = createContext({
   syncing: false,
   lastSyncedAt: '',
   problem: '',
+  guestCount: 0,
   syncNow: () => Promise.resolve(),
+  answerGuestCard: () => Promise.resolve(),
+  deleteSyncedData: () => Promise.resolve(),
+  fetchServerCopy: () => Promise.resolve([]),
 })

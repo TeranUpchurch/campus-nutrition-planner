@@ -141,4 +141,81 @@ test.describe('Device sync', () => {
     await expect(removeButton(phone.page, food)).toHaveCount(1)
     await phone.context.close()
   })
+
+  test('guest entries: add them to the account, or not now, or never', async ({ page }) => {
+    const toast = await logFood(page, 'banana')
+    await signUp(page, uniqueEmail('sync-guest'))
+    const card = page.getByRole('region', { name: 'Entries from before you signed in' })
+    await expect(card).toContainText('1 entry from before you signed in')
+
+    // Not now: gone, and still gone after a reload.
+    await card.getByRole('button', { name: 'Not now' }).click()
+    await expect(card).toBeHidden()
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await expect(card).toBeHidden()
+
+    // Add them (the snooze is cleared to show the card again).
+    await page.evaluate(() => {
+      const key = Object.keys(localStorage).find((name) => name.startsWith('cnp.sync.v1.user.'))
+      const state = JSON.parse(localStorage.getItem(key))
+      state.guestImport = {}
+      localStorage.setItem(key, JSON.stringify(state))
+    })
+    await page.reload()
+    const sent = pushed(page)
+    await card.getByRole('button', { name: 'Add them' }).click()
+    await expect(card).toBeHidden()
+    await sent
+    await page.goto('/log')
+    await expect(removeButton(page, toast)).toHaveCount(1)
+    // Once synced, the guest copy is removed from the browser.
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('cnp.foodLog.v1'))).toBeNull()
+  })
+
+  test("don't ask again is remembered", async ({ page }) => {
+    await logFood(page, 'rice')
+    await signUp(page, uniqueEmail('sync-never'))
+    const card = page.getByRole('region', { name: 'Entries from before you signed in' })
+    await card.getByRole('button', { name: 'Don’t ask again' }).click()
+    await expect(card).toBeHidden()
+    await page.reload()
+    await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await page.waitForTimeout(1500)
+    await expect(card).toBeHidden()
+    // The guest entries were left alone.
+    expect(await page.evaluate(() => localStorage.getItem('cnp.foodLog.v1'))).not.toBeNull()
+  })
+
+  test('download includes the server copy; delete removes it and this browser’s copy', async ({
+    page,
+  }) => {
+    await signUp(page, uniqueEmail('sync-delete'))
+    const sent = pushed(page)
+    const food = await logFood(page, 'yogurt')
+    await sent
+
+    await page.goto('/profile')
+    const download = page.waitForEvent('download')
+    await page.getByRole('button', { name: /Download/ }).click()
+    const file = JSON.parse(
+      await (
+        await (await download).createReadStream()
+      )
+        .toArray()
+        .then((parts) => Buffer.concat(parts).toString('utf8')),
+    )
+    expect(file.serverCopy.some((record) => record.kind === 'food')).toBe(true)
+
+    await page.getByRole('button', { name: 'Delete my synced data' }).click()
+    await page.getByRole('button', { name: 'Yes, delete' }).click()
+    await expect(page.getByText('Your synced data was deleted.')).toBeVisible()
+    const remaining = await page.evaluate(async () => {
+      const response = await fetch('/api/sync?after=0', { credentials: 'include' })
+      return (await response.json()).records.length
+    })
+    expect(remaining).toBe(0)
+    await page.goto('/log')
+    await expect(removeButton(page, food)).toHaveCount(0)
+  })
 })

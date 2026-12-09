@@ -442,6 +442,26 @@ const en = {
   'sync.problemError':
     'Could not sync just now. Your entries are saved on this device, and sync will try again soon.',
   'sync.now': 'Sync now',
+  'sync.deleteHeading': 'Delete my synced data',
+  'sync.deleteNote':
+    'Deletes the copy of your entries saved to your account and removes them from this browser. Download a copy first if you want to keep them. Your other devices keep what they have and only send new changes.',
+  'sync.delete': 'Delete my synced data',
+  'sync.deleteConfirm':
+    'Delete your synced entries and this browser’s copy? This cannot be undone.',
+  'sync.deleteYes': 'Yes, delete',
+  'sync.deleteCancel': 'Cancel',
+  'sync.deleted': 'Your synced data was deleted.',
+  'sync.deleteFailed': 'Could not delete your synced data. Please try again.',
+
+  // components/GuestImportCard.jsx (plan task D4; wording from docs/SYNC_DESIGN.md).
+  'guestImport.heading': 'Entries from before you signed in',
+  'guestImport.text': {
+    one: 'This browser has {count} entry from before you signed in. Add it to your account?',
+    other: 'This browser has {count} entries from before you signed in. Add them to your account?',
+  },
+  'guestImport.add': 'Add them',
+  'guestImport.later': 'Not now',
+  'guestImport.never': 'Don’t ask again',
 
   // components/SignOutDialog.jsx (plan task S17).
   'signOut.heading': 'Sign out?',

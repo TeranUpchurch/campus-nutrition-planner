@@ -29,7 +29,10 @@ function sinceText(iso, now = Date.now()) {
  * why it is paused, and "Sync now". Saving never waits on sync.
  */
 export default function SyncStatus() {
-  const { enabled, syncing, lastSyncedAt, problem, syncNow } = useSync()
+  const { enabled, syncing, lastSyncedAt, problem, syncNow, deleteSyncedData } = useSync()
+  const [confirming, setConfirming] = useState(false)
+  const [deleteStatus, setDeleteStatus] = useState('')
+  const [deleting, setDeleting] = useState(false)
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30000)
@@ -63,6 +66,50 @@ export default function SyncStatus() {
       >
         {t('sync.now')}
       </button>
+
+      <h3>{t('sync.deleteHeading')}</h3>
+      <p>{t('sync.deleteNote')}</p>
+      {confirming ? (
+        <div className="profile__account-confirm" role="group" aria-label={t('sync.deleteHeading')}>
+          <p>{t('sync.deleteConfirm')}</p>
+          <button
+            type="button"
+            className="profile__reset"
+            disabled={deleting}
+            onClick={async () => {
+              setDeleting(true)
+              try {
+                await deleteSyncedData()
+                setDeleteStatus(t('sync.deleted'))
+                setConfirming(false)
+              } catch {
+                setDeleteStatus(t('sync.deleteFailed'))
+              } finally {
+                setDeleting(false)
+              }
+            }}
+          >
+            {t('sync.deleteYes')}
+          </button>
+          <button type="button" className="profile__reset" onClick={() => setConfirming(false)}>
+            {t('sync.deleteCancel')}
+          </button>
+        </div>
+      ) : (
+        <button
+          type="button"
+          className="profile__reset"
+          onClick={() => {
+            setDeleteStatus('')
+            setConfirming(true)
+          }}
+        >
+          {t('sync.delete')}
+        </button>
+      )}
+      <p className="profile__status" role="status">
+        {deleteStatus}
+      </p>
     </div>
   )
 }

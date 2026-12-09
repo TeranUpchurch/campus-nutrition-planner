@@ -16,6 +16,7 @@ import Navbar from '@/components/Navbar'
 import PageHeader from '@/components/PageHeader'
 import FoodLogProvider from '@/components/FoodLogProvider'
 import SyncProvider from '@/components/SyncProvider'
+import GuestImportCard from '@/components/GuestImportCard'
 import ToastProvider from '@/components/ToastProvider'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import AccountBanner from '@/components/AccountBanner'
@@ -149,6 +150,7 @@ function App() {
             <div className="app__workspace">
               <PageHeader />
               <AccountBanner />
+              <GuestImportCard />
               <div id="main-content" tabIndex={-1}>
                 {/* A crash in one page keeps the navigation usable; changing page resets it. */}
                 <ErrorBoundary resetKey={accountPath} variant="page">
