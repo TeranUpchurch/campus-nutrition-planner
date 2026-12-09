@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom'
 import PasswordMeter from '@/components/PasswordMeter'
 import SyncStatus from '@/components/profile/SyncStatus'
 import DeleteSyncedData from '@/components/profile/DeleteSyncedData'
+import DeleteAccount from '@/components/profile/DeleteAccount'
 import { passwordProblem } from '@/data/passwordStrength'
 import useAuth from '@/hooks/useAuth'
 import api from '@/services/api'
@@ -240,6 +241,7 @@ export default function AccountSettings() {
       </div>
 
       <DeleteSyncedData />
+      <DeleteAccount />
     </section>
   )
 }

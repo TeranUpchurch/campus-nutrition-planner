@@ -17,8 +17,12 @@ Campus Nutrition Planner helps you plan meals from your campus dining menu, log
 what you eat, and see your daily nutrition. This page explains what information
 the app uses, where it is kept, and how to remove it.
 
-**[owner]** Who runs this app and how to contact them: name or team, and an
-email address students can write to about their data.
+This is a student project with no support inbox. Everything on this page you
+can do yourself in the app, including deleting your account.
+
+<!-- Owner decision 2026-12-10: no public contact address. Trade-off: some
+privacy laws expect a way to reach the operator; revisit if the app grows
+beyond a student project or a school asks for one. -->
 
 ### You can use it without an account
 
@@ -109,16 +113,21 @@ into it and is not kept between restarts.
 - **Remove it from a browser:** when you sign out, tick "Also remove my entries
   from this browser". Useful on shared computers.
 - **Delete the synced copy:** Profile → Account → "Delete my synced data".
-- **Delete your account:** **[owner]** there is no self-service account
-  deletion yet. Until there is, students can email **[owner contact]** and the
-  account, sessions and synced data will be deleted within **[owner: days]**.
+- **Delete your account:** Profile → Account → "Delete my account" (asks for
+  your password) deletes your account, the entries synced to it and every
+  sign-in straight away, and removes that account's entries from the browser
+  you use. Other browsers keep their own copy until you remove it there (sign
+  out and tick "Also remove my entries from this browser").
+
+<!-- server/src/routes/authRoutes.js POST /auth/delete-account;
+services/authStore.js deleteAccount -->
 
 ### Students under 18
 
-**[owner]** Whether the app is meant for under-18s. The app already avoids a
-"Lose weight" goal for anyone under 18. If minors may use it, check the rules
-that apply to your school (for example FERPA for school records, and COPPA,
-which covers under-13s).
+The app is meant for university students **18 and over**. If you are under
+18, please don't create an account; without one, nothing you enter leaves your
+browser. The app also never offers a "Lose weight" goal to anyone whose
+profile age is under 18.
 
 ### Health information
 

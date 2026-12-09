@@ -54,6 +54,10 @@ function memoryStore() {
       for (const [hash, session] of sessions)
         if (session.user === userId && hash !== keepTokenHash) sessions.delete(hash)
     },
+    async deleteAccount(userId) {
+      for (const [hash, session] of sessions) if (session.user === userId) sessions.delete(hash)
+      for (const [email, user] of users) if (user._id === userId) users.delete(email)
+    },
     // Map order is creation order, so the newest sessions are last.
     async trimUserSessions(userId, keep) {
       const mine = [...sessions].filter(([, session]) => session.user === userId)
@@ -629,6 +633,49 @@ test('S7: wrong current passwords are rate limited per session', async (t) => {
       body: { currentPassword: 'not the password', newPassword: 'violet canyon breakfast 7' },
       cookie,
     })
+  assert.equal((await wrong()).status, 400)
+  assert.equal((await wrong()).status, 400)
+  assert.equal((await wrong()).status, 429)
+})
+
+test('deleting your account needs your password, then removes it and every session', async (t) => {
+  const { request, store } = await fixture(t)
+  const here = cookieOf(await request('/signup', { body: credentials }))
+  const elsewhere = cookieOf(
+    await request('/login', { body: { email: credentials.email, password: credentials.password } }),
+  )
+  const someoneElse = cookieOf(
+    await request('/signup', {
+      body: { ...credentials, email: 'sam@example.com', name: 'Sam Lee' },
+    }),
+  )
+  const remove = (body, cookie = here) => request('/delete-account', { body, cookie })
+  assert.equal((await remove({ password: credentials.password }, null)).status, 401)
+  for (const body of [{}, { password: '' }, { password: 'not the password' }]) {
+    const response = await remove(body)
+    assert.equal(response.status, 400, JSON.stringify(body))
+    assert.ok((await response.json()).fields.password)
+  }
+  assert.ok(await currentUser(request, here)) // nothing deleted yet
+  const response = await remove({ password: credentials.password })
+  assert.equal(response.status, 204)
+  assert.match(response.headers.get('set-cookie'), /cnp_session=;/)
+  assert.equal(await currentUser(request, here), null)
+  assert.equal(await currentUser(request, elsewhere), null)
+  const login = await request('/login', {
+    body: { email: credentials.email, password: credentials.password },
+  })
+  assert.equal(login.status, 401)
+  // The address can be used again, and other accounts are untouched.
+  assert.equal((await request('/signup', { body: credentials })).status, 201)
+  assert.equal((await currentUser(request, someoneElse)).email, 'sam@example.com')
+  assert.equal(store.users.size, 2)
+})
+
+test('wrong passwords when deleting an account are rate limited', async (t) => {
+  const { request } = await fixture(t, { passwordLimit: 2 })
+  const cookie = cookieOf(await request('/signup', { body: credentials }))
+  const wrong = () => request('/delete-account', { body: { password: 'nope nope' }, cookie })
   assert.equal((await wrong()).status, 400)
   assert.equal((await wrong()).status, 400)
   assert.equal((await wrong()).status, 429)
