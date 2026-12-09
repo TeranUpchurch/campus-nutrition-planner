@@ -35,6 +35,7 @@ export default function MenuFilters({
         <select
           id="dining-diet"
           value={dietaryLabel}
+          aria-describedby={dietaryLabel !== 'all' ? 'dining-diet-note' : undefined}
           onChange={(event) => onDietaryLabel(event.target.value)}
         >
           <option value="all">All foods</option>
@@ -44,6 +45,13 @@ export default function MenuFilters({
             </option>
           ))}
         </select>
+        {/* Issue 38: the full note is in the sidebar, which is below the menu on phones. */}
+        {dietaryLabel !== 'all' && (
+          <p id="dining-diet-note" className="dining__diet-note">
+            Labels come from the dining menu and can be incomplete. With a food allergy, check with
+            dining staff.
+          </p>
+        )}
       </div>
       <div className="dining__field dining__search">
         <label htmlFor="dining-search">Search foods or ingredients</label>

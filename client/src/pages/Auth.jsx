@@ -8,6 +8,8 @@ import { ROUTES } from '@/utils/navigation'
 import './Auth.css'
 import PasswordMeter from '@/components/PasswordMeter'
 import { passwordProblem } from '@/data/passwordStrength'
+import api from '@/services/api'
+import { t } from '@/i18n'
 
 export default function Auth({ mode }) {
   const signup = mode === 'signup'
@@ -31,6 +33,18 @@ export default function Auth({ mode }) {
   // text is the same as last time.
   const [failures, setFailures] = useState(0)
   const errorRef = useRef(null)
+  // Issue 58: say whether entries sync, from the server's sync switch.
+  const [syncOn, setSyncOn] = useState(false)
+  useEffect(() => {
+    let active = true
+    api
+      .get('/sync/status')
+      .then(({ data }) => active && setSyncOn(data?.enabled === true))
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
   // Focus after React has shown the message, including for screen reader users.
   // A requestAnimationFrame after the await could run before that render, and
   // then focus stayed on the page (found by the account e2e tests, issue 99).
@@ -269,8 +283,15 @@ export default function Auth({ mode }) {
             </Link>
           </p>
           <p className="auth__storage-note">
-            You can sign in on any device, but your food log, profile, schedule, notes and other
-            entries stay in the browser where you add them. They do not sync between devices yet.
+            {syncOn ? (
+              t('sync.note')
+            ) : (
+              <>
+                You can sign in on any device, but your food log, profile, schedule, notes and other
+                entries stay in the browser where you add them. They do not sync between devices
+                yet.
+              </>
+            )}
           </p>
         </div>
         <p className="auth__panel-footer">Your campus. Your pace.</p>
