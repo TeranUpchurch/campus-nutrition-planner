@@ -65,7 +65,25 @@ function CampusDining() {
     }
   }, [school])
 
+  // With a school chosen, the picker folds into one "Change school" line, so
+  // the menu starts higher on phones (docs/UX_PLAN.md, U12).
+  const [changingSchool, setChangingSchool] = useState(false)
+  // Focus follows the toggle: into the school box, or back to "Change school".
+  const schoolToggled = useRef(false)
+  const changeButton = useRef(null)
+  useEffect(() => {
+    if (!schoolToggled.current) return
+    schoolToggled.current = false
+    if (changingSchool) document.getElementById('dining-school')?.focus()
+    else changeButton.current?.focus()
+  }, [changingSchool])
+  const toggleSchool = (open) => {
+    schoolToggled.current = true
+    setChangingSchool(open)
+  }
+
   const selectSchool = (next) => {
+    setChangingSchool(false)
     if (next.id !== school?.id) {
       setDate(campusToday(new Date(), next.timezone))
       setMealId('')
@@ -99,7 +117,20 @@ function CampusDining() {
         Explore campus meals, dining hours, and the details behind your food.
       </p>
       {/* First visit: only the school cards below, one way to choose (U5). */}
-      {school && (
+      {school && !changingSchool && (
+        <p className="dining__school-line">
+          <span>{school.name}</span>
+          <button
+            type="button"
+            ref={changeButton}
+            className="dining__link-button"
+            onClick={() => toggleSchool(true)}
+          >
+            Change school
+          </button>
+        </p>
+      )}
+      {school && changingSchool && (
         <form className="dining__school-form" onSubmit={handleSchool}>
           <SchoolPicker
             value={schoolInput}
@@ -112,6 +143,17 @@ function CampusDining() {
           />
           <button type="submit" className="dining__primary">
             View dining
+          </button>
+          <button
+            type="button"
+            className="dining__link-button"
+            onClick={() => {
+              toggleSchool(false)
+              setSchoolInput(school.name)
+              setSchoolError('')
+            }}
+          >
+            Cancel
           </button>
         </form>
       )}
@@ -183,7 +225,12 @@ function CampusDining() {
                 ))}
               </select>
             </div>
-            <button type="button" className="dining__secondary" disabled={loading} onClick={reload}>
+            <button
+              type="button"
+              className="dining__link-button"
+              disabled={loading}
+              onClick={reload}
+            >
               Reload menu
             </button>
             {menu?.fetchedAt && (

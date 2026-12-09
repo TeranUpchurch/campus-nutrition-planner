@@ -279,7 +279,28 @@
 }
 
 @media (max-width: 700px) {
-  .profile__grid,
+  .profile__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Phones keep two columns of restrictions and targets: one column made the
+     page about twice as long before Save (docs/UX_PLAN.md, U11). */
+  .profile__preview-item {
+    flex-direction: column;
+    gap: 2px;
+  }
+  /* Save stays in reach just above the tab bar while you are in the form. */
+  .profile__actions {
+    position: sticky;
+    bottom: calc(max(12px, env(safe-area-inset-bottom)) + 84px);
+    z-index: 2;
+    margin: 0 calc(-1 * var(--space-2));
+    padding: var(--space-2);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+}
+@media (max-width: 360px) {
   .profile__checks,
   .profile__preview-list {
     grid-template-columns: minmax(0, 1fr);
