@@ -1,4 +1,6 @@
 import { useMemo } from 'react'
+import { Link } from 'react-router-dom'
+import { ROUTES } from '@/utils/navigation'
 import { isProfileComplete, normalizeProfile } from '@/data/profile'
 import { energyBreakdown, macroTargetsG, microTargets } from '@/data/requirements'
 import { NUTRIENTS } from '@/data/nutrients'
@@ -52,7 +54,8 @@ export default function GoalPreview({ form }) {
         })}
       </ul>
       <p className="profile__preview-note">
-        Full breakdown (all 33 nutrients) updates on the Dashboard after you save.
+        Full breakdown (all 33 nutrients) updates on the Dashboard after you save.{' '}
+        <Link to={ROUTES.HELP}>How these are worked out</Link>
       </p>
     </section>
   )

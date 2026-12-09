@@ -972,6 +972,30 @@ test.describe('Help and About', () => {
   })
 })
 
+test.describe('Help from the profile targets', () => {
+  test('the targets link opens Help, which describes sync when it is on', async ({
+    page,
+    errors,
+  }) => {
+    await page.addInitScript((profile) => {
+      localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+    }, VALID_PROFILE)
+    await page.goto('/profile')
+    await page.getByRole('link', { name: 'How these are worked out' }).click()
+    await expect(page).toHaveURL(/\/help$/)
+    await expect(
+      page.getByText('25% for keto or the lower-carb focus', { exact: false }),
+    ).toBeVisible()
+    // The e2e server has sync on, so Help uses the approved sync text.
+    await expect(
+      page.getByText('Your entries from the last 90 days are saved to your account', {
+        exact: false,
+      }),
+    ).toBeVisible()
+    expect(errors).toEqual([])
+  })
+})
+
 test.describe('A full browser', () => {
   // Simulates a full browser: every write fails until the old plan is gone (or always).
   const fillStorage = (page, { clearable }) =>

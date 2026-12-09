@@ -8,7 +8,7 @@ import { ROUTES } from '@/utils/navigation'
 import './Auth.css'
 import PasswordMeter from '@/components/PasswordMeter'
 import { passwordProblem } from '@/data/passwordStrength'
-import api from '@/services/api'
+import useSyncAvailable from '@/hooks/useSyncAvailable'
 import { t } from '@/i18n'
 
 export default function Auth({ mode }) {
@@ -34,17 +34,7 @@ export default function Auth({ mode }) {
   const [failures, setFailures] = useState(0)
   const errorRef = useRef(null)
   // Issue 58: say whether entries sync, from the server's sync switch.
-  const [syncOn, setSyncOn] = useState(false)
-  useEffect(() => {
-    let active = true
-    api
-      .get('/sync/status')
-      .then(({ data }) => active && setSyncOn(data?.enabled === true))
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [])
+  const syncOn = useSyncAvailable()
   // Focus after React has shown the message, including for screen reader users.
   // A requestAnimationFrame after the await could run before that render, and
   // then focus stayed on the page (found by the account e2e tests, issue 99).
