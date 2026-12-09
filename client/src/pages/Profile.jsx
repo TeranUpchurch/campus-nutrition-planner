@@ -13,6 +13,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
 import useProfile from '@/hooks/useProfile'
+import useAuth from '@/hooks/useAuth'
 import { PROFILE_EMPTY, SEX_OPTIONS, validateProfile } from '@/data/profile'
 import { invalidProps, toggleListValue } from '@/data/profileForm'
 import { focusFirstInvalid } from '@/utils/formFocus'
@@ -28,6 +29,7 @@ import './Profile.css'
 import { t } from '@/i18n'
 
 function Profile() {
+  const { user } = useAuth()
   const { profile: saved, saveProfile, clearProfile, savedAt } = useProfile()
   // `form.weightKg` and `form.heightCm` are ALWAYS canonical kg and cm. The
   // height and weight fields keep their own units and display text, so
@@ -82,6 +84,12 @@ function Profile() {
         Your class times are in <Link to={ROUTES.SCHEDULE}>your schedule</Link>, so meal plans fit
         around them.
       </p>
+      {/* The account settings are below the long form (docs/UX_PLAN.md, U14). */}
+      {user && (
+        <p className="profile__related">
+          <Link to={`${ROUTES.PROFILE}#account`}>Account, sync and password ↓</Link>
+        </p>
+      )}
       <form className="profile__form" onSubmit={handleSave} noValidate ref={formRef}>
         <fieldset className="profile__card">
           <legend>Body metrics</legend>

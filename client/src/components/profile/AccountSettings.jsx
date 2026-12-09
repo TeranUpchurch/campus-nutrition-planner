@@ -1,6 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import PasswordMeter from '@/components/PasswordMeter'
 import SyncStatus from '@/components/profile/SyncStatus'
+import DeleteSyncedData from '@/components/profile/DeleteSyncedData'
 import { passwordProblem } from '@/data/passwordStrength'
 import useAuth from '@/hooks/useAuth'
 import api from '@/services/api'
@@ -21,6 +23,28 @@ export default function AccountSettings() {
   const [confirming, setConfirming] = useState(false)
   const [signOutError, setSignOutError] = useState('')
   const formRef = useRef(null)
+  // Change password is folded until asked for (docs/UX_PLAN.md, U15).
+  const [changeOpen, setChangeOpen] = useState(false)
+  const changeOpener = useRef(null)
+  const changeToggled = useRef(false)
+  useEffect(() => {
+    if (!changeToggled.current) return
+    changeToggled.current = false
+    if (changeOpen) formRef.current?.elements.currentPassword?.focus()
+    else changeOpener.current?.focus()
+  }, [changeOpen])
+  const toggleChange = (open) => {
+    changeToggled.current = true
+    setChangeOpen(open)
+  }
+  // "/profile#account" (the header's account link) lands here (U14).
+  const location = useLocation()
+  const headingRef = useRef(null)
+  useEffect(() => {
+    if (location.hash !== '#account' || !user) return
+    headingRef.current?.scrollIntoView({ block: 'start' })
+    headingRef.current?.focus({ preventScroll: true })
+  }, [location.key, location.hash, user])
   if (!user) return null
 
   const update = (event) => {
@@ -57,6 +81,7 @@ export default function AccountSettings() {
       setForm(EMPTY)
       setFields({})
       setStatus(t('account.changed'))
+      toggleChange(false)
     } catch (error) {
       const returned = error.data?.fields || {}
       setFields(returned)
@@ -107,41 +132,83 @@ export default function AccountSettings() {
   )
 
   return (
-    <section className="profile__data profile__account" aria-labelledby="account-heading">
-      <h2 id="account-heading">{t('account.heading')}</h2>
+    <section
+      id="account"
+      className="profile__data profile__account"
+      aria-labelledby="account-heading"
+    >
+      <h2 id="account-heading" ref={headingRef} tabIndex={-1}>
+        {t('account.heading')}
+      </h2>
       <p>{t('account.signedInAs', { email: user.email })}</p>
 
       <SyncStatus />
 
-      <form ref={formRef} className="profile__account-form" onSubmit={changePassword} noValidate>
+      <div className="profile__account-password">
         <h3>{t('account.changeHeading')}</h3>
-        {/* Lets password managers file the new password under the right account. */}
-        <input
-          type="email"
-          name="username"
-          autoComplete="username"
-          value={user.email}
-          readOnly
-          hidden
-        />
-        {field('currentPassword', t('account.current'), 'current-password')}
-        {field('newPassword', t('account.new'), 'new-password')}
-        <PasswordMeter
-          id="account-password-hint"
-          password={form.newPassword}
-          email={user.email}
-          name={user.name}
-          hideTips={Boolean(fields.newPassword)}
-        />
-        {field('confirmPassword', t('account.confirm'), 'new-password')}
-        <p className="profile__field-hint">{t('account.changeNote')}</p>
-        <button type="submit" className="profile__reset" disabled={busy}>
-          {busy ? t('account.changing') : t('account.change')}
-        </button>
+        {!changeOpen && (
+          <button
+            type="button"
+            ref={changeOpener}
+            className="profile__reset"
+            aria-expanded="false"
+            onClick={() => {
+              setStatus('')
+              toggleChange(true)
+            }}
+          >
+            {t('account.changeOpen')}
+          </button>
+        )}
+        {changeOpen && (
+          <form
+            ref={formRef}
+            className="profile__account-form"
+            onSubmit={changePassword}
+            noValidate
+          >
+            {/* Lets password managers file the new password under the right account. */}
+            <input
+              type="email"
+              name="username"
+              autoComplete="username"
+              value={user.email}
+              readOnly
+              hidden
+            />
+            {field('currentPassword', t('account.current'), 'current-password')}
+            {field('newPassword', t('account.new'), 'new-password')}
+            <PasswordMeter
+              id="account-password-hint"
+              password={form.newPassword}
+              email={user.email}
+              name={user.name}
+              hideTips={Boolean(fields.newPassword)}
+            />
+            {field('confirmPassword', t('account.confirm'), 'new-password')}
+            <p className="profile__field-hint">{t('account.changeNote')}</p>
+            <button type="submit" className="profile__reset" disabled={busy}>
+              {busy ? t('account.changing') : t('account.change')}
+            </button>
+            <button
+              type="button"
+              className="profile__reset"
+              onClick={() => {
+                setForm(EMPTY)
+                setFields({})
+                setStatus('')
+                toggleChange(false)
+              }}
+            >
+              {t('account.cancel')}
+            </button>
+          </form>
+        )}
+        {/* Outside the form, so "Password changed" stays after it folds away. */}
         <p className="profile__status" role="status">
           {status}
         </p>
-      </form>
+      </div>
 
       <div className="profile__account-everywhere">
         <h3>{t('account.everywhereHeading')}</h3>
@@ -171,6 +238,8 @@ export default function AccountSettings() {
           </p>
         )}
       </div>
+
+      <DeleteSyncedData />
     </section>
   )
 }

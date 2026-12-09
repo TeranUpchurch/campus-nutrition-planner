@@ -111,6 +111,35 @@ Fixes:
 Checked and fine: after "Select" focus moves to the serving size, and after
 "Add" back to the search, so keyboard users don't get lost.
 
+### Phase 2c: accounts (2026-12-10)
+
+Walkthrough of sign-up, sign-in, the signed-in header, Profile → Account and
+the sign-out dialog at 375 px.
+
+| #   | Where            | Problem                                                                                                                          |
+| --- | ---------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| U14 | Header, Profile  | The Account section is at the very bottom of Profile, and nothing points to it: the avatar and name in the header are not links. |
+| U15 | Account          | "Change password" is always open: three empty password fields for something rarely done.                                         |
+| U16 | Account          | "Delete my synced data" (destructive) comes second, above changing your password and signing out everywhere.                     |
+| U17 | Sign-up, sign-in | After signing up or in, the app opens with no confirmation that it worked.                                                       |
+
+Fixes:
+
+- **U14:** the header avatar and name link to `/profile#account`, which
+  scrolls to the Account heading and focuses it; signed-in Profile has an
+  "Account, sync and password ↓" link at the top.
+- **U15:** "Change your password" opens the form (focus to the first field);
+  Cancel or a successful change folds it again, focus back on the button, and
+  "Password changed" stays visible.
+- **U16:** order is sync, change password, sign out everywhere, then delete
+  synced data.
+- **U17:** a toast, "Account created. Welcome, {name}." or "Signed in. Welcome
+  back, {name}.", only right after signing in on that page.
+
+Considered, not done: dropping "Confirm password" on sign-up. Guidance favours
+one password field with a Show toggle (already there), but it's a change to an
+approved security flow and its tests; worth revisiting after the student round.
+
 ### Phase 3: check with students
 
 Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or
