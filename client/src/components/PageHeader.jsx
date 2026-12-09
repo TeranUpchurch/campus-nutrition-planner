@@ -59,7 +59,11 @@ function PageHeader() {
     title: t('page.notFound.title'),
     description: t('page.notFound.description'),
   }
-  usePageTitle(info.title, PAGE_INFO[pagePath] ? pagePath : undefined)
+  usePageTitle(
+    info.title,
+    PAGE_INFO[pagePath] ? pagePath : undefined,
+    PAGE_INFO[pagePath] ? info.description : undefined,
+  )
   const date = formatDate(new Date(), {
     timeZone: todayTimezone(),
     weekday: 'short',
