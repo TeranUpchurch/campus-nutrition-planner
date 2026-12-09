@@ -349,19 +349,25 @@
 }
 .profile__account-form,
 .profile__account-sync,
-.profile__account-everywhere {
+.profile__account-password,
+.profile__account-everywhere,
+.profile__account-delete {
   display: grid;
   gap: var(--space-3);
   width: 100%;
   max-width: 28rem;
 }
 .profile__account-sync,
-.profile__account-everywhere {
+.profile__account-password,
+.profile__account-everywhere,
+.profile__account-delete {
   padding-top: var(--space-4);
   border-top: 1px solid var(--border);
   max-width: 60ch;
 }
-.profile__account-sync .profile__reset {
+.profile__account-sync .profile__reset,
+.profile__account-password > .profile__reset,
+.profile__account-delete > .profile__reset {
   justify-self: start;
 }
 .profile__account-form .password-meter {

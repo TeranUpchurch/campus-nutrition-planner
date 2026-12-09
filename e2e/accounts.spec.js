@@ -66,7 +66,8 @@ test.describe('Accounts', () => {
     // Lands on the Dashboard, signed in, with the name in the header.
     await expect(page).toHaveURL(/\/$/)
     await expect(page.locator('.account-control__name')).toHaveText('Jordan Lee')
-    await expect(page.locator('.account-control__name')).toHaveAttribute('title', email)
+    // The account link carries the email as its tooltip (docs/UX_PLAN.md, U14).
+    await expect(page.locator('.account-control__account')).toHaveAttribute('title', email)
 
     await page.reload()
     await expect(page.locator('.account-control__name')).toHaveText('Jordan Lee')
@@ -450,6 +451,10 @@ test.describe('Account controls on Profile (plan task S7)', () => {
     await page.goto('/profile')
     const account = page.getByRole('region', { name: 'Account' })
     await expect(account.getByText(`Signed in as ${email}.`)).toBeVisible()
+    // Folded until asked for (docs/UX_PLAN.md, U15); opening it focuses the first field.
+    await expect(account.getByLabel('Current password')).toHaveCount(0)
+    await account.getByRole('button', { name: 'Change your password' }).click()
+    await expect(account.getByLabel('Current password')).toBeFocused()
     // Chrome only: Playwright's Firefox crashes during axe scans of password forms.
     if (browserName === 'chromium') {
       const axe = await new AxeBuilder({ page })
@@ -470,6 +475,8 @@ test.describe('Account controls on Profile (plan task S7)', () => {
     await expect(
       account.getByText('Password changed. You were signed out on your other devices.'),
     ).toBeVisible()
+    // The form folds away again, focus back on its button.
+    await expect(account.getByRole('button', { name: 'Change your password' })).toBeFocused()
     await phone.reload()
     await expect(phone.getByRole('link', { name: 'Sign in' })).toBeVisible()
 
@@ -486,6 +493,41 @@ test.describe('Account controls on Profile (plan task S7)', () => {
     await phone.reload()
     await expect(phone.getByRole('link', { name: 'Sign in' })).toBeVisible()
     await other.close()
+  })
+})
+
+test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
+  test('signing up or in says so once; opening /login while signed in does not', async ({
+    page,
+  }) => {
+    const email = uniqueEmail('welcome')
+    await signUp(page, { email })
+    await expect(page.locator('.toast')).toContainText('Account created. Welcome, Alex Chen.')
+    await page
+      .locator('.toast')
+      .getByRole('button', { name: /close|dismiss/i })
+      .click()
+    // Already signed in: /login just returns to the app, with no second welcome.
+    await page.goto('/login')
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.locator('.toast--open')).toHaveCount(0)
+    await signOut(page)
+    await page.goto('/login')
+    await signIn(page, email)
+    await expect(page.locator('.toast')).toContainText('Signed in. Welcome back, Alex Chen.')
+  })
+
+  test('the header account link opens Profile at the Account section', async ({ page }) => {
+    await signUp(page, { email: uniqueEmail('find') })
+    await page.getByRole('link', { name: 'Your account, Alex Chen' }).click()
+    await expect(page).toHaveURL(/\/profile#account$/)
+    const heading = page.getByRole('heading', { level: 2, name: 'Account' })
+    await expect(heading).toBeFocused()
+    await expect(heading).toBeInViewport()
+    // The destructive choice comes last.
+    const account = page.getByRole('region', { name: 'Account' })
+    const headings = await account.getByRole('heading', { level: 3 }).allTextContents()
+    expect(headings.at(-1)).toBe('Delete my synced data')
   })
 })
 

@@ -18,6 +18,7 @@ import FoodLogProvider from '@/components/FoodLogProvider'
 import SyncProvider from '@/components/SyncProvider'
 import GuestImportCard from '@/components/GuestImportCard'
 import ToastProvider from '@/components/ToastProvider'
+import WelcomeToast from '@/components/WelcomeToast'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import AccountBanner from '@/components/AccountBanner'
 import StartupScreen from '@/components/StartupScreen'
@@ -140,6 +141,7 @@ function App() {
     <SyncProvider key={user?.id || 'guest'}>
       <FoodLogProvider key={user?.id || 'guest'}>
         <ToastProvider>
+          <WelcomeToast />
           <StorageSpaceNotice />
           <div className="app">
             <a className="skip-link" href="#main-content">

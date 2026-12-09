@@ -33,6 +33,8 @@ export default function Auth({ mode }) {
   // text is the same as last time.
   const [failures, setFailures] = useState(0)
   const errorRef = useRef(null)
+  // Set just before this page signs in, so only that sign-in gets a welcome.
+  const [signingIn, setSigningIn] = useState(false)
   // Issue 58: say whether entries sync, from the server's sync switch.
   const syncOn = useSyncAvailable()
   // Focus after React has shown the message, including for screen reader users.
@@ -42,7 +44,10 @@ export default function Auth({ mode }) {
     if (failures) errorRef.current?.focus()
   }, [failures])
 
-  if (user) return <Navigate to={destination} replace />
+  // `welcome` shows "you're signed in" once the app opens (U17), only right
+  // after signing in here, not when a signed-in student opens /login.
+  if (user)
+    return <Navigate to={destination} replace state={signingIn ? { welcome: mode } : undefined} />
 
   const update = (event) => {
     const { name, value } = event.target
@@ -71,8 +76,10 @@ export default function Auth({ mode }) {
     }
     setBusy(true)
     try {
+      setSigningIn(true)
       await authenticate(mode, { name: form.name, email: form.email, password: form.password })
     } catch (failure) {
+      setSigningIn(false)
       setError(failure.message || 'Please try again in a moment.')
       setFields(failure.data?.fields || {})
       setBusy(false)
