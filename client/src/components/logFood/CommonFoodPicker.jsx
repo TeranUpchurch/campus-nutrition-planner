@@ -6,7 +6,7 @@ import api from '@/services/api'
 import FoodReview from './FoodReview'
 import { t } from '@/i18n'
 
-function CommonFoodPicker({ date, meal, errors, setErrors, onSave, focusEditor }) {
+function CommonFoodPicker({ date, meal, errors, setErrors, onSave, focusEditor, onManual }) {
   const [search, setSearch] = useState('')
   const [attempt, setAttempt] = useState(0)
   const [snapshot, setSnapshot] = useState(null)
@@ -99,7 +99,12 @@ function CommonFoodPicker({ date, meal, errors, setErrors, onSave, focusEditor }
             onClick={() => setAttempt(attempt + 1)}
           >
             Try again
-          </button>
+          </button>{' '}
+          {onManual && (
+            <button type="button" className="log-food__secondary" onClick={onManual}>
+              Enter it yourself
+            </button>
+          )}
         </div>
       )}
       {result?.foods && (

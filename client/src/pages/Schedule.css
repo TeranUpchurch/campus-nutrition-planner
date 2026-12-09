@@ -346,3 +346,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* A day with nothing on is one short row, not a full card (docs/UX_PLAN.md, U13). */
+.app__workspace .schedule__day--free,
+.schedule__day--free {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-block: var(--space-3);
+}
+.schedule__day--free .schedule__free {
+  margin: 0;
+}

@@ -13,12 +13,18 @@ export default function AccountControl() {
     <div className="account-control">
       {user ? (
         <div className="account-control__user">
-          <span className="account-control__avatar" aria-hidden="true">
-            {user.name.slice(0, 1).toUpperCase()}
-          </span>
-          <span className="account-control__name" title={user.email}>
-            {user.name}
-          </span>
+          {/* Who is signed in, and the way to the account settings (U14). */}
+          <Link
+            to={`${ROUTES.PROFILE}#account`}
+            className="account-control__account"
+            aria-label={`Your account, ${user.name}`}
+            title={user.email}
+          >
+            <span className="account-control__avatar" aria-hidden="true">
+              {user.name.slice(0, 1).toUpperCase()}
+            </span>
+            <span className="account-control__name">{user.name}</span>
+          </Link>
           <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
             Sign out
           </button>

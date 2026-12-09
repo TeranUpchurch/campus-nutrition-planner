@@ -404,6 +404,8 @@ const en = {
   'start.saved': 'Saved. Your Dashboard targets are now personalized.',
 
   // components/profile/AccountSettings.jsx (plan task S7).
+  'auth.welcomeNew': 'Account created. Welcome, {name}.',
+  'auth.welcomeBack': 'Signed in. Welcome back, {name}.',
   'account.heading': 'Account',
   'account.signedInAs': 'Signed in as {email}.',
   'account.changeHeading': 'Change password',
@@ -412,6 +414,7 @@ const en = {
   'account.confirm': 'Confirm new password',
   'account.changeNote': 'Changing your password signs you out on your other devices.',
   'account.change': 'Change password',
+  'account.changeOpen': 'Change your password',
   'account.changing': 'Changing…',
   'account.changed': 'Password changed. You were signed out on your other devices.',
   'account.currentMissing': 'Enter your current password.',

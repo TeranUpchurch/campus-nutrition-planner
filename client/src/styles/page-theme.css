@@ -485,6 +485,9 @@
   .app__search-arrow {
     display: none;
   }
+}
+/* Two target tiles per row until the screen is very narrow (UX_PLAN U11). */
+@media (max-width: 360px) {
   .app__workspace .profile__preview-list {
     grid-template-columns: minmax(0, 1fr);
   }

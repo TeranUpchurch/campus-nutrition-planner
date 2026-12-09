@@ -63,6 +63,19 @@
   align-items: center;
   gap: 8px;
 }
+.account-control__account {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 999px;
+  color: inherit;
+  text-decoration: none;
+}
+.account-control__account:hover .account-control__name {
+  text-decoration: underline;
+}
 .account-control__avatar {
   display: grid;
   place-items: center;
