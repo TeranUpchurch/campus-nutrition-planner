@@ -5,7 +5,8 @@ import './MealCard.css'
 
 const MEAL_ICONS = { breakfast: 'sun', lunch: 'dining', dinner: 'moon', snacks: 'apple' }
 
-function MealCard({ meal }) {
+/** One meal's foods; Add opens Log Food on that meal (and `date`, when not today). */
+function MealCard({ meal, date }) {
   return (
     <article className={`meal-card meal-card--${meal.id}`}>
       <span className="meal-card__icon">
@@ -21,12 +22,12 @@ function MealCard({ meal }) {
         </ul>
       </div>
       <Link
-        to={`${ROUTES.LOG}?meal=${meal.id}`}
+        to={`${ROUTES.LOG}?meal=${meal.id}${date ? `&date=${date}` : ''}`}
         className="meal-card__add-btn"
         aria-label={`Add food to ${meal.name}`}
-        title="Add food"
       >
-        <AppIcon name="plus" size={17} />
+        <AppIcon name="plus" size={16} />
+        <span className="meal-card__add-label">Add</span>
       </Link>
     </article>
   )

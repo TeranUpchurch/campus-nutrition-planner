@@ -6,6 +6,7 @@ import {
   findScheduleConflicts,
   formatScheduleTime,
   normalizeScheduleEvent,
+  restoreScheduleEvent,
   validateScheduleEvent,
 } from './schedule.js'
 
@@ -97,4 +98,15 @@ test('formats midnight, noon, and afternoon without timezone conversion', () => 
   assert.equal(formatScheduleTime('00:05'), '12:05 AM')
   assert.equal(formatScheduleTime('12:00'), '12:00 PM')
   assert.equal(formatScheduleTime('15:30'), '3:30 PM')
+})
+
+test('Undo puts a deleted event back in its place, once', () => {
+  const [a, b, c] = ['a', 'b', 'c'].map((id) => ({ id, title: id }))
+  assert.deepEqual(restoreScheduleEvent([a, c], b, 1), [a, b, c])
+  // Already restored: unchanged, not duplicated.
+  const restored = [a, b, c]
+  assert.equal(restoreScheduleEvent(restored, b, 1), restored)
+  // The list shrank since the delete: it goes at the end.
+  assert.deepEqual(restoreScheduleEvent([a], c, 2), [a, c])
+  assert.deepEqual(restoreScheduleEvent([], a, 0), [a])
 })

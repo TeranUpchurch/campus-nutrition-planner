@@ -1,0 +1,55 @@
+/* Loading placeholders (plan task U9). The global reduced-motion rule stops the shimmer. */
+
+.skeleton {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.skeleton__card {
+  display: grid;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.skeleton__line {
+  display: block;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(
+    90deg,
+    var(--surface-inset) 25%,
+    var(--surface-hover) 50%,
+    var(--surface-inset) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton__line--title {
+  width: 60%;
+  height: 16px;
+}
+
+.skeleton__line--short {
+  width: 40%;
+}
+
+@keyframes skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media print {
+  .skeleton {
+    display: none;
+  }
+}

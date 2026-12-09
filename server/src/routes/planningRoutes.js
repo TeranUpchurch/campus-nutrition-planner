@@ -1,15 +1,29 @@
 const express = require('express')
 const { rateLimit } = require('express-rate-limit')
-const env = require('../config/env')
 const { createRequireAuth } = require('../middleware/auth')
+const { requireTrustedWrite } = require('../middleware/requireTrustedWrite')
 const { createPlanningService } = require('../services/planningService')
+const { createPlanCache, planCacheKey } = require('../services/planCache')
 
 function createPlanningRouter({
   service = createPlanningService(),
   authorize = createRequireAuth(),
   limit = 12,
+  burstLimit = 60,
+  cache = createPlanCache(),
+  now = () => new Date(),
 } = {}) {
   const router = express.Router()
+  // A generous first limit protects parsing and account checks. Repeats answered
+  // from the plan cache stop there; only real planning work reaches `limiter`
+  // (plan task R6), so students sharing a campus IP do not block each other.
+  const burstLimiter = rateLimit({
+    windowMs: 60000,
+    limit: burstLimit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { message: 'Please wait a minute before creating another plan.' },
+  })
   const limiter = rateLimit({
     windowMs: 60000,
     limit,
@@ -33,29 +47,24 @@ function createPlanningRouter({
   })
   router.post(
     '/generate',
-    limiter,
-    (req, res, next) => {
-      if (
-        !req.is('application/json') ||
-        req.get('X-CNP-Request') !== '1' ||
-        (req.get('Origin') && req.get('Origin') !== env.CLIENT_ORIGIN)
-      ) {
-        return res
-          .status(403)
-          .json({ message: 'This request could not be verified. Refresh and try again.' })
-      }
-      next()
-    },
+    burstLimiter,
+    requireTrustedWrite(),
     express.json({ limit: '96kb' }),
     (req, res, next) => {
       if (req.body?.useAI !== undefined && typeof req.body.useAI !== 'boolean') {
         return res.status(400).json({ message: 'Choose whether to use AI for this plan.' })
       }
-      if (req.body?.useAI && service.aiEnabled) {
-        return authorize(req, res, () => accountLimiter(req, res, next))
-      }
+      if (req.body?.useAI && service.aiEnabled) return authorize(req, res, next)
       next()
     },
+    (req, res, next) => {
+      req.planCacheKey = planCacheKey(req.body, { aiUserId: req.user?.id ?? null, now: now() })
+      const cached = cache.get(req.planCacheKey)
+      if (cached) return res.json({ plan: cached })
+      next()
+    },
+    limiter,
+    (req, res, next) => (req.user ? accountLimiter(req, res, next) : next()),
     async (req, res) => {
       const controller = new AbortController()
       const abort = () => controller.abort()
@@ -65,6 +74,9 @@ function createPlanningRouter({
           allowAI: Boolean(req.user),
           signal: controller.signal,
         })
+        // An AI request that fell back to the menu-only planner is not cached, so
+        // the next request tries AI again.
+        if (!req.user || plan?.mode === 'claude') cache.set(req.planCacheKey, plan)
         if (!res.destroyed) res.json({ plan })
       } finally {
         res.off('close', abort)

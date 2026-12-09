@@ -1,0 +1,79 @@
+/* Water (plan task M8): a compact card with minus and plus around the count. */
+.water {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 16px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.water__heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.water__heading h2 {
+  margin: 0;
+  font-size: 0.875rem;
+}
+.water__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  color: var(--tosca-strong);
+  background: var(--tosca);
+}
+.water__controls {
+  display: grid;
+  grid-template-columns: 46px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+}
+.water__controls button {
+  display: grid;
+  place-items: center;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0;
+  border: 1px solid var(--border-control);
+  border-radius: 50%;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--text-heading);
+  background: var(--surface);
+  cursor: pointer;
+}
+.water__controls button:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.water__controls button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.water__count {
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  text-align: center;
+}
+.water__count strong {
+  font-size: 1.125rem;
+  font-weight: 500;
+  color: var(--text-heading);
+}
+.water__count span,
+.water__warning {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.water__warning {
+  margin: 0;
+  color: var(--danger);
+}
+.water--inset {
+  margin-top: 16px;
+  background: var(--surface-subtle);
+}

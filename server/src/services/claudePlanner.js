@@ -33,6 +33,7 @@ const SYSTEM = [
 function createClaudePlanner({
   apiKey = env.ANTHROPIC_API_KEY,
   model = env.AI_MODEL,
+  baseUrl = env.AI_BASE_URL,
   fetchImpl = fetch,
   dailyLimit = env.AI_DAILY_REQUEST_LIMIT,
   timeoutMs = env.AI_TIMEOUT_MS,
@@ -57,13 +58,14 @@ function createClaudePlanner({
       active++
       try {
         const timeout = AbortSignal.timeout(Math.max(1, Math.min(timeoutMs, deadlineMs)))
-        const response = await fetchImpl('https://api.anthropic.com/v1/messages', {
+        const response = await fetchImpl(`${baseUrl}/v1/messages`, {
           method: 'POST',
           redirect: 'error',
           signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
           headers: {
             'Content-Type': 'application/json',
-            Authorization: 'Bearer ' + apiKey,
+            // Console API keys authenticate with x-api-key (Bearer is for OAuth tokens only).
+            'x-api-key': apiKey,
             'anthropic-version': '2026-10-21',
           },
           body: JSON.stringify({

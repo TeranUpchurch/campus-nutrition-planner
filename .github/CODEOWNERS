@@ -1,0 +1,10 @@
+# Every change is reviewed by the repository owner (plan task S20). With branch
+# protection's "Require review from Code Owners", nothing reaches dev or
+# main without it.
+* @TeranUpchurch
+
+# Security-sensitive paths, listed separately so they can get extra reviewers later.
+/.github/ @TeranUpchurch
+/server/src/middleware/ @TeranUpchurch
+/server/src/routes/authRoutes.js @TeranUpchurch
+/client/public/_headers @TeranUpchurch

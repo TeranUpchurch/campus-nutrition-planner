@@ -35,10 +35,8 @@ export function useDiningMenu(schoolId, date) {
             schoolId,
             availableDates: previous.schoolId === schoolId ? previous.availableDates : [],
             menu: null,
-            error:
-              error.status === 0
-                ? 'The dining service is unavailable. Try again in a moment.'
-                : error.message,
+            // services/api.js already words offline, slow and server failures for students.
+            error: error.message || 'The dining service is unavailable. Try again in a moment.',
           }))
       })
     return () => {

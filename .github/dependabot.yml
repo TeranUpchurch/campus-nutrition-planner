@@ -1,0 +1,34 @@
+# Keeps dependencies and GitHub Actions current (AGENT_NOTES issues 39, 59).
+# Security fixes arrive as soon as they are published; routine updates are
+# grouped into one weekly PR per ecosystem so they are easy to review.
+version: 2
+updates:
+  - package-ecosystem: npm
+    # npm workspaces: the root lockfile covers client, server and shared.
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    target-branch: dev
+    groups:
+      production:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+    commit-message:
+      prefix: deps
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    target-branch: dev
+    groups:
+      actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci

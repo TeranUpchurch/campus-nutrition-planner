@@ -9,6 +9,8 @@ Other responses are JSON. Errors use the shape
 `{ "message": string, "stack"?: string }`, where `stack` is only present in
 development.
 
+Every response carries an `X-Request-Id` header (a well-formed id from the hosting proxy is reused). Quote it when reporting a problem; it matches the server's log line. See [Security operations](SECURITY.md).
+
 ---
 
 ## GET /api/status
@@ -25,17 +27,15 @@ Health/connectivity probe used by the client starter page.
 
 ## GET /api/health
 
-Reports process and database state.
+Reports database state, for uptime monitors. It is public, so it deliberately
+does not expose process uptime or the environment name.
 
 **Response 200**
 
 ```json
 {
   "status": "ok",
-  "database": "connected",
-  "uptime": 16.18,
-  "environment": "development",
-  "timestamp": "2026-09-27T16:16:08.675Z"
+  "database": "connected"
 }
 ```
 
@@ -71,17 +71,16 @@ Returns the selected food with its official item-page details where available. U
 
 Public dining routes do not use MongoDB and remain available while database health is degraded.
 
+`/api/dining/*` and `/api/common-foods` allow 120 requests per minute per client IP (429 with `Retry-After` beyond that). The menu cache holds up to 128 school/date entries (least recently used are dropped first), and upstream failures and empty menus are logged with school and date.
+
 ## GET /
 
-API index. Useful for a quick manual check with a browser or curl.
+A quick manual check with a browser or curl that the API is up. It does not list endpoints; this document does.
 
 **Response 200**
 
 ```json
-{
-  "message": "API is running smoothly!",
-  "endpoints": ["/api/status", "/api/health", "/api/dining/schools", "/api/dining/pacific"]
-}
+{ "message": "API is running." }
 ```
 
 ---
@@ -148,3 +147,74 @@ limits, 502/504 for unavailable/timed-out menus, and 503 for unavailable
 account services. Unexpected failures return a generic 500 message.
 Responses use `Cache-Control: no-store`; provider bodies, keys, and stacks
 are never returned. See PLANNER.md for process-local operating limits.
+
+## Device sync: `/api/sync` (plan task D2)
+
+Off unless the server's `SYNC_ENABLED` is `true`. When it's off, every route
+except `/status` answers 404. The design is in `docs/SYNC_DESIGN.md`.
+
+Every route except `/status`:
+
+- needs a session (otherwise 401);
+- only ever reads or changes the session's own account;
+- answers with `Cache-Control: no-store`.
+
+Writes need `X-CNP-Request: 1` and a JSON body, as everywhere else. A DELETE
+sends `{}`.
+
+### GET /api/sync/status
+
+`{ "enabled": true | false }`. Anyone may ask.
+
+### GET /api/sync?after=<seq>
+
+The account's records that changed after `seq` (start at 0), oldest first, at
+most 500 per page:
+
+```json
+{
+  "records": [
+    {
+      "kind": "water",
+      "recordId": "2026-12-08",
+      "data": 3,
+      "changedAt": "2026-12-08T17:00:00.000Z",
+      "seq": 12
+    }
+  ],
+  "cursor": 12,
+  "more": false
+}
+```
+
+- `data: null` means the entry was deleted.
+- Pass `cursor` as the next `after`, and repeat while `more` is true.
+- Dated entries older than 90 days are removed from the server copy when
+  pulled.
+- Clients should also pull from 0 once a day. Two pushes that commit at
+  nearly the same moment could otherwise slip past a cursor; records are
+  idempotent, so pulling again is harmless.
+
+### POST /api/sync
+
+`{ "changes": [{ kind, recordId, data, changedAt }] }`, 1 to 200 changes of up
+to 1 MB in total. Each change gets its own result, in order:
+
+| Result       | Meaning                                                                                                                 |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `accepted`   | Stored. Has `seq` and the stored `changedAt`.                                                                           |
+| `kept-newer` | A newer edit is stored (ties go to the stored one). Has `record`, the kept version.                                     |
+| `refused`    | Has a `reason`: `kind`, `id`, `invalid`, `too-large` (over 64 KB), `too-old` (over 90 days) or `full` (20,000 entries). |
+
+- **Kinds:** `profile` (id `profile`), `scheduleEvent`, `savedFood`, `food`,
+  `exercise` (id = the entry's id), `water`, `note`, `weight` (id = the date),
+  and `weightUnit` (id `unit`).
+- **Validation:** data is checked by the same readers the browser uses for its
+  own storage (`shared/syncRecords.js`).
+- **Clock clamp:** `changedAt` is capped at server time plus 5 minutes.
+
+### DELETE /api/sync
+
+Removes the account's whole server copy (204). Entries in browsers stay.
+
+Rate limits: 240 requests a minute per address, and 120 a minute per account.

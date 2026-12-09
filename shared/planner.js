@@ -147,6 +147,7 @@ export function preparePlan(raw, menu, { now = new Date() } = {}) {
       value === null ? null : Math.max(0, value - (intake.totals[key] ?? 0)),
     ]),
   )
+  // Fixed locale on purpose: the parts are parsed, not displayed (see locale.js).
   const dateParts = new Intl.DateTimeFormat('en-CA', {
     timeZone: menu.timezone,
     year: 'numeric',

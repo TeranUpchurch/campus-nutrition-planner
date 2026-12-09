@@ -3,6 +3,8 @@ import useAuth from '@/hooks/useAuth'
 import { useProfile } from '@/hooks/useProfile'
 import { useSchedule } from '@/hooks/useSchedule'
 import { useFoodLog } from '@/hooks/useFoodLog'
+import { useToast } from '@/hooks/useToast'
+import { t } from '@/i18n'
 import { accountStorageKey } from '@/data/accountStorage'
 import { SCHOOL_STORAGE_KEY, selectedDiningSchool } from '@/data/dining'
 import { diningSchool } from '../../../shared/diningSchools.js'
@@ -17,13 +19,15 @@ import {
 } from '@/data/planning'
 import { generateMealPlan } from '@/services/planning'
 import api from '@/services/api'
+import { onPageReturn, pageIsHidden } from '@/utils/onPageReturn'
 import {
   automaticPlanDays,
   loadWeekPlans,
   planNeedsRefresh,
   storeDatedPlan,
 } from '@/data/savedPlans'
-import { weekDates } from '../../../shared/planningWeek.js'
+import { upcomingDates } from '../../../shared/planningWeek.js'
+import { saveWithRoom } from '@/data/storageSpace'
 
 function loadPlans(key, today) {
   return loadWeekPlans({ getItem: (key) => localStorage.getItem(key) }, key, today)
@@ -40,11 +44,17 @@ function loadAIPreference(key) {
   }
 }
 
-export function useMealPlan(date, today) {
+export function useMealPlan(date, today, { automatic = true } = {}) {
   const { user } = useAuth()
   const { profile } = useProfile()
   const { events, storageWarning: scheduleWarning } = useSchedule()
-  const { entries, saveEntries } = useFoodLog()
+  const { entries, saveEntries, removeEntries } = useFoodLog()
+  const { showToast } = useToast()
+  // Undo runs later; it must remove from the current log, not this render's.
+  const removeRef = useRef(removeEntries)
+  useLayoutEffect(() => {
+    removeRef.current = removeEntries
+  })
   const storageKey = accountStorageKey(PLAN_STORAGE_KEY, user?.id)
   const aiKey = storageKey + '.ai'
   const [savedByDate, setSavedByDate] = useState(() => loadPlans(storageKey, today))
@@ -67,7 +77,7 @@ export function useMealPlan(date, today) {
   const logging = useRef(false)
   const plan = saved.plan?.date === date ? saved.plan : null
   const menuState = menuCheck?.id === plan?.id ? menuCheck?.state || 'checking' : 'checking'
-  const upcoming = useMemo(() => weekDates(today).filter((day) => day >= today), [today])
+  const upcoming = useMemo(() => upcomingDates(today), [today])
   const inputs = useMemo(() => {
     const days = {}
     if (scheduleWarning) return days
@@ -99,7 +109,9 @@ export function useMealPlan(date, today) {
   const needsReview = Boolean(plan && needsReviewFor(plan))
   const ready = Boolean(inputs[date])
   const weekReady = upcoming.some((day) => inputs[day])
-  const autoDays = automaticPlanDays(upcoming, date, inputs, savedByDate, changedMenuId)
+  // Only the day being viewed is planned automatically; other days are planned when
+  // opened or with "Plan all 7 days" (plan task R6, AGENT_NOTES issue 47).
+  const autoDays = automatic ? automaticPlanDays([], date, inputs, savedByDate, changedMenuId) : []
   const attemptKey = (day) =>
     JSON.stringify([inputs[day].contextKey, useAI, day === date ? changedMenuId : null])
   const autoKey = autoDays.map(attemptKey).join('\n')
@@ -162,19 +174,23 @@ export function useMealPlan(date, today) {
       }
     }
     checkMenu()
-    const timer = setInterval(checkMenu, 5 * 60000)
-    window.addEventListener('focus', checkMenu)
+    // Menus are cached for 5 minutes on the server, so checking more often is wasted.
+    const interval = 5 * 60000
+    const timer = setInterval(() => {
+      if (!pageIsHidden()) checkMenu()
+    }, interval)
+    const stopPageReturn = onPageReturn(checkMenu, { minIntervalMs: interval })
     return () => {
       cancelled = true
       controller?.abort()
       clearInterval(timer)
-      window.removeEventListener('focus', checkMenu)
+      stopPageReturn()
     }
   }, [savedPlanId, savedMenuSignature, savedMenuDate, savedSchool])
 
   const persist = (next) => {
     const result = storeDatedPlan(
-      { setItem: (key, value) => localStorage.setItem(key, value) },
+      { setItem: (key, value) => saveWithRoom(key, value) },
       storageKey,
       next,
     )
@@ -225,7 +241,11 @@ export function useMealPlan(date, today) {
             { signal: controller.signal },
           )
           if (controller.signal.aborted) break
-          attempts.current.delete(targetDate)
+          // A plan that does not match what was asked (say a newer server computes
+          // the key differently) keeps its attempt recorded, so automatic planning
+          // does not ask again at once, in a loop (AGENT_NOTES issue 99). The
+          // buttons still plan again, and so do changed inputs.
+          if (next.contextKey === contextKey) attempts.current.delete(targetDate)
           if (inputIsCurrent()) persist({ ...next, requestedAI: useAI })
         } catch (failure) {
           if (controller.signal.aborted) break
@@ -324,12 +344,25 @@ export function useMealPlan(date, today) {
         setError('Select at least one food you ate.')
         return false
       }
-      if (!saveEntries(drafts)) {
+      const added = saveEntries(drafts)
+      if (!added) {
         setError('Your meal could not be saved. Check portions and browser storage.')
         return false
       }
-      setMessage(meal.name + ' added to your food log.')
       setError('')
+      // A toast with Undo, like Log Food (AGENT_NOTES issue 99): it stays in view
+      // at the bottom, where the inline message at the top of the plan did not.
+      const ids = added.map((entry) => entry.id)
+      showToast({
+        message: t('mealPlan.logged', { meal: meal.name }),
+        ...(ids.length && {
+          actionLabel: t('toast.undo'),
+          onAction: () => {
+            removeRef.current(ids)
+            showToast({ message: t('mealPlan.logUndone', { meal: meal.name }) })
+          },
+        }),
+      })
       return true
     } finally {
       logging.current = false
@@ -343,6 +376,7 @@ export function useMealPlan(date, today) {
     entries,
     events,
     savedByDate,
+    weekMissing: upcoming.some((day) => inputs[day] && !savedByDate[day]?.plan),
     dayErrors,
     progress,
     needsReviewFor,

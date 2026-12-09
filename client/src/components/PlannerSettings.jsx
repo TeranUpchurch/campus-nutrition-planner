@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
+import { t } from '@/i18n'
 
 export default function PlannerSettings({ planner }) {
   return (
@@ -10,10 +11,15 @@ export default function PlannerSettings({ planner }) {
           checked={planner.useAI}
           disabled={!planner.user || planner.busy}
           onChange={(event) => planner.setUseAI(event.target.checked)}
+          aria-describedby="planner-ai-notice"
         />
         Use AI recommendations
       </label>
       {!planner.user && <Link to={ROUTES.LOGIN}>Sign in for AI</Link>}
+      {/* What the AI receives (plan task S9; draft wording for the owner). */}
+      <p id="planner-ai-notice" className="planner__ai-notice">
+        {t('planner.aiNotice')}
+      </p>
       <details>
         <summary>Meal timing</summary>
         <div className="planner__timing">

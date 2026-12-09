@@ -12,6 +12,24 @@ export function weekDates(date) {
   })
 }
 
+/** Today and the six days after it: the rolling week the Meal Plan shows (AGENT_NOTES 52). */
+export function upcomingDates(today, count = 7) {
+  if (!validLogDate(today)) throw new Error('Choose a valid week date.')
+  return Array.from({ length: count }, (_, index) => {
+    const day = new Date(today + 'T12:00:00Z')
+    day.setUTCDate(day.getUTCDate() + index)
+    return day.toISOString().slice(0, 10)
+  })
+}
+
+/**
+ * Dates whose saved plans are loaded: from Monday of this week (so earlier days
+ * this week can still be shown) through the rolling week.
+ */
+export function planWindowDates(today) {
+  return [...new Set([...weekDates(today), ...upcomingDates(today)])].sort()
+}
+
 export function datedPlanKey(baseKey, date) {
   return baseKey + '.date.' + date
 }

@@ -1,0 +1,159 @@
+/* The nutrition report (plan task M6). */
+.trends {
+  display: grid;
+  gap: 22px;
+}
+.trends__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.trends__range {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--surface-inset);
+}
+.trends__range button {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--text);
+  background: transparent;
+  cursor: pointer;
+}
+.trends__range button[aria-pressed='true'] {
+  color: var(--on-primary);
+  background: var(--primary);
+}
+.trends__logged {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.trends__heading {
+  margin: 0 0 12px;
+  font-size: 0.9375rem;
+}
+.trends__stats {
+  margin-bottom: 0;
+}
+.trends__panel {
+  padding: 22px 24px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  min-width: 0;
+}
+.trends__table {
+  margin-top: 18px;
+  font-size: 0.8125rem;
+}
+.trends__table summary {
+  padding-block: 13px;
+  line-height: 18px;
+  cursor: pointer;
+  color: var(--accent);
+}
+.trends__table-scroll {
+  overflow-x: auto;
+}
+.trends__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.trends__table caption {
+  padding-bottom: 8px;
+  text-align: left;
+  color: var(--muted);
+}
+.trends__table :is(th, td) {
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+  white-space: nowrap;
+}
+.trends__table :is(thead th, tbody th) {
+  font-weight: 500;
+}
+.trends__table tbody th,
+.trends__table thead th:first-child {
+  text-align: left;
+}
+.trends__table tbody th a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--accent);
+}
+.trends__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px 24px;
+  margin: 0;
+}
+.trends__facts dt {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.trends__facts dd {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--text-heading);
+}
+.trends__note {
+  margin: 0;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.trends__empty {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 40px 24px;
+  border-radius: var(--radius);
+  text-align: center;
+  background: var(--surface);
+}
+.trends__empty > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: var(--accent);
+  background: var(--accent-bg);
+}
+.trends__empty h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+}
+.trends__empty p {
+  margin: 0;
+  max-width: 36ch;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.trends__empty-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: 999px;
+  color: var(--on-primary);
+  background: var(--primary);
+  text-decoration: none;
+  font-size: 0.8125rem;
+}
+@media (max-width: 700px) {
+  .trends__panel {
+    padding: 18px 16px;
+  }
+}

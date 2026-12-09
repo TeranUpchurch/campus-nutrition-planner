@@ -14,7 +14,7 @@
     "start": "npm run start --workspace server",
     "build": "npm run build --workspace client",
     "preview": "npm run preview --workspace client",
-    "lint": "npm run lint --workspaces --if-present && npm run lint:shared",
+    "lint": "npm run lint --workspaces --if-present && npm run lint:shared && npm run lint:e2e",
     "test:schedule": "npm run test:schedule --workspace client",
     "test:dining": "npm run test:dining --workspaces --if-present",
     "test:food-log": "npm run test:food-log --workspaces --if-present",
@@ -22,16 +22,31 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:planner": "node --test shared/planner.test.js client/src/data/savedPlans.test.js && npm run test:planner --workspace server",
-    "lint:shared": "eslint --config shared/eslint.config.mjs shared"
+    "lint:shared": "eslint --config shared/eslint.config.mjs shared",
+    "test": "npm run test --workspaces --if-present && npm run test:shared",
+    "test:shared": "node --test \"shared/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "lint:e2e": "eslint --config e2e/eslint.config.mjs e2e playwright.config.js"
   },
   "engines": {
-    "node": "24.x",
+    "node": ">=24",
     "npm": ">=10"
   },
   "packageManager": "npm@11.19.0",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2",
     "concurrently": "^10.0.5",
-    "eslint-config-prettier": "^10.1.8",
-    "prettier": "^3.9.9"
+    "eslint-config-prettier": "^10.1.9",
+    "mongodb-memory-server-core": "^11.4.0",
+    "prettier": "^3.10.2"
+  },
+  "overrides": {
+    "mongodb-memory-server-core": {
+      "mongodb": "^7.9.1"
+    },
+    "nodemon": {
+      "minimatch": "^11.0.8"
+    }
   }
 }

@@ -3,7 +3,8 @@
   --surface: #ffffff;
   --text: #596269;
   --text-heading: #201f23;
-  --muted: #6f7778;
+  /* >= 4.5:1 (WCAG AA) on every light surface token, lowest 4.79:1 on --lavender. */
+  --muted: #5b6465;
   --border: #e7e8e3;
   --accent: #4c6c5a;
   --accent-strong: #395917;
@@ -11,9 +12,9 @@
   --lavender: #e3e4ea;
   --lavender-strong: #595d75;
   --beige: #f1ead9;
-  --beige-strong: #8a795c;
+  --beige-strong: #76664b; /* 4.6:1 on --beige */
   --tosca: #e3eff0;
-  --tosca-strong: #4f777b;
+  --tosca-strong: #466c70; /* 4.9:1 on --tosca */
   --danger: #a13931;
   --code-bg: #f4f3ec;
   --surface-subtle: #fafbf8;
@@ -41,9 +42,14 @@
   --meal-text: #294d30;
   --meal-border: #54805c;
   --selection: #d1dfd1;
-  --sans: 'General Sans', 'Segoe UI', system-ui, sans-serif;
+  --sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
   --radius: 22px;
+  /* Smallest text size anywhere in the app: 12px at default zoom, scales with the
+     user's font setting (AGENT_NOTES issues 21, 43). Never go below it. */
+  --text-xs: 0.75rem;
+  /* Minimum size of anything you can tap (see styles/tap-targets.css). */
+  --tap-target: 44px;
   --control-radius: 12px;
   --shadow: 0 4px 20px rgb(32 31 35 / 3%);
   --max-width: 1320px;
@@ -55,7 +61,7 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
   font-family: var(--sans);
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
   color: var(--text);
   background: var(--bg);
@@ -182,6 +188,25 @@ code {
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+/* "Skip to content" links: hidden until focused by keyboard. */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  padding: 12px 18px;
+  background: var(--primary);
+  color: var(--on-primary);
+  border-radius: 12px;
+  z-index: 100;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+/* Headings receive focus programmatically after navigation; no ring needed there. */
+h1[tabindex='-1']:focus {
+  outline: none;
 }
 ::selection {
   background: var(--selection);

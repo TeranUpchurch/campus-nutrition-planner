@@ -102,6 +102,15 @@ Invoke-RestMethod http://localhost:5000/api/health
 Invoke-RestMethod http://localhost:5173/api/status   # through the Vite proxy
 ```
 
+### End-to-end tests (no database or keys needed)
+
+```powershell
+npm run test:e2e                     # Chrome
+$env:E2E_ALL_BROWSERS='1'; npx playwright test --project firefox --project webkit
+```
+
+The tests start their own API (`e2e/support/api-server.mjs`) on port 5175 (the app on 4175) with a throwaway MongoDB, which is deleted afterwards, and a local stand-in for the Anthropic API, so signed-in and AI-assisted pages are tested without Atlas, a key or any cost. School menu pages are built from a synthetic test menu and all other outside requests are refused. The first run downloads MongoDB once (about 780 MB) into `.cache/mongodb-binaries`. Install the Firefox and WebKit browsers once with `npx playwright install firefox webkit`.
+
 ## 5. Common problems
 
 | Symptom                                                           | Cause / fix                                                                                             |

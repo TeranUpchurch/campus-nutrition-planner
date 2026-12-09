@@ -9,24 +9,27 @@
  * and can be rendered inside a test router without nesting routers.
  */
 
-import { Route, Routes, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import ApiStatus from '@/components/ApiStatus'
 import Navbar from '@/components/Navbar'
 import PageHeader from '@/components/PageHeader'
 import FoodLogProvider from '@/components/FoodLogProvider'
-import Dashboard from '@/pages/Dashboard'
-import MealPlan, { MealPlanLayout } from '@/pages/MealPlan'
-import CampusDining from '@/pages/CampusDining'
-import LogFood from '@/pages/LogFood'
-import PlaceholderPage from '@/pages/PlaceholderPage'
-import Profile from '@/pages/Profile'
-import Schedule from '@/pages/Schedule'
-import Auth from '@/pages/Auth'
+import SyncProvider from '@/components/SyncProvider'
+import ToastProvider from '@/components/ToastProvider'
+import ErrorBoundary from '@/components/ErrorBoundary'
+import AccountBanner from '@/components/AccountBanner'
+import StartupScreen from '@/components/StartupScreen'
+import StorageSpaceNotice from '@/components/StorageSpaceNotice'
 import useAuth from '@/hooks/useAuth'
-import { ROUTES } from '@/utils/navigation'
+import { ROUTES, canonicalRoute } from '@/utils/navigation'
 import './App.css'
 import './styles/page-theme.css'
+// Last: minimum tap-target sizes override page styles.
+import './styles/tap-targets.css'
+import './styles/contrast.css'
+import './styles/print.css'
+import { reloadForNewBuild } from '@/utils/staleBuild'
 
 /**
  * Resets scroll to the top whenever the route changes.
@@ -36,65 +39,153 @@ import './styles/page-theme.css'
  */
 function ScrollToTop() {
   const { pathname } = useLocation()
+  const previousPath = useRef(pathname)
 
   useEffect(() => {
     window.scrollTo(0, 0)
+    // After in-app navigation, move focus to the new page heading so screen readers
+    // announce it (issue 41). Not on first load: the browser handles that itself.
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
+    document.getElementById('page-title')?.focus({ preventScroll: true })
   }, [pathname])
 
   return null
 }
 
+// Each page is its own download (plan: smaller first load). The rest are
+// fetched in the background once the first page has shown, so moving between
+// pages stays instant. A failed download (for example just after a deploy)
+// reloads once to pick up the new build (utils/staleBuild.js); if it still fails,
+// the page's ErrorBoundary offers a reload. Prefetch failures stay quiet.
+const PAGES = {
+  mealPlan: () => import('@/pages/MealPlan'),
+  dashboard: () => import('@/pages/Dashboard'),
+  dining: () => import('@/pages/CampusDining'),
+  log: () => import('@/pages/LogFood'),
+  schedule: () => import('@/pages/Schedule'),
+  profile: () => import('@/pages/Profile'),
+  trends: () => import('@/pages/Trends'),
+  weight: () => import('@/pages/Weight'),
+  about: () => import('@/pages/About'),
+  help: () => import('@/pages/Help'),
+  notFound: () => import('@/pages/NotFound'),
+  auth: () => import('@/pages/Auth'),
+}
+/** A page component that loads on first use. */
+const lazyPage = (load) => lazy(() => load().catch((error) => reloadForNewBuild(error)))
+const MealPlanLayout = lazyPage(() =>
+  PAGES.mealPlan().then((module) => ({ default: module.MealPlanLayout })),
+)
+const MealPlan = lazyPage(PAGES.mealPlan)
+const Dashboard = lazyPage(PAGES.dashboard)
+const CampusDining = lazyPage(PAGES.dining)
+const LogFood = lazyPage(PAGES.log)
+const Schedule = lazyPage(PAGES.schedule)
+const Profile = lazyPage(PAGES.profile)
+const Trends = lazyPage(PAGES.trends)
+const Weight = lazyPage(PAGES.weight)
+const About = lazyPage(PAGES.about)
+const Help = lazyPage(PAGES.help)
+const NotFound = lazyPage(PAGES.notFound)
+const Auth = lazyPage(PAGES.auth)
+
+function usePrefetchPages() {
+  useEffect(() => {
+    const prefetch = () => {
+      for (const load of Object.values(PAGES)) load().catch(() => {})
+    }
+    if ('requestIdleCallback' in window) {
+      const id = window.requestIdleCallback(prefetch, { timeout: 4000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    const timer = window.setTimeout(prefetch, 2000)
+    return () => window.clearTimeout(timer)
+  }, [])
+}
+
+/** Shown for the moment a page's code is downloading. */
+function PageLoading() {
+  return (
+    <div className="page-loading" role="status">
+      <span className="page-loading__text">Loading…</span>
+    </div>
+  )
+}
+
 /** Renders the navbar, the current route, and the footer. */
 function App() {
   const { user, loading } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const accountPath = pathname.replace(/\/+$/, '')
-  if (loading)
-    return (
-      <main className="auth-loading" role="status">
-        Opening your planner…
-      </main>
-    )
+  // `/PROFILE` or `/log/` go to the real address first. The router already matches
+  // case-insensitively, but the header title and nav highlight compare exact
+  // paths, so `/PROFILE` used to show Profile under "Page not found" (issue 85).
+  usePrefetchPages()
+  const canonical = canonicalRoute(pathname)
+  if (canonical) return <Navigate to={canonical + search + hash} replace />
+  if (loading) return <StartupScreen />
   if (accountPath === ROUTES.LOGIN || accountPath === ROUTES.SIGNUP) {
     return (
       <>
         <ScrollToTop />
-        <Auth key={accountPath} mode={accountPath === ROUTES.SIGNUP ? 'signup' : 'login'} />
+        <Suspense fallback={<PageLoading />}>
+          <Auth key={accountPath} mode={accountPath === ROUTES.SIGNUP ? 'signup' : 'login'} />
+        </Suspense>
       </>
     )
   }
   return (
-    <FoodLogProvider key={user?.id || 'guest'}>
-      <div className="app">
-        <a className="app__skip-link" href="#main-content">
-          Skip to content
-        </a>
-        <ScrollToTop />
-        <Navbar />
-        <div className="app__workspace">
-          <PageHeader />
-          <div id="main-content" tabIndex={-1}>
-            <Routes>
-              <Route element={<MealPlanLayout />}>
-                <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
-                <Route path={ROUTES.MEAL_PLAN} element={<MealPlan />} />
-              </Route>
-              <Route path={ROUTES.DINING} element={<CampusDining />} />
-              <Route path={ROUTES.LOG} element={<LogFood />} />
-              <Route path={ROUTES.SCHEDULE} element={<Schedule />} />
-              <Route path={ROUTES.PROFILE} element={<Profile />} />
-              <Route path="*" element={<PlaceholderPage title="Not Found" />} />
-            </Routes>
-          </div>
-          <footer className="app__footer">
-            <div className="app__footer-inner">
-              <span>Campus Nutrition Planner</span>
-              <ApiStatus />
+    <SyncProvider key={user?.id || 'guest'}>
+      <FoodLogProvider key={user?.id || 'guest'}>
+        <ToastProvider>
+          <StorageSpaceNotice />
+          <div className="app">
+            <a className="skip-link" href="#main-content">
+              Skip to content
+            </a>
+            <ScrollToTop />
+            <Navbar />
+            <div className="app__workspace">
+              <PageHeader />
+              <AccountBanner />
+              <div id="main-content" tabIndex={-1}>
+                {/* A crash in one page keeps the navigation usable; changing page resets it. */}
+                <ErrorBoundary resetKey={accountPath} variant="page">
+                  <Suspense fallback={<PageLoading />}>
+                    <Routes>
+                      <Route element={<MealPlanLayout />}>
+                        <Route path={ROUTES.DASHBOARD} element={<Dashboard />} />
+                        <Route path={ROUTES.MEAL_PLAN} element={<MealPlan />} />
+                      </Route>
+                      <Route path={ROUTES.DINING} element={<CampusDining />} />
+                      <Route path={ROUTES.LOG} element={<LogFood />} />
+                      <Route path={ROUTES.SCHEDULE} element={<Schedule />} />
+                      <Route path={ROUTES.PROFILE} element={<Profile />} />
+                      <Route path={ROUTES.TRENDS} element={<Trends />} />
+                      <Route path={ROUTES.WEIGHT} element={<Weight />} />
+                      <Route path={ROUTES.ABOUT} element={<About />} />
+                      <Route path={ROUTES.HELP} element={<Help />} />
+                      <Route path="*" element={<NotFound />} />
+                    </Routes>
+                  </Suspense>
+                </ErrorBoundary>
+              </div>
+              <footer className="app__footer">
+                <div className="app__footer-inner">
+                  <span>Campus Nutrition Planner</span>
+                  <nav className="app__footer-links" aria-label="About this site">
+                    <Link to={ROUTES.HELP}>Help</Link>
+                    <Link to={ROUTES.ABOUT}>About and credits</Link>
+                  </nav>
+                  <ApiStatus />
+                </div>
+              </footer>
             </div>
-          </footer>
-        </div>
-      </div>
-    </FoodLogProvider>
+          </div>
+        </ToastProvider>
+      </FoodLogProvider>
+    </SyncProvider>
   )
 }
 

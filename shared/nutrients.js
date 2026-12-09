@@ -31,18 +31,13 @@
  */
 
 /** Micronutrient group ids, in the display order used on the dashboard. */
-export const MICRONUTRIENT_GROUP_IDS = [
-  'waterSoluble',
-  'fatSoluble',
-  'macrominerals',
-  'traceMinerals',
-]
+const MICRONUTRIENT_GROUP_IDS = ['waterSoluble', 'fatSoluble', 'macrominerals', 'traceMinerals']
 
 /**
  * Display groups. `id` must match `NUTRIENTS[*].group`.
  * Keep `description` short — it renders as helper text under each group.
  */
-export const NUTRIENT_GROUPS = [
+const NUTRIENT_GROUPS = [
   { id: 'energy', title: 'Energy', description: 'Total energy consumed today.' },
   {
     id: 'macros',

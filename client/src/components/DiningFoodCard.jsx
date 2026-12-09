@@ -17,23 +17,36 @@ function DiningFoodCard({ item: preview, location, logTo }) {
   const nutrients = item.nutrition.filter((nutrient) => nutrient.id !== 'servingSize')
   return (
     <article className="dining-food">
+      {/* Compact card (plan task H3): name and the Log button share the top row. */}
       <div className="dining-food__heading">
-        <h5>{item.name}</h5>
-        {item.price && <span className="dining-food__price">{item.price}</span>}
+        <div className="dining-food__title">
+          <h5>{item.name}</h5>
+          {item.price && <span className="dining-food__price">{item.price}</span>}
+        </div>
+        {logTo && (
+          <Link className="dining-food__log" to={logTo} aria-label={`Log ${item.name}`}>
+            <AppIcon name="plus" size={16} />
+            Log
+          </Link>
+        )}
       </div>
       {item.subStation && <p className="dining-food__substation">{item.subStation}</p>}
       {item.description && <p className="dining-food__description">{item.description}</p>}
-      {item.labels.length > 0 && (
-        <ul className="dining-food__labels" aria-label="Published dietary and allergen labels">
-          {item.labels.map((label) => (
-            <li key={label}>{label}</li>
-          ))}
-        </ul>
-      )}
-      {serving && (
-        <p className="dining-food__serving">
-          Serving size: {serving.value} {serving.unit}
-        </p>
+      {(item.labels.length > 0 || serving) && (
+        <div className="dining-food__meta">
+          {item.labels.length > 0 && (
+            <ul className="dining-food__labels" aria-label="Published dietary and allergen labels">
+              {item.labels.map((label) => (
+                <li key={label}>{label}</li>
+              ))}
+            </ul>
+          )}
+          {serving && (
+            <p className="dining-food__serving">
+              Serving size: {serving.value} {serving.unit}
+            </p>
+          )}
+        </div>
       )}
       {nutrients.length > 0 ? (
         <dl className="dining-food__macros">
@@ -130,12 +143,6 @@ function DiningFoodCard({ item: preview, location, logTo }) {
           )}
         </div>
       </details>
-      {logTo && (
-        <Link className="dining-food__log" to={logTo} aria-label={`Log ${item.name}`}>
-          <AppIcon name="plus" size={16} />
-          Log this food
-        </Link>
-      )}
     </article>
   )
 }

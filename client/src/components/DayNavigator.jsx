@@ -1,0 +1,152 @@
+import { useLayoutEffect, useRef } from 'react'
+import AppIcon from '@/components/AppIcon'
+import { FieldError } from '@/components/logFood/fields'
+import {
+  FIRST_LOG_DAY,
+  dayName,
+  fullDayName,
+  isLoggableDay,
+  neighbourDay,
+  weekOf,
+  weekdayInitial,
+} from '@/data/logDay'
+import './DayNavigator.css'
+import { t } from '@/i18n'
+
+/**
+ * The day being shown, with arrows to step a day at a time, like the date bar in
+ * MyFitnessPal's diary (plan tasks M1, M3), and the week around it (M4). The date
+ * field stays: its calendar button is the browser's own picker, which works the
+ * same with a keyboard, a screen reader and on phones. Nothing goes past today;
+ * a food log cannot be in the future.
+ *
+ * `foodCounts` (date -> number of foods) shows the week strip with a dot on each
+ * day that has food; leave it out for no strip.
+ */
+export default function DayNavigator({
+  id = 'log-date',
+  label = t('logDay.label'),
+  date,
+  today,
+  error,
+  onChange,
+  foodCounts,
+}) {
+  const previous = neighbourDay(date, today, -1)
+  const next = neighbourDay(date, today, 1)
+  const valid = isLoggableDay(date, today)
+  const nameId = `${id}-name`
+  return (
+    <div className="day-nav">
+      <label htmlFor={id}>{label}</label>
+      <div className="day-nav__row">
+        <button
+          type="button"
+          className="day-nav__step"
+          onClick={() => previous && onChange(previous)}
+          disabled={!previous}
+          aria-label={
+            previous
+              ? t('logDay.previous', { day: fullDayName(previous) })
+              : t('logDay.previousNone')
+          }
+        >
+          <AppIcon name="chevronLeft" size={20} />
+        </button>
+        <input
+          id={id}
+          type="date"
+          value={date}
+          min={FIRST_LOG_DAY}
+          max={today}
+          onChange={(event) => onChange(event.target.value)}
+          onInput={(event) => onChange(event.target.value)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={[nameId, error && `${id}-error`].filter(Boolean).join(' ')}
+        />
+        <button
+          type="button"
+          className="day-nav__step"
+          onClick={() => next && onChange(next)}
+          disabled={!next}
+          aria-label={next ? t('logDay.next', { day: fullDayName(next) }) : t('logDay.nextNone')}
+        >
+          <AppIcon name="chevronRight" size={20} />
+        </button>
+      </div>
+      <div className="day-nav__summary">
+        {/* Announced when the day changes, so arrow presses are not silent. */}
+        <p id={nameId} className="day-nav__name" aria-live="polite">
+          {valid ? (
+            <>
+              <strong>{dayName(date, today)}</strong>
+              {date === today || date === neighbourDay(today, today, -1)
+                ? ` · ${fullDayName(date)}`
+                : ''}
+            </>
+          ) : (
+            t('logDay.choose')
+          )}
+        </p>
+        {date !== today && (
+          <button type="button" className="day-nav__today" onClick={() => onChange(today)}>
+            {t('logDay.backToToday')}
+          </button>
+        )}
+      </div>
+      {foodCounts && valid && (
+        <WeekStrip date={date} today={today} foodCounts={foodCounts} onChange={onChange} />
+      )}
+      <FieldError error={error} id={`${id}-error`} />
+    </div>
+  )
+}
+
+/** The chosen day's Monday-Sunday week; a dot marks days with food (plan task M4). */
+function WeekStrip({ date, today, foodCounts, onChange }) {
+  const listRef = useRef(null)
+  // On the narrowest phones the week scrolls sideways: keep the chosen day in view
+  // (scrolling only the strip, never the page).
+  useLayoutEffect(() => {
+    const list = listRef.current
+    const current = list?.querySelector('[aria-current="date"]')
+    if (!current || list.scrollWidth <= list.clientWidth) return
+    const item = current.parentElement
+    list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
+  }, [date])
+  return (
+    <ul ref={listRef} className="week-strip" aria-label={t('logDay.week')}>
+      {weekOf(date).map((day) => {
+        const count = foodCounts[day] ?? 0
+        const loggable = isLoggableDay(day, today)
+        return (
+          <li key={day}>
+            <button
+              type="button"
+              onClick={() => onChange(day)}
+              disabled={!loggable}
+              aria-current={day === date ? 'date' : undefined}
+            >
+              {/* Read aloud in full; the letters and number below are for the eye. */}
+              <span className="day-nav__sr-only">
+                {`${fullDayName(day)}, ${
+                  loggable ? t('count.foodsLogged', { count }) : t('logDay.future')
+                }`}
+              </span>
+              <span className="week-strip__weekday" aria-hidden="true">
+                {weekdayInitial(day)}
+              </span>
+              <span className="week-strip__day" aria-hidden="true">
+                {Number(day.slice(8))}
+              </span>
+              <span
+                className={`week-strip__dot${count ? ' week-strip__dot--logged' : ''}`}
+                aria-hidden="true"
+              />
+            </button>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

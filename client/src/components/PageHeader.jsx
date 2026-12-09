@@ -4,33 +4,51 @@ import AccountControl from '@/components/AccountControl'
 import ThemeControl from '@/components/ThemeControl'
 import { APP_NAME } from '@/utils/constants'
 import { ROUTES } from '@/utils/navigation'
-import { selectedDiningSchool } from '@/data/dining'
+import { todayTimezone } from '@/data/dining'
+import usePageTitle from '@/hooks/usePageTitle'
+import { formatDate } from '@/utils/format'
+import { t } from '@/i18n'
 
 const PAGE_INFO = {
   [ROUTES.DASHBOARD]: {
-    title: 'Dashboard',
-    description: 'Your meals and daily nutrition, at a glance.',
+    title: t('page.dashboard.title'),
+    description: t('page.dashboard.description'),
   },
   [ROUTES.MEAL_PLAN]: {
-    title: 'Meal Plan',
-    description:
-      'See your meals for today and the week, planned around your schedule and food log.',
+    title: t('page.mealPlan.title'),
+    description: t('page.mealPlan.description'),
   },
   [ROUTES.DINING]: {
-    title: 'Campus Dining',
-    description: 'Explore campus meals, dining hours, and the details behind your food.',
+    title: t('page.dining.title'),
+    description: t('page.dining.description'),
   },
   [ROUTES.LOG]: {
-    title: 'Log Food',
-    description: 'Add your own food or choose from your campus dining menu.',
+    title: t('page.log.title'),
+    description: t('page.log.description'),
   },
   [ROUTES.SCHEDULE]: {
-    title: 'Your Schedule',
-    description: 'Your classes, work shifts, and workouts, all in one place.',
+    title: t('page.schedule.title'),
+    description: t('page.schedule.description'),
   },
   [ROUTES.PROFILE]: {
-    title: 'Your Profile',
-    description: 'Set the personal details that shape your daily nutrition targets.',
+    title: t('page.profile.title'),
+    description: t('page.profile.description'),
+  },
+  [ROUTES.TRENDS]: {
+    title: t('page.trends.title'),
+    description: t('page.trends.description'),
+  },
+  [ROUTES.WEIGHT]: {
+    title: t('page.weight.title'),
+    description: t('page.weight.description'),
+  },
+  [ROUTES.ABOUT]: {
+    title: t('page.about.title'),
+    description: t('page.about.description'),
+  },
+  [ROUTES.HELP]: {
+    title: t('page.help.title'),
+    description: t('page.help.description'),
   },
 }
 
@@ -38,15 +56,16 @@ function PageHeader() {
   const { pathname } = useLocation()
   const pagePath = pathname.replace(/\/+$/, '') || ROUTES.DASHBOARD
   const info = PAGE_INFO[pagePath] || {
-    title: 'Page not found',
-    description: 'Choose a page from the navigation to continue.',
+    title: t('page.notFound.title'),
+    description: t('page.notFound.description'),
   }
-  const date = new Intl.DateTimeFormat('en-US', {
-    timeZone: selectedDiningSchool().timezone,
+  usePageTitle(info.title, PAGE_INFO[pagePath] ? pagePath : undefined)
+  const date = formatDate(new Date(), {
+    timeZone: todayTimezone(),
     weekday: 'short',
     month: 'short',
     day: 'numeric',
-  }).format(new Date())
+  })
   return (
     <header className="app__header">
       <div className="app__heading">
@@ -54,13 +73,16 @@ function PageHeader() {
           {APP_NAME}
           <span className="app__brand-dot" aria-hidden="true" />
         </p>
-        <h1 id="page-title">{info.title}</h1>
+        {/* tabIndex lets App move focus here after navigation, for screen readers. */}
+        <h1 id="page-title" tabIndex={-1}>
+          {info.title}
+        </h1>
         <p className="app__description">{info.description}</p>
       </div>
       <div className="app__header-actions">
         <Link to={ROUTES.DINING} className="app__food-search">
           <AppIcon name="search" size={19} />
-          <span>Find campus food</span>
+          <span className="app__food-search-label">Find campus food</span>
           <span className="app__search-arrow">
             <AppIcon name="arrow" size={17} />
           </span>

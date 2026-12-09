@@ -36,7 +36,19 @@ function AppIcon({ name, size = 22, className = '' }) {
     ),
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
     chevronDown: <path d="m6 9 6 6 6-6" />,
+    chevronLeft: <path d="m15 6-6 6 6 6" />,
+    chevronRight: <path d="m9 6 6 6-6 6" />,
     plus: <path d="M12 5v14M5 12h14" />,
+    // A camera for barcode scanning (plan task M13).
+    camera: (
+      <>
+        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+        <circle cx="12" cy="13" r="3.5" />
+      </>
+    ),
+    // A pulse line for activity (plan task M11).
+    activity: <path d="M3 12h4l3-7 4 14 3-7h4" />,
+    star: <path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" />,
     sun: (
       <>
         <circle cx="12" cy="12" r="4" />

@@ -47,6 +47,8 @@ export function estimateBMR({ sex, weightKg, heightCm, age }) {
   const base = 10 * w + 6.25 * h - 5 * a
   if (sex === 'male') return base + 5
   if (sex === 'female') return base - 161
+  // "Prefer not to say": the average of the two equations (plan task H8).
+  if (sex === 'unspecified') return base - 78
   return null
 }
 
@@ -62,6 +64,11 @@ export function activityFactor(level) {
  */
 export function estimateEER(profile) {
   const p = normalizeProfile(profile)
+  if (p.sex === 'unspecified') {
+    const female = estimateEER({ ...p, sex: 'female' })
+    const male = estimateEER({ ...p, sex: 'male' })
+    return female === null || male === null ? null : Math.round((female + male) / 2)
+  }
   const w = Number(p.weightKg)
   const hCm = Number(p.heightCm)
   const a = Number(p.age)
@@ -100,7 +107,7 @@ export function estimateTDEE(profile) {
   if (bmr === null) return null
   const tdee = bmr * activityFactor(p.activityLevel)
   const adjusted = tdee + (GOAL_ADJUSTMENT[p.goal] ?? 0)
-  const floor = p.sex === 'female' ? 1200 : 1500
+  const floor = p.sex === 'female' ? 1200 : p.sex === 'male' ? 1500 : 1350
   return Math.round(Math.max(adjusted, floor))
 }
 
@@ -227,11 +234,24 @@ const MALE_MICROS = {
   molybdenum: { '14-18': 43, '19-30': 45, '31-50': 45, '51+': 45 },
 }
 
+// "Prefer not to say": the average of the female and male tables (plan task H8).
+const AVERAGE_MICROS = Object.fromEntries(
+  Object.entries(FEMALE_MICROS).map(([id, bands]) => [
+    id,
+    Object.fromEntries(
+      Object.entries(bands).map(([band, value]) => [
+        band,
+        Math.round(((value + MALE_MICROS[id][band]) / 2) * 100) / 100,
+      ]),
+    ),
+  ]),
+)
+
 /** Micronutrient goals by sex + age band, with diet/focus adjustments. */
 export function microTargets(profile, fallbackGoals = {}) {
   const p = normalizeProfile(profile)
   const band = ageBand(p.age)
-  const table = p.sex === 'male' ? MALE_MICROS : FEMALE_MICROS
+  const table = p.sex === 'male' ? MALE_MICROS : p.sex === 'female' ? FEMALE_MICROS : AVERAGE_MICROS
   const goals = dri(table, band, fallbackGoals)
   goals.sulfur = null
   const vegLike = p.dietPreference === 'vegan' || p.dietPreference === 'vegetarian'

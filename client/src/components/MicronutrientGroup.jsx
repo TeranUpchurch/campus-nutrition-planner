@@ -23,13 +23,13 @@ function MicronutrientGroup({ id, title, description, items, defaultOpen = true 
         </span>
       </summary>
       {description ? <p className="micro-group__description">{description}</p> : null}
-      <dl className="micro-group__list">
+      <ul className="micro-group__list">
         {items.map((item) => (
-          <div key={item.id} className="micro-group__row">
+          <li key={item.id} className="micro-group__row">
             <NutrientProgressRow {...item} />
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
     </details>
   )
 }

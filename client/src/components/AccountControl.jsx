@@ -1,24 +1,14 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import SignOutDialog from '@/components/SignOutDialog'
 import useAuth from '@/hooks/useAuth'
 import { ROUTES } from '@/utils/navigation'
 
 export default function AccountControl() {
-  const { user, logout, sessionError, refreshSession } = useAuth()
+  const { user } = useAuth()
   const location = useLocation()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-
-  const signOut = async () => {
-    setBusy(true)
-    setError('')
-    try {
-      await logout()
-    } catch (failure) {
-      setError(failure.message || 'Could not sign out. Please try again.')
-      setBusy(false)
-    }
-  }
+  // Sign-out asks whether to remove this account's entries (plan task S17).
+  const [asking, setAsking] = useState(false)
   return (
     <div className="account-control">
       {user ? (
@@ -29,9 +19,10 @@ export default function AccountControl() {
           <span className="account-control__name" title={user.email}>
             {user.name}
           </span>
-          <button type="button" disabled={busy} onClick={signOut}>
-            {busy ? 'Signing out…' : 'Sign out'}
+          <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
+            Sign out
           </button>
+          <SignOutDialog open={asking} onClose={() => setAsking(false)} />
         </div>
       ) : (
         <Link
@@ -41,16 +32,6 @@ export default function AccountControl() {
         >
           Sign in
         </Link>
-      )}
-      {(error || sessionError) && (
-        <p className="account-control__error" role="alert">
-          {error || sessionError}{' '}
-          {sessionError && (
-            <button type="button" onClick={refreshSession}>
-              Retry
-            </button>
-          )}
-        </p>
       )}
     </div>
   )

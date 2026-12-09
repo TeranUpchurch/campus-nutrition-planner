@@ -10,11 +10,30 @@
  * converts immediately, so the rest of the app only ever sees metric.
  */
 
-/** Sex matters for DRI tables (iron, zinc, vitamin A/C/K, magnesium, ...). */
+/**
+ * Sex matters for DRI tables (iron, zinc, vitamin A/C/K, magnesium, ...).
+ * "Prefer not to say" uses the average of the two (plan task H8).
+ */
 export const SEX_OPTIONS = [
   { value: 'female', label: 'Female' },
   { value: 'male', label: 'Male' },
+  { value: 'unspecified', label: 'Prefer not to say' },
 ]
+const SEX_VALUES = new Set(SEX_OPTIONS.map((option) => option.value))
+
+/** Under this age no weight-loss target is offered (plan task H8). */
+export const ADULT_AGE = 18
+
+/** True for a known age under 18. */
+export function isMinor(age) {
+  const value = Number(age)
+  return age !== '' && age !== null && Number.isFinite(value) && value > 0 && value < ADULT_AGE
+}
+
+/** The goal options this age may choose: no weight loss under 18. */
+export function goalOptionsFor(age) {
+  return isMinor(age) ? GOAL_OPTIONS.filter((option) => option.value !== 'lose') : GOAL_OPTIONS
+}
 
 /** Mifflin-St Jeor activity multipliers (most validated for BMR-based TDEE). */
 export const ACTIVITY_LEVELS = [
@@ -192,11 +211,12 @@ export function normalizeProfile(raw = {}) {
   }
   return {
     age: toNumberOrNull(raw.age),
-    sex: raw.sex === 'female' || raw.sex === 'male' ? raw.sex : null,
+    sex: SEX_VALUES.has(raw.sex) ? raw.sex : null,
     heightCm: toNumberOrNull(raw.heightCm),
     weightKg: toNumberOrNull(raw.weightKg),
     activityLevel: raw.activityLevel ?? 'moderate',
-    goal: raw.goal ?? 'maintain',
+    // No weight-loss target under 18, even from an older saved profile (H8).
+    goal: raw.goal === 'lose' && isMinor(raw.age) ? 'maintain' : (raw.goal ?? 'maintain'),
     dietPreference: raw.dietPreference ?? 'omnivore',
     restrictions: Array.isArray(raw.restrictions) ? raw.restrictions : [],
     focus: raw.focus ?? 'balanced',
@@ -214,8 +234,9 @@ export function validateProfile(raw = {}) {
   } else if (Number(raw.age) < 14 || Number(raw.age) > 100) {
     errors.age = 'Age should be between 14 and 100.'
   }
-  if (raw.sex !== 'female' && raw.sex !== 'male') {
-    errors.sex = 'Select an option so iron and vitamin targets can adjust.'
+  if (!SEX_VALUES.has(raw.sex)) {
+    errors.sex =
+      'Select an option so iron and vitamin targets can adjust, or choose Prefer not to say.'
   }
   if (!isPositiveNumber(raw.heightCm)) {
     errors.heightCm = 'Enter your height.'
@@ -233,4 +254,42 @@ export function validateProfile(raw = {}) {
 /** True when the profile has enough data for BMR/TDEE math. */
 export function isProfileComplete(raw = {}) {
   return Object.keys(validateProfile(raw)).length === 0
+}
+
+/**
+ * The stored profile as form state, keeping only known fields with sensible
+ * values (plan task D5). A corrupted or hand-edited entry falls back to blanks
+ * and defaults instead of breaking pages; the stored value is untouched until
+ * the student saves again.
+ */
+export function readStoredProfile(raw) {
+  let parsed
+  try {
+    parsed = raw ? JSON.parse(raw) : null
+  } catch {
+    parsed = null
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { ...PROFILE_EMPTY }
+  const pick = (field, options) =>
+    options.some((option) => option.value === parsed[field]) ? parsed[field] : PROFILE_EMPTY[field]
+  const number = (field) => {
+    const value = parsed[field]
+    if (typeof value === 'number' && Number.isFinite(value) && value > 0) return value
+    if (typeof value === 'string' && value.trim() !== '' && Number(value) > 0) return value
+    return ''
+  }
+  const known = new Set(RESTRICTION_OPTIONS.map((option) => option.value))
+  return {
+    age: number('age'),
+    sex: pick('sex', SEX_OPTIONS),
+    heightCm: number('heightCm'),
+    weightKg: number('weightKg'),
+    activityLevel: pick('activityLevel', ACTIVITY_LEVELS),
+    goal: pick('goal', GOAL_OPTIONS),
+    dietPreference: pick('dietPreference', DIET_PREFERENCES),
+    restrictions: Array.isArray(parsed.restrictions)
+      ? [...new Set(parsed.restrictions.filter((value) => known.has(value)))]
+      : [],
+    focus: pick('focus', FOCUS_OPTIONS),
+  }
 }

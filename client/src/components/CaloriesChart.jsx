@@ -1,0 +1,93 @@
+import { useState } from 'react'
+import { formatAmount } from '@/data/foodLog'
+import { fullDayName, weekdayInitial } from '@/data/logDay'
+import { niceMaximum } from '@/data/trends'
+import { formatNumber } from '@/utils/format'
+import './CaloriesChart.css'
+import { t } from '@/i18n'
+
+/**
+ * Calories per day as bars, with the calorie target as a dashed line (plan task
+ * M6). One series, so no legend: the heading names it. Days with no food have
+ * no bar (a gap, not a zero). Hovering or tapping a day shows its amount; the
+ * same numbers are in the table below the chart, which is what screen readers use.
+ */
+export default function CaloriesChart({ days, target, summary }) {
+  const [active, setActive] = useState(null)
+  const values = days.map((day) => (day.knownCounts.calories ? day.totals.calories : null))
+  const top = niceMaximum(Math.max(0, ...values.filter((value) => value !== null), target ?? 0))
+  const percent = (value) => `${Math.min(100, (value / top) * 100)}%`
+  const labelEvery = days.length > 7 ? 7 : 1
+  const shown = active === null ? null : days[active]
+  return (
+    <figure className="calories-chart">
+      <div
+        className="calories-chart__plot"
+        role="img"
+        aria-label={summary}
+        onPointerLeave={() => setActive(null)}
+      >
+        <div className="calories-chart__grid" aria-hidden="true">
+          {[1, 0.5, 0].map((step) => (
+            <span key={step} style={{ bottom: `${step * 100}%` }}>
+              {formatNumber(top * step)}
+            </span>
+          ))}
+        </div>
+        {Number.isFinite(target) && target > 0 && (
+          <div
+            className="calories-chart__target"
+            style={{ bottom: percent(target) }}
+            aria-hidden="true"
+          >
+            <span>{t('trends.target', { amount: formatNumber(target) })}</span>
+          </div>
+        )}
+        <ol className="calories-chart__bars" aria-hidden="true">
+          {days.map((day, index) => (
+            <li
+              key={day.date}
+              className={index === active ? 'is-active' : undefined}
+              onPointerEnter={() => setActive(index)}
+              onPointerDown={() => setActive(index)}
+            >
+              {values[index] !== null && (
+                <span className="calories-chart__bar" style={{ height: percent(values[index]) }} />
+              )}
+            </li>
+          ))}
+        </ol>
+        {shown && (
+          <div
+            className="calories-chart__tooltip"
+            // Kept inside the chart at the first and last days.
+            style={{
+              left: `clamp(80px, ${((active + 0.5) / days.length) * 100}%, calc(100% - 80px))`,
+            }}
+            aria-hidden="true"
+          >
+            <strong>{fullDayName(shown.date)}</strong>
+            <span>
+              {values[active] === null
+                ? shown.count
+                  ? t('trends.caloriesUnknown')
+                  : t('trends.noFood')
+                : `${formatAmount(values[active])} kcal`}
+            </span>
+          </div>
+        )}
+      </div>
+      <ol className="calories-chart__axis" aria-hidden="true">
+        {days.map((day, index) => (
+          <li key={day.date}>
+            {(days.length - 1 - index) % labelEvery === 0
+              ? labelEvery === 1
+                ? weekdayInitial(day.date)
+                : `${Number(day.date.slice(5, 7))}/${Number(day.date.slice(8))}`
+              : ''}
+          </li>
+        ))}
+      </ol>
+    </figure>
+  )
+}

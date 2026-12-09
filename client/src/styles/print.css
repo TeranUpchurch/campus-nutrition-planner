@@ -1,0 +1,71 @@
+/*
+ * Paper layout (AGENT_NOTES issue 79): the page title and the plan only, in
+ * black on white, without navigation, controls, shadows or the app chrome.
+ * Imported last in App.jsx.
+ */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+
+  :root,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  /* App chrome and anything interactive. */
+  .skip-link,
+  .navbar,
+  .app__header-actions,
+  .app__brand,
+  .app__footer,
+  .planner__views,
+  .planner__settings,
+  .planner-meal__actions,
+  .planner__hint,
+  button,
+  summary {
+    display: none !important;
+  }
+
+  .app__workspace {
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  /* Flat cards: no backgrounds or shadows (many printers drop them anyway). */
+  .app__workspace * {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #000 !important;
+    text-shadow: none !important;
+  }
+  .planner-meal,
+  .planner-week__day,
+  .planner__projection {
+    border: 1px solid #bbb !important;
+    break-inside: avoid;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+  }
+
+  a {
+    text-decoration: underline;
+  }
+
+  /* Form controls print as their value only (e.g. the servings "2 ×"). */
+  select,
+  input {
+    appearance: none !important;
+    border: 0 !important;
+    background-image: none !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+}

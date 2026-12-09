@@ -35,8 +35,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  width: 43px;
-  height: 43px;
+  width: var(--tap-target);
+  height: var(--tap-target);
   border-radius: 50%;
   color: var(--muted);
   text-decoration: none;
@@ -65,7 +65,7 @@
   white-space: nowrap;
   background: var(--primary);
   color: var(--on-primary);
-  font-size: 12px;
+  font-size: 0.75rem;
   box-shadow: var(--shadow);
 }
 .navbar__link:hover .navbar__label,
@@ -78,7 +78,7 @@
 .navbar__caption {
   color: var(--muted);
   letter-spacing: 0.13em;
-  font-size: 10px;
+  font-size: var(--text-xs);
 }
 @media (max-width: 700px) {
   .navbar {
@@ -118,7 +118,7 @@
   }
   .navbar__mobile-label {
     display: block;
-    font-size: 10px;
+    font-size: var(--text-xs);
     line-height: 1.15;
     white-space: nowrap;
   }
@@ -129,7 +129,9 @@
     gap: 1px;
     padding-inline: 4px;
   }
-  .navbar__mobile-label {
-    font-size: 9px;
+  /* Size each slot to its label so 'Schedule' fits; keep a 44px tap target. */
+  .navbar__link {
+    flex: 1 1 auto;
+    min-width: 44px;
   }
 }

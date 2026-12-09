@@ -1,6 +1,7 @@
 import { getProgressFraction } from '@/data/nutrients'
 import NutrientProgressRow from '@/components/NutrientProgressRow'
 import './NutritionSummary.css'
+import { formatNumber } from '@/utils/format'
 
 function NutritionSummary({ items = [] }) {
   const calories = items.find((item) => item.id === 'calories')
@@ -21,18 +22,14 @@ function NutritionSummary({ items = [] }) {
             }
           >
             <div>
-              <strong>
-                {calories.known === false
-                  ? '—'
-                  : calories.value.toLocaleString(undefined, { maximumFractionDigits: 2 })}
-              </strong>
+              <strong>{calories.known === false ? '—' : formatNumber(calories.value)}</strong>
               <span>{calories.known === false ? 'not known' : 'kcal logged'}</span>
             </div>
           </div>
           <div className="nutrition__goal">
             <span>Daily target</span>
             <strong>
-              {calories.goal?.toLocaleString() ?? '-'} <small>kcal</small>
+              {formatNumber(calories.goal)} <small>kcal</small>
             </strong>
             <p>
               {calories.known === false
@@ -43,13 +40,13 @@ function NutritionSummary({ items = [] }) {
           </div>
         </div>
       )}
-      <dl className="nutrition__list">
+      <ul className="nutrition__list">
         {macros.map((item) => (
-          <div key={item.id} className="nutrition__row">
+          <li key={item.id} className="nutrition__row">
             <NutrientProgressRow {...item} />
-          </div>
+          </li>
         ))}
-      </dl>
+      </ul>
     </div>
   )
 }

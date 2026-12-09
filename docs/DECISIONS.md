@@ -141,6 +141,25 @@ gh api repos/<owner>/<repo>/rulesets                   # 403
   person review and merge. GitHub's PR view (Files changed → Review) gives us the
   review step for free even without enforcement.
 
+## 12. Browser support
+
+**Decision:** support the browsers Vite 8 builds for by default ("Baseline widely
+available"): Chrome and Edge 111+, Firefox 114+, Safari and iOS Safari 16.4+.
+No polyfills are shipped.
+
+**Why:** these cover the phones and laptops students actually use, including
+iPhones a few years old, without the bundle cost of polyfills.
+
+**How it is kept true:**
+
+- CI runs the user journeys in Chrome, Firefox and WebKit (an iPhone-sized
+  screen). Run them locally with
+  `E2E_ALL_BROWSERS=1 npm run test:e2e -- --project firefox --project webkit`.
+- APIs that exist only on HTTPS pages get a fallback: new ids come from
+  `client/src/utils/id.js`, not `crypto.randomUUID` directly.
+- Dynamic viewport units (`dvh`, `svh`) come after a `vh` line, so older
+  browsers still get a sensible height.
+
 ## Dining plan generation
 
 Use the Anthropic Messages API with a configurable Claude Sonnet 5.5 model

@@ -1,4 +1,5 @@
 import { NUTRIENTS, NUTRIENT_LIST } from './nutrients.js'
+import { formatNumber } from './locale.js'
 
 export const FOOD_LOG_STORAGE_KEY = 'cnp.foodLog.v1'
 export const MEALS = [
@@ -26,6 +27,19 @@ const PUBLISHED_IDS = {
 }
 const MASS_UNITS = { g: 1, mg: 0.001, mcg: 0.000001, µg: 0.000001, μg: 0.000001 }
 const NUMBER_PATTERN = /^(?:\d+(?:\.\d*)?|\.\d+)$/
+
+/**
+ * Meal to preselect in Log Food for a time of day (minutes after midnight, in
+ * the campus time zone), so most entries need one fewer choice (issue 50).
+ * Late night and early morning count as snacks.
+ */
+export function mealForMinute(minute) {
+  if (!Number.isFinite(minute)) return ''
+  if (minute >= 4 * 60 && minute < 11 * 60) return 'breakfast'
+  if (minute >= 11 * 60 && minute < 16 * 60) return 'lunch'
+  if (minute >= 16 * 60 && minute < 21 * 60) return 'dinner'
+  return 'snacks'
+}
 
 export function exactNumber(value) {
   if (typeof value === 'number') return Number.isFinite(value) && value >= 0 ? value : null
@@ -234,6 +248,23 @@ export function entriesForDate(entries, date) {
   return entries.filter((entry) => entry.date === date)
 }
 
+/**
+ * The same food whatever the day, meal or servings: used to list recent foods once
+ * and to tell whether a food is starred (plan task M7).
+ */
+export function foodIdentity(entry) {
+  return JSON.stringify([
+    entry.source,
+    entry.common?.fdcId,
+    entry.dining?.schoolId,
+    entry.dining?.cafeName,
+    entry.name,
+    entry.serving,
+    entry.ingredients,
+    Object.entries(entry.nutrients).sort(([a], [b]) => a.localeCompare(b)),
+  ])
+}
+
 /** Most recent distinct foods, retaining the latest portion and nutrition snapshot. */
 export function recentFoods(entries, limit = 6) {
   const seen = new Set()
@@ -242,16 +273,7 @@ export function recentFoods(entries, limit = 6) {
     .reverse()
     .sort((a, b) => b.date.localeCompare(a.date))
     .filter((entry) => {
-      const key = JSON.stringify([
-        entry.source,
-        entry.common?.fdcId,
-        entry.dining?.schoolId,
-        entry.dining?.cafeName,
-        entry.name,
-        entry.serving,
-        entry.ingredients,
-        Object.entries(entry.nutrients).sort(([a], [b]) => a.localeCompare(b)),
-      ])
+      const key = foodIdentity(entry)
       if (seen.has(key)) return false
       seen.add(key)
       return true
@@ -262,6 +284,49 @@ export function recentFoods(entries, limit = 6) {
 /** A repeat is a new log, never an update to the historical entry. */
 export function repeatFoodEntry(entry, date, meal) {
   return normalizeFoodEntry({ ...entry, id: '', date, meal })
+}
+
+/** The most one quick add can hold, to catch typos such as an extra zero. */
+export const QUICK_ADD_MAX_CALORIES = 10000
+
+/**
+ * A quick add (plan task M5): calories, and macros if known, with no food to look
+ * up. It is an ordinary manual entry of one serving, so it needs no new format;
+ * `name` and `serving` come from the caller's text catalog.
+ */
+export function quickAddEntry(values, { date, meal, today, name, serving }) {
+  const nutrients = {}
+  for (const item of MAIN_NUTRIENTS) {
+    const value = values[item.id]
+    const text = typeof value === 'string' ? value.trim() : value
+    if (text !== '' && text !== undefined && text !== null) nutrients[item.id] = text
+  }
+  const entry = {
+    name,
+    serving,
+    ingredients: '',
+    date,
+    meal,
+    servings: 1,
+    source: 'manual',
+    nutrients,
+  }
+  const errors = validateFoodEntry(entry, today)
+  const calories = exactNumber(nutrients.calories ?? null)
+  if (calories === null || calories <= 0 || calories > QUICK_ADD_MAX_CALORIES)
+    errors.calories = 'Enter calories from 1 to 10,000.'
+  return { entry, errors }
+}
+
+/**
+ * New entries copying one day's foods (or one meal's) to another day, with the
+ * same foods, meals, servings and nutrition (plan task M2). The copies have no
+ * ID, so saving gives them new ones and the originals stay as they are.
+ */
+export function copyFoodEntries(entries, fromDate, toDate, meal) {
+  return entriesForDate(entries, fromDate)
+    .filter((entry) => !meal || entry.meal === meal)
+    .map((entry) => repeatFoodEntry(entry, toDate, entry.meal))
 }
 
 export function summarizeFoodLog(entries) {
@@ -279,7 +344,12 @@ export function summarizeFoodLog(entries) {
 }
 
 export function formatAmount(value) {
-  return new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value)
+  return formatNumber(value, { maximumFractionDigits: 2 })
+}
+
+/** Calories as whole numbers: the estimates are not precise to the decimal. */
+export function formatCalories(value) {
+  return formatNumber(Math.round(Number(value) || 0), { maximumFractionDigits: 0 })
 }
 
 export function foodLogLink({ item, menu, meal, station }) {

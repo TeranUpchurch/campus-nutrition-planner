@@ -13,14 +13,14 @@ Run `npm run dev`, then open `http://localhost:5173/signup` or choose **Sign in*
 
 ## API
 
-| Method | Path               | Body                              | Success                                          |
-| ------ | ------------------ | --------------------------------- | ------------------------------------------------ |
-| POST   | `/api/auth/signup` | `{ "name", "email", "password" }` | 201 `{ user: { id, name, email } }`, sets cookie |
-| POST   | `/api/auth/login`  | `{ "email", "password" }`         | 200 `{ user: { id, name, email } }`, sets cookie |
-| GET    | `/api/auth/me`     | —                                 | 200 `{ user: { id, name, email } }`, or 401      |
-| POST   | `/api/auth/logout` | `{}`                              | 204, clears cookie                               |
+| Method | Path               | Body                              | Success                                                                                                        |
+| ------ | ------------------ | --------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| POST   | `/api/auth/signup` | `{ "name", "email", "password" }` | 201 `{ user: { id, name, email } }`, sets cookie                                                               |
+| POST   | `/api/auth/login`  | `{ "email", "password" }`         | 200 `{ user: { id, name, email } }`, sets cookie                                                               |
+| GET    | `/api/auth/me`     | —                                 | 200 `{ user: { id, name, email } }`, or 200 `{ user: null }` for guests/ended sessions (clears a stale cookie) |
+| POST   | `/api/auth/logout` | `{}`                              | 204, clears cookie                                                                                             |
 
-POST requests require `Content-Type: application/json` and `X-CNP-Request: 1`. Browser origins must match `CLIENT_ORIGIN`. The shared client API instance supplies the header and sends credentials. Signup and login share a limit of 20 attempts per IP per 15 minutes. Authentication responses are not cached. No email verification or password recovery service is included yet.
+POST requests require `Content-Type: application/json` and `X-CNP-Request: 1`. Browser origins must match `CLIENT_ORIGIN`. The shared client API instance supplies the header and sends credentials. Rate limits: 20 failed signup/login attempts per IP per 15 minutes (successful ones do not count), 10 new accounts per IP per hour, and 10 failed logins per account (email) per hour, whatever the IP. Authentication responses are not cached. No email verification or password recovery service is included yet.
 
 ## Verification
 
@@ -40,4 +40,4 @@ Remove-Item Env:AUTH_MONGO_TEST
 
 Serve the client and `/api` through the same HTTPS origin. On Netlify, the Vite build copies `client/public/_redirects` into `client/dist`. The `/api/*` rewrite forwards requests to Render while keeping the session cookie on the Netlify site.
 
-Set `NODE_ENV=production` (which enables Secure cookies), `CLIENT_ORIGIN` to the site's exact origin, and `MONGO_URI` in the server host's private environment. Allow the server's outgoing IPs in Atlas. Configure Express's trusted proxy hops for the specific hosting topology before relying on client IP limits behind a reverse proxy. The current rate limiter is process-local; use a shared rate-limit store if the backend runs multiple processes or instances.
+Set `NODE_ENV=production` (which enables Secure cookies), `CLIENT_ORIGIN` to the site's exact origin, and `MONGO_URI` in the server host's private environment. Allow the server's outgoing IPs in Atlas. `TRUST_PROXY` sets Express's trusted proxy hops (default 1 in production for Render, 0 otherwise); it must match the real number of proxies, or clients can fake their IP. Check the Render logs for `ERR_ERL_` warnings from express-rate-limit after deploying. The current rate limiter is process-local; use a shared rate-limit store if the backend runs multiple processes or instances.
