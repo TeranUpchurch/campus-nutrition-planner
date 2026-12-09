@@ -20,7 +20,6 @@ const en = {
   'nav.dining.short': 'Dining',
   'nav.log': 'Log Food',
   'nav.log.short': 'Log',
-  'nav.schedule': 'Schedule',
   'nav.profile': 'Profile',
 
   'page.dashboard.title': 'Dashboard',
@@ -95,6 +94,7 @@ const en = {
   'trends.foods': 'Foods',
   'trends.note':
     'Averages count only days with food logged, and each nutrient only on days when a food listed it. Amounts not listed on a food are left out.',
+  'dashboard.totalsLinks': 'Targets and trends',
   'dashboard.trendsLink': 'See your 7- and 30-day trends',
 
   // pages/Dashboard.jsx: logging streaks (plan task M12). Never guilt: no counts of

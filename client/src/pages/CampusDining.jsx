@@ -98,20 +98,23 @@ function CampusDining() {
       <p className="dining__lede">
         Explore campus meals, dining hours, and the details behind your food.
       </p>
-      <form className="dining__school-form" onSubmit={handleSchool}>
-        <SchoolPicker
-          value={schoolInput}
-          error={schoolError}
-          onSelect={selectSchool}
-          onChange={(value) => {
-            setSchoolInput(value)
-            setSchoolError('')
-          }}
-        />
-        <button type="submit" className="dining__primary">
-          View dining
-        </button>
-      </form>
+      {/* First visit: only the school cards below, one way to choose (U5). */}
+      {school && (
+        <form className="dining__school-form" onSubmit={handleSchool}>
+          <SchoolPicker
+            value={schoolInput}
+            error={schoolError}
+            onSelect={selectSchool}
+            onChange={(value) => {
+              setSchoolInput(value)
+              setSchoolError('')
+            }}
+          />
+          <button type="submit" className="dining__primary">
+            View dining
+          </button>
+        </form>
+      )}
       {storageWarning && (
         <p className="dining__notice" role="alert">
           {storageWarning}

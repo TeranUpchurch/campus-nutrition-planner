@@ -35,6 +35,7 @@ function AppIcon({ name, size = 22, className = '' }) {
       </>
     ),
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
+    check: <path d="m5 12 5 5 9-10" />,
     chevronDown: <path d="m6 9 6 6 6-6" />,
     chevronLeft: <path d="m15 6-6 6 6 6" />,
     chevronRight: <path d="m9 6 6 6-6 6" />,

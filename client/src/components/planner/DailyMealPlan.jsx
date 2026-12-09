@@ -11,6 +11,7 @@ import { formatDiningDate } from '@/data/dining'
 import { ROUTES } from '@/utils/navigation'
 import { upcomingDates } from '../../../../shared/planningWeek.js'
 import PlannedMeal from './PlannedMeal'
+import PlanSetup from './PlanSetup'
 import ProjectedDay from './ProjectedDay'
 
 /** One day's plan: status, settings, the projected day and each planned meal. */
@@ -40,7 +41,11 @@ export default function DailyMealPlan({ date, today, planner, onOpenDay }) {
             onClick={planner.generate}
           >
             <AppIcon name="dining" size={18} />
-            {planner.busyForDay ? 'Updating this day…' : 'Refresh this day'}
+            {planner.busyForDay
+              ? 'Updating this day…'
+              : planner.plan
+                ? 'Refresh this day'
+                : 'Make my plan'}
           </button>
           {planner.busy && (
             <button type="button" className="planner__secondary" onClick={planner.cancel}>
@@ -51,12 +56,7 @@ export default function DailyMealPlan({ date, today, planner, onOpenDay }) {
         </div>
       </div>
       {/* Right under the disabled button, not below the settings (walkthrough H11). */}
-      {!planner.ready && (
-        <p className="planner__notice" id="planner-not-ready">
-          Complete your <Link to={ROUTES.PROFILE}>nutrition profile</Link> and check your{' '}
-          <Link to={ROUTES.SCHEDULE}>schedule</Link> to create a personalized plan.
-        </p>
-      )}
+      <PlanSetup planner={planner} ready={planner.ready} id="planner-not-ready" />
       {date !== today && (
         <p className="planner__notice">
           {formatDiningDate(date)} · Future meals are suggestions; you can log them on that date.

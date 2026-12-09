@@ -146,10 +146,6 @@
   color: var(--text-heading);
   text-decoration: none;
 }
-.app__header-button--profile {
-  background: var(--accent-bg);
-  color: var(--accent);
-}
 .app__food-search:hover,
 .app__header-button:hover {
   box-shadow: 0 0 0 2px var(--border);
@@ -413,4 +409,12 @@
   border-color: transparent;
   background: var(--primary);
   color: var(--on-primary);
+}
+
+/* On phones the Dining tab is right below, so the food search link would repeat
+   it (docs/UX_PLAN.md, U8). */
+@media (max-width: 700px) {
+  .app__food-search {
+    display: none;
+  }
 }

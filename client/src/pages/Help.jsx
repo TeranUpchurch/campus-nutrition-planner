@@ -1,13 +1,17 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
+import useSyncAvailable from '@/hooks/useSyncAvailable'
+import { t } from '@/i18n'
 import './InfoPage.css'
 
 /**
  * Help (plan task Q15): how targets are worked out and where the numbers come
  * from. Long-form copy lives here rather than in i18n keys, like a document.
- * DRAFT for the owner's review.
+ * Approved by the owner with H8 (2026-12-08); numbers checked against
+ * shared/requirements.js on 2026-12-09. Keep the two in step.
  */
 export default function Help() {
+  const syncOn = useSyncAvailable()
   return (
     <main className="info-page">
       <section aria-labelledby="help-targets">
@@ -28,19 +32,20 @@ export default function Help() {
           <dt>Protein</dt>
           <dd>
             0.8 g per kg of body weight, more for very active days, vegetarian or vegan eating, and
-            the high-protein focus (up to 1.6 g per kg). It is capped at 35% of your calories.
+            the high-protein focus (up to 1.6 g per kg). It is capped at 35% of your calories (25%
+            for keto or the lower-carb focus).
           </dd>
           <dt>Fat and carbs</dt>
           <dd>
-            About 30% of calories from fat (20% to 35%, depending on your focus; the keto pattern is
-            higher), and the rest from carbohydrates.
+            About 30% of calories from fat (20% to 35%, depending on your focus; the lower-carb
+            focus and the keto pattern are higher), and the rest from carbohydrates.
           </dd>
           <dt>Vitamins and minerals</dt>
           <dd>
             The US Dietary Reference Intakes for your age and sex. "Prefer not to say" uses the
             average of the female and male values. Vegetarian and vegan targets for iron and zinc
-            are raised because plant sources are absorbed less well, and the low-sodium focus sets
-            sodium to 1,500 mg.
+            (and flexitarian targets for iron) are raised because plant sources are absorbed less
+            well, and the low-sodium focus sets sodium to 1,500 mg.
           </dd>
         </dl>
       </section>
@@ -74,9 +79,10 @@ export default function Help() {
         <h2 id="help-data">Where your entries are kept</h2>
         <p>
           Your food log, profile, schedule, notes, water, weight and activity are saved in this
-          browser, separately for each account and for guests. They do not sync between devices yet.
-          You can download a copy from your <Link to={ROUTES.PROFILE}>profile</Link>. An account
-          stores only your name, email, a secure password hash and your sign-in sessions.
+          browser, separately for each account and for guests.{' '}
+          {syncOn ? t('sync.note') : 'They do not sync between devices yet.'} You can download a
+          copy from your <Link to={ROUTES.PROFILE}>profile</Link>. An account also stores your name,
+          email, a secure password hash and your sign-in sessions.
         </p>
       </section>
 

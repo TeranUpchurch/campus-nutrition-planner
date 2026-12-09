@@ -6,12 +6,12 @@ import WaterTracker from '@/components/WaterTracker'
 import MealCard from '@/components/MealCard'
 import NutritionStat from '@/components/NutritionStat'
 import MicronutrientSection from '@/components/MicronutrientSection'
-import NutritionSummary from '@/components/NutritionSummary'
 import ProfileSummary from '@/components/ProfileSummary'
 import GetStarted from '@/components/GetStarted'
 import { MEALS, entriesForDate, summarizeFoodLog } from '@/data/foodLog'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useProfile } from '@/hooks/useProfile'
+import { isProfileComplete } from '@/data/profile'
 import { loggingMessage } from '@/data/streaks'
 import { exerciseTotals } from '@/data/exercise'
 import { useExercise } from '@/hooks/useExercise'
@@ -26,6 +26,7 @@ import { t } from '@/i18n'
 
 function Dashboard() {
   const { profile } = useProfile()
+  const profileComplete = isProfileComplete(profile)
   const { entries, storageWarning } = useFoodLog()
   const { today } = useOutletContext()
   // Any past day can be reviewed (plan task M3). The day lives in the address
@@ -146,7 +147,14 @@ function Dashboard() {
           {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
         </p>
       )}
-      <ProfileSummary profile={profile} />
+      <nav className="dashboard__totals-links" aria-label={t('dashboard.totalsLinks')}>
+        <Link to={ROUTES.PROFILE}>
+          Your targets <AppIcon name="arrow" size={15} />
+        </Link>
+        <Link to={ROUTES.TRENDS}>
+          {t('dashboard.trendsLink')} <AppIcon name="arrow" size={15} />
+        </Link>
+      </nav>
       <div className="dashboard__main">
         <section className="dashboard__meal-panel" aria-labelledby="meals-heading">
           <div className="dashboard__panel-heading">
@@ -186,30 +194,22 @@ function Dashboard() {
             <AppIcon name="arrow" size={18} />
           </Link>
         </section>
-        <section className="dashboard__nutrition-panel" aria-labelledby="nutrition-heading">
-          <div className="dashboard__panel-heading">
-            <h2 id="nutrition-heading">Daily nutrition</h2>
-            <Link to={ROUTES.PROFILE}>
-              Your targets <AppIcon name="arrow" size={15} />
-            </Link>
-          </div>
-          <NutritionSummary items={macroItems} />
-          <Link to={ROUTES.TRENDS} className="dashboard__browse">
-            <span>{t('dashboard.trendsLink')}</span>
-            <AppIcon name="arrow" size={18} />
-          </Link>
-        </section>
       </div>
-      <section className="dashboard__micros" aria-labelledby="micronutrients-heading">
-        <div className="dashboard__micros-heading">
-          <div>
-            <h2 id="micronutrients-heading">Micronutrients</h2>
-            <p>A closer look at your vitamins and minerals</p>
+      {/* Once Get started is done; until then it asks for the same details (U3). */}
+      {(!isToday || profileComplete) && <ProfileSummary profile={profile} />}
+      {/* Zeros on an empty day say nothing (U4). */}
+      {dayEntries.length > 0 && (
+        <section className="dashboard__micros" aria-labelledby="micronutrients-heading">
+          <div className="dashboard__micros-heading">
+            <div>
+              <h2 id="micronutrients-heading">Micronutrients</h2>
+              <p>A closer look at your vitamins and minerals</p>
+            </div>
+            <span>{nutrientCount} nutrients</span>
           </div>
-          <span>{nutrientCount} nutrients</span>
-        </div>
-        <MicronutrientSection sections={markKnown(microSections)} defaultOpen={false} />
-      </section>
+          <MicronutrientSection sections={markKnown(microSections)} defaultOpen={false} />
+        </section>
+      )}
     </main>
   )
 }

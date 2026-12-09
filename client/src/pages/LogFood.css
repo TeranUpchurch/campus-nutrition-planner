@@ -104,16 +104,67 @@
 }
 .log-food__destination {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(270px, 320px) 185px;
-  gap: 22px;
-  align-items: center;
+  /* Heading on top; then the meal choice and the day side by side (U9). */
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  gap: 16px 22px;
+  align-items: start;
   padding: 24px;
   background: var(--accent-tint);
   border-radius: var(--radius);
 }
-/* The date and meal fields line up at the top; the day summary sits under the date. */
-.log-food__destination > .log-food__field {
-  align-self: start;
+.log-food__destination > div:first-child {
+  grid-column: 1 / -1;
+}
+.log-food__meals {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.log-food__meals legend {
+  padding: 0;
+  margin-bottom: 8px;
+  font-size: var(--text-xs);
+  color: var(--text-heading);
+}
+.log-food__meal-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.log-food__meal-options label {
+  position: relative;
+}
+/* The radio stays in the page for keyboards and screen readers; the pill shows it. */
+.log-food__meal-options input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.log-food__meal-options span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-heading);
+  font-size: 0.875rem;
+}
+.log-food__meal-options input:checked + span {
+  background: var(--text-heading);
+  border-color: var(--text-heading);
+  color: var(--surface);
+}
+.log-food__meal-options input:focus-visible + span {
+  outline: 2px solid var(--text-heading);
+  outline-offset: 2px;
+}
+.log-food__meals[aria-invalid='true'] .log-food__meal-options span {
+  border-color: var(--danger, #b42318);
 }
 .log-food__eyebrow {
   font-size: var(--text-xs);
@@ -911,19 +962,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .log-food__destination {
-    grid-template-columns: minmax(0, 1fr) 270px 170px;
     gap: 15px;
   }
 }
 @media (max-width: 900px) {
   .log-food__layout {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .log-food__destination {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .log-food__destination > div:first-child {
-    grid-column: 1 / -1;
   }
   .log-food__totals,
   .log-food__preview {
@@ -991,5 +1035,16 @@
   }
   .log-food__nutrient-fields {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* Phones: the four meals as an even 2 x 2 grid instead of a ragged wrap. */
+@media (max-width: 700px) {
+  .log-food__meal-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .log-food__meal-options span {
+    justify-content: center;
+    width: 100%;
   }
 }

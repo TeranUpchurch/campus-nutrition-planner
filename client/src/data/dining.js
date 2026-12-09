@@ -22,6 +22,15 @@ export function resolveDiningSchool(value) {
   )
 }
 
+/** The school this browser chose, or null before one is chosen. */
+export function chosenDiningSchool() {
+  try {
+    return diningSchool(localStorage.getItem(SCHOOL_STORAGE_KEY)) ?? null
+  } catch {
+    return null
+  }
+}
+
 export function selectedDiningSchool() {
   try {
     return diningSchool(localStorage.getItem(SCHOOL_STORAGE_KEY)) ?? DINING_SCHOOLS[0]

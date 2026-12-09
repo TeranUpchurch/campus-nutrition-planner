@@ -18,7 +18,9 @@ test.describe('Log Food', () => {
   }) => {
     await page.goto('/log')
     // The meal is preselected from the time of day, so no meal choice is needed.
-    await expect(page.locator('#log-meal')).not.toHaveValue('')
+    await expect(
+      page.getByRole('group', { name: 'Log to meal' }).getByRole('radio', { checked: true }),
+    ).toHaveCount(1)
     await page.locator('#log-common-search').fill('banana')
     await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
     await page.getByRole('button', { name: 'Add to food log' }).click()
@@ -42,7 +44,7 @@ test.describe('Log Food', () => {
     await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
     await page.getByRole('button', { name: 'Add to food log' }).click()
     await expect(page.getByText('Banana, raw added to lunch.')).toBeVisible()
-    await page.locator('#log-meal').selectOption('snacks')
+    await page.getByRole('radio', { name: 'Snacks' }).check()
     await page.getByRole('button', { name: 'Log to Snacks (Banana, raw)' }).click()
     await expect(page.getByText('Banana, raw added to snacks.')).toBeVisible()
     expect((await logged()).map((entry) => entry.meal).sort()).toEqual(['lunch', 'snacks'])
@@ -769,18 +771,23 @@ test('choosing a school card keeps focus on the page: it moves to the dining hal
   await expect(page.locator('.skip-link')).not.toBeFocused()
 })
 
-test('on a first visit, the Meal Plan says why it cannot plan yet, right under the button', async ({
+test('on a first visit, the Meal Plan shows a setup checklist right under the button', async ({
   page,
 }) => {
   await page.goto('/meal-plan')
-  const refresh = page.getByRole('button', { name: 'Refresh this day' })
+  // Before there is a plan, the button says what it does (docs/UX_PLAN.md, U10).
+  const refresh = page.getByRole('button', { name: 'Make my plan' })
   await expect(refresh).toBeDisabled()
   await expect(refresh).toHaveAccessibleDescription(
-    /Complete your nutrition profile and check your schedule/,
+    'To make a plan, choose your dining hall and add your targets.',
   )
+  const setup = page.getByRole('region', { name: 'Before your plan' })
+  await expect(setup.getByRole('link', { name: 'Choose: Your dining hall' })).toBeVisible()
+  await expect(setup.getByRole('link', { name: 'Add: Your targets' })).toBeVisible()
+  await expect(setup.getByRole('link', { name: 'Add: Your classes (optional)' })).toBeVisible()
   // The reason is above the planner settings, so it shows without scrolling on a phone.
   const reason = page.locator('#planner-not-ready')
-  const settings = page.getByText('Use AI recommendations')
+  const settings = page.getByText('Meal timing')
   const [reasonBox, settingsBox] = [await reason.boundingBox(), await settings.boundingBox()]
   expect(reasonBox.y).toBeLessThan(settingsBox.y)
 })

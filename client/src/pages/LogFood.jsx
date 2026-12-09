@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useReducer, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { campusToday, selectedDiningSchool } from '@/data/dining'
 import { campusMinute } from '@/data/planning'
@@ -13,13 +13,7 @@ import {
   validateFoodEntry,
 } from '@/data/foodLog'
 import { initialLogFoodState, logFoodReducer } from '@/data/logFoodState'
-import {
-  foodCountsByDay,
-  isLoggableDay,
-  logDayFromParam,
-  shiftDay,
-  shortDayName,
-} from '@/data/logDay'
+import { isLoggableDay, logDayFromParam, shiftDay, shortDayName } from '@/data/logDay'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useSavedFoods } from '@/hooks/useSavedFoods'
 import { foodItem, mealItem, savedItemDrafts, starredItem } from '@/data/savedFoods'
@@ -64,7 +58,6 @@ function FoodLogger({ params, setSearchParams }) {
   const focusEditor = () =>
     requestAnimationFrame(() => editorRef.current?.scrollIntoView({ block: 'start' }))
   const changeDate = (next) => dispatch({ type: 'date', date: next })
-  const foodCounts = useMemo(() => foodCountsByDay(entries), [entries])
   const today = campusToday()
   // The day lives in the address (`?date=`), replaced rather than pushed, so a
   // reload or a shared link keeps it and Back still leaves the page (plan task M1).
@@ -96,7 +89,13 @@ function FoodLogger({ params, setSearchParams }) {
     if (first)
       requestAnimationFrame(() =>
         document
-          .getElementById(['meal', 'date'].includes(first) ? `log-${first}` : `food-${first}`)
+          .querySelector(
+            first === 'meal'
+              ? 'input[name="log-meal"]'
+              : first === 'date'
+                ? '#log-date'
+                : `#food-${first}`,
+          )
           ?.focus(),
       )
   }
@@ -246,33 +245,32 @@ function FoodLogger({ params, setSearchParams }) {
           <h2>
             {editing ? 'Update a logged food' : repeating ? 'Have it again' : 'What did you eat?'}
           </h2>
-          <p>Choose a meal, add your food, and keep track of your day.</p>
         </div>
-        <DayNavigator
-          date={date}
-          today={today}
-          error={errors.date}
-          onChange={changeDate}
-          foodCounts={foodCounts}
-        />
-        <div className="log-food__field">
-          <label htmlFor="log-meal">Log to meal</label>
-          <select
-            id="log-meal"
-            value={meal}
-            onChange={(event) => dispatch({ type: 'meal', meal: event.target.value })}
-            aria-invalid={Boolean(errors.meal)}
-            aria-describedby={errors.meal ? 'log-meal-error' : undefined}
-          >
-            <option value="">Choose a meal</option>
+        {/* One tap per meal instead of a dropdown (docs/UX_PLAN.md, U9). */}
+        <fieldset
+          className="log-food__meals"
+          aria-invalid={Boolean(errors.meal)}
+          aria-describedby={errors.meal ? 'log-meal-error' : undefined}
+        >
+          <legend>Log to meal</legend>
+          <div className="log-food__meal-options">
             {MEALS.map((item) => (
-              <option value={item.id} key={item.id}>
-                {item.name}
-              </option>
+              <label key={item.id}>
+                <input
+                  type="radio"
+                  name="log-meal"
+                  value={item.id}
+                  checked={meal === item.id}
+                  onChange={() => dispatch({ type: 'meal', meal: item.id })}
+                />
+                <span>{item.name}</span>
+              </label>
             ))}
-          </select>
+          </div>
           <FieldError error={errors.meal} id="log-meal-error" />
-        </div>
+        </fieldset>
+        {/* The week strip is on Home; here the day is one compact row (U9). */}
+        <DayNavigator date={date} today={today} error={errors.date} onChange={changeDate} />
       </section>
       {storageWarning && (
         <p className="log-food__notice" role="alert">
@@ -297,7 +295,8 @@ function FoodLogger({ params, setSearchParams }) {
           onRemove={removeSaved}
         />
       )}
-      {!editing && !repeating && (
+      {/* Only once there is something in it, so search comes first (U7). */}
+      {!editing && !repeating && recent.length > 0 && (
         <RecentFoods
           recent={recent}
           mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
