@@ -56,6 +56,9 @@ async function logFood(page, query) {
 }
 
 test.describe('Accounts', () => {
+  // Each sign-up and sign-in runs a deliberately slow password check, and the
+  // server allows only two at once; with parallel workers these tests queue.
+  test.describe.configure({ timeout: 60_000 })
   test('sign up, stay signed in after a reload, sign out, and sign back in', async ({
     page,
     errors,
@@ -293,6 +296,10 @@ test.describe('Accounts', () => {
   test('wrong passwords and unknown emails get the same answer; repeated failures are limited', async ({
     page,
   }) => {
+    // Twelve password checks, each about 250 ms of server CPU, and the server
+    // runs only a few at once (passwords.js). With parallel workers signing in
+    // too they queue, so this test gets triple time instead of flaking.
+    test.slow()
     const email = uniqueEmail('limited')
     await signUp(page, { email })
     await signOut(page)
@@ -430,6 +437,7 @@ test.describe('AI-assisted plans (local stand-in, no AI credits)', () => {
 })
 
 test.describe('Account controls on Profile (plan task S7)', () => {
+  test.describe.configure({ timeout: 60_000 }) // several password checks; see 'Accounts'
   test('changing the password signs out other devices; sign out everywhere ends this one too', async ({
     page,
     browser,
@@ -532,6 +540,7 @@ test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
 })
 
 test.describe('Signing out on a shared computer (plan task S17)', () => {
+  test.describe.configure({ timeout: 60_000 }) // several password checks; see 'Accounts'
   test('sign-out asks each time; removing clears only this account’s entries', async ({ page }) => {
     const email = uniqueEmail('shared')
     await signUp(page, { email })
