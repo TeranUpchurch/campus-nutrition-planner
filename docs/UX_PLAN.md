@@ -86,6 +86,31 @@ Screenshots of every page as a first-time visitor, 2026-12-09.
   keep the box with the notice next to it, because it says what the AI
   receives (S9).
 
+### Phase 2b: a returning student (2026-12-10)
+
+A second walkthrough, with a school and profile already set, food logged, at
+375 px. New findings:
+
+| #   | Where    | Problem                                                                                                                                                       |
+| --- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| U11 | Profile  | "Save profile" is about four screens down on a phone: restrictions and the target tiles drop to one column. Changing your weight means a long scroll to save. |
+| U12 | Dining   | With a school chosen, the full school picker and a prominent "Reload menu" button still sit above the menu; the first food is about 1,200 px down.            |
+| U13 | Schedule | An empty week shows the "empty" message and then seven "No events scheduled" cards.                                                                           |
+
+Fixes:
+
+- **U11:** restrictions and targets keep two columns on phones (one column
+  only under 360 px), and Save/Clear stick just above the tab bar while you
+  are in the form.
+- **U12:** the picker folds into "University of the Pacific · Change school"
+  (focus moves into the box, and back on Cancel); "Reload menu" becomes a
+  quiet text button.
+- **U13:** an empty week is just the message; a free day in a week with
+  events is one short row.
+
+Checked and fine: after "Select" focus moves to the serving size, and after
+"Add" back to the search, so keyboard users don't get lost.
+
 ### Phase 3: check with students
 
 Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or
