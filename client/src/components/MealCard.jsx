@@ -1,19 +1,28 @@
 import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import { ROUTES } from '@/utils/navigation'
+import { formatCalories } from '@/data/foodLog'
 import './MealCard.css'
 
 const MEAL_ICONS = { breakfast: 'sun', lunch: 'dining', dinner: 'moon', snacks: 'apple' }
 
-/** One meal's foods; Add opens Log Food on that meal (and `date`, when not today). */
-function MealCard({ meal, date }) {
+/**
+ * One meal's foods and, once something is logged, its calories; Add opens Log
+ * Food on that meal (and `date`, when not today).
+ */
+function MealCard({ meal, date, calories }) {
   return (
     <article className={`meal-card meal-card--${meal.id}`}>
       <span className="meal-card__icon">
         <AppIcon name={MEAL_ICONS[meal.id]} size={24} />
       </span>
       <div className="meal-card__body">
-        <h3 className="meal-card__title">{meal.name}</h3>
+        <h3 className="meal-card__title">
+          {meal.name}
+          {meal.foods.length > 0 && Number.isFinite(calories) && (
+            <span className="meal-card__kcal">{formatCalories(calories)} kcal</span>
+          )}
+        </h3>
         <ul className="meal-card__foods">
           {meal.foods.map((food, index) => (
             <li key={index}>{food}</li>

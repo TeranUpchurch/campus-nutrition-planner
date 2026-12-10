@@ -16,10 +16,15 @@ function percentOf(item) {
 }
 
 /** Calories as the headline with a ring; meeting the target fills it, going past
- *  it never turns it red (the app never scolds). */
-function CaloriesHero({ item }) {
+ *  it never turns it red (the app never scolds). With `remaining`, the ring's
+ *  centre shows what is left of the day's goal, the number leading trackers
+ *  lead with (docs/REDESIGN_PLAN.md, phase B). */
+function CaloriesHero({ item, remaining }) {
   const fraction = item.known ? getProgressFraction(item.value, item.goal) : 0
   const percent = percentOf(item)
+  const hasGoal = item.known && Number.isFinite(item.goal) && item.goal > 0
+  const left = hasGoal ? Math.round(item.goal - item.value) : null
+  const showLeft = remaining && left !== null
   return (
     <article className="nutrition-summary__hero" aria-label={`${item.label} overview`}>
       <div className="nutrition-summary__ring" aria-hidden="true">
@@ -34,13 +39,34 @@ function CaloriesHero({ item }) {
             strokeDashoffset={RING_LENGTH * (1 - fraction)}
           />
         </svg>
-        <AppIcon name="flame" size={22} />
+        {showLeft ? (
+          <span className="nutrition-summary__ring-center">
+            {left > 0 ? (
+              <>
+                <strong>{formatNumber(left)}</strong>
+                <span>{item.unit} left</span>
+              </>
+            ) : (
+              <>
+                <AppIcon name="check" size={22} />
+                <span>Goal reached</span>
+              </>
+            )}
+          </span>
+        ) : (
+          <AppIcon name="flame" size={22} />
+        )}
       </div>
       <div className="nutrition-summary__hero-text">
         <h2>{item.label}</h2>
+        {showLeft && (
+          <p className="sr-only">
+            {left > 0 ? `${formatNumber(left)} ${item.unit} left of your goal.` : 'Goal reached.'}
+          </p>
+        )}
         <p className="nutrition-summary__hero-value">
           {item.known ? formatValue(item, item.value) : '—'}
-          <span>{item.unit}</span>
+          <span>{remaining ? `${item.unit} eaten` : item.unit}</span>
         </p>
         <p className="nutrition-summary__hero-goal">
           of {formatNumber(item.goal)} {item.unit}
@@ -80,16 +106,23 @@ function MacroStat({ item }) {
  * follow as bars (the summary pattern of leading trackers; UX plan U27).
  * Shared by the Dashboard (today) and Trends (daily averages).
  */
-export default function NutritionSummary({ items, label, as: Tag = 'section' }) {
+export default function NutritionSummary({ items, label, as: Tag = 'section', remaining = false }) {
   const calories = items.find((item) => item.id === 'calories')
   const macros = items.filter((item) => item.id !== 'calories')
   return (
-    <Tag className="dashboard__stats nutrition-summary" aria-label={label}>
-      {calories && <CaloriesHero item={calories} />}
-      <div className="nutrition-summary__macros">
-        {macros.map((item) => (
-          <MacroStat key={item.id} item={item} />
-        ))}
+    <Tag
+      className={`dashboard__stats nutrition-summary${remaining ? ' nutrition-summary--remaining' : ''}`}
+      aria-label={label}
+    >
+      {/* The card is a size container: it stacks when its own column is narrow,
+          whatever the screen (phase B). */}
+      <div className="nutrition-summary__inner">
+        {calories && <CaloriesHero item={calories} remaining={remaining} />}
+        <div className="nutrition-summary__macros">
+          {macros.map((item) => (
+            <MacroStat key={item.id} item={item} />
+          ))}
+        </div>
       </div>
     </Tag>
   )

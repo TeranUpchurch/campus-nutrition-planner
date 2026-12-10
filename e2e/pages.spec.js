@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { test, expect, addDays, campusToday } from './fixtures.js'
 
 const PAGES = [
-  { path: '/', heading: 'Dashboard' },
+  { path: '/', heading: 'Today' },
   { path: '/meal-plan', heading: 'Meal Plan' },
   { path: '/dining', heading: 'Campus Dining' },
   { path: '/log', heading: 'Log Food' },
@@ -10,7 +10,7 @@ const PAGES = [
   { path: '/log?source=manual', heading: 'Log Food' },
   // Log Food with a logged food, a saved meal and a favorite (plan task M7).
   { path: '/log?meal=lunch&with=saved', heading: 'Log Food', seed: 'saved' },
-  { path: '/?with=food', heading: 'Dashboard', seed: 'saved' },
+  { path: '/?with=food', heading: 'Today', seed: 'saved' },
   { path: '/trends?with=food', heading: 'Trends', seed: 'saved' },
   { path: '/schedule', heading: 'Your Schedule' },
   { path: '/profile', heading: 'Your Profile' },
@@ -176,9 +176,9 @@ test('unknown routes show a not-found page inside the app', async ({ page }) => 
   await expect(page.locator('head meta[name="robots"][content="noindex"]')).toHaveCount(1)
   // The same card frame as other pages (its class was renamed once and lost it).
   await expect(page.getByRole('main')).not.toHaveCSS('box-shadow', 'none')
-  await page.getByRole('main').getByRole('link', { name: 'Go to Dashboard' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Go to Today' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
   await expect(page.locator('head meta[name="robots"]')).toHaveCount(0)
 })
 

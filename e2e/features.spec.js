@@ -107,7 +107,7 @@ test.describe('Food flows between pages', () => {
     await expect(page.locator('.toast')).toContainText(`${food} added`)
 
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link').first().click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
     await expect(page.locator('.dashboard__sample')).toHaveText('1 food logged')
     await expect(page.getByRole('article', { name: 'Calories overview' })).not.toContainText(
       /^\s*0\s*kcal/,
@@ -649,7 +649,9 @@ test.describe('Logging streaks', () => {
     const other = await browser.newPage()
     await seed(other, [3, 4, 5])
     await other.goto('/')
-    await expect(other.getByRole('heading', { name: 'Daily overview' })).toBeVisible()
+    await expect(
+      other.getByRole('heading', { level: 2, name: /^Good (morning|afternoon|evening)$/ }),
+    ).toBeVisible()
     await expect(other.locator('.dashboard__streak')).toHaveCount(0)
     await other.close()
   })
@@ -891,14 +893,16 @@ test.describe('Your data and the profile', () => {
     await page.goto('/profile')
     await expect(page.getByLabel('Age')).toHaveValue('')
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Daily overview' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: /^Good (morning|afternoon|evening)$/ }),
+    ).toBeVisible()
     expect(errors).toEqual([])
   })
 
   test('signing in is optional: continue without an account', async ({ page }) => {
     await page.goto('/login')
     await page.getByRole('link', { name: 'Continue without an account' }).click()
-    await expect(page.getByRole('heading', { name: 'Dashboard', level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Today', level: 1 })).toBeVisible()
   })
 })
 
@@ -1062,9 +1066,7 @@ test.describe('First visit: get started', () => {
       card.getByText(/Your targets: about \d[\d,]* kcal and \d+ g protein a day\./),
     ).toBeVisible()
     await card.getByRole('button', { name: 'Save my targets' }).click()
-    await expect(
-      page.getByText('Saved. Your Dashboard targets are now personalized.'),
-    ).toBeVisible()
+    await expect(page.getByText('Saved. Your daily targets are now personalized.')).toBeVisible()
     await expect(card).toHaveCount(0)
     const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('cnp.profile.v1')))
     expect(saved).toMatchObject({ age: 19, sex: 'male', heightCm: 180, weightKg: 75 })
@@ -1080,7 +1082,9 @@ test.describe('First visit: get started', () => {
     await expect(card.getByLabel('Age (years)')).toBeFocused()
     await card.getByRole('button', { name: 'Not now' }).click()
     await expect(card).toHaveCount(0)
-    await expect(page.getByRole('heading', { name: 'Daily overview' })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { level: 2, name: /^Good (morning|afternoon|evening)$/ }),
+    ).toBeVisible()
   })
 })
 
