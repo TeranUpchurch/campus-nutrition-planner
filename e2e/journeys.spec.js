@@ -9,6 +9,7 @@ import {
   campusToday,
   mondayOnOrAfter,
   shortDate,
+  settled,
 } from './fixtures.js'
 
 test.describe('Log Food', () => {
@@ -158,8 +159,7 @@ test.describe('Log Food', () => {
       await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
       await page.getByRole('button', { name: 'Add to food log' }).click()
       await expect(page.locator('.toast')).toContainText('Banana, raw added to lunch.')
-      // The entry animation must finish before colours are measured.
-      await page.waitForTimeout(300)
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .include('.toast-region')
         .withTags(['wcag2a', 'wcag2aa'])
@@ -502,6 +502,7 @@ test.describe('Long dining menus', () => {
     // Chrome only: Playwright's Firefox now crashes ("Page crashed") during this
     // axe scan itself, as it does on the password forms (AGENT_NOTES issue 96).
     if (browserName === 'chromium') {
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa'])
         .analyze()
