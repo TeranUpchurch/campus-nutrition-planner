@@ -72,3 +72,19 @@ export const test = base.extend({
 })
 
 export { expect }
+
+/**
+ * Waits for running finite animations and transitions (a toast sliding in, a page
+ * cross-fade, an entry settling into its list) so an accessibility scan measures
+ * final colours, not a frame mid-fade. Endless ones, like loading shimmer, are skipped.
+ */
+export async function settled(page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+        .map((animation) => animation.finished.catch(() => {})),
+    ),
+  )
+}

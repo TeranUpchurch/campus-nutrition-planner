@@ -3,7 +3,15 @@
 // logging, swapping and keeping, theme and navigation. Runs in Chrome at desktop
 // size and in WebKit at iPhone size (playwright.config.js).
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, VALID_PROFILE, addDays, campusInstant, campusToday } from './fixtures.js'
+import {
+  test,
+  expect,
+  VALID_PROFILE,
+  addDays,
+  campusInstant,
+  campusToday,
+  settled,
+} from './fixtures.js'
 
 const withProfile = (page) =>
   page.addInitScript((profile) => {
@@ -423,6 +431,7 @@ test.describe('Nutrition report', () => {
     // Chrome only, like the page checks in pages.spec.js: axe crashes Firefox's page
     // at this point of this test (not on the same page reached directly).
     if (browserName === 'chromium') {
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
