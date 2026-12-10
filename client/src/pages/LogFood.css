@@ -12,22 +12,22 @@
   font-size: 1.125rem;
 }
 .log-food__recent-list {
+  /* Rows with dividers, like the quick picks and a diary (U29). */
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--space-8);
   padding: 0;
-  margin: 16px 0 0;
+  margin: var(--space-2) 0 0;
   list-style: none;
 }
 .log-food__recent-list li {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--space-3);
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--border);
-  border-radius: var(--control-radius);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
 }
 .log-food__recent-list li > div:first-child {
   min-width: 0;
@@ -35,9 +35,8 @@
 }
 .log-food__recent-actions {
   display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
+  align-items: center;
+  gap: var(--space-1);
   flex-shrink: 0;
 }
 .log-food__quick-log {
@@ -60,43 +59,57 @@
   background: var(--primary-hover);
 }
 .log-food__recent-list h3 {
-  font-size: 0.8125rem;
-  margin: 0 0 5px;
+  font-size: 0.875rem;
+  margin: 0 0 2px;
 }
-.log-food__recent-list p,
-.log-food__recent-list span {
+.log-food__recent-list p {
   font-size: var(--text-xs);
   color: var(--muted);
   margin: 0;
 }
-.log-food__recent-list button {
+.log-food__recent-list .log-food__secondary {
   flex-shrink: 0;
   padding: 8px 12px;
+  border-color: transparent;
+  background: transparent;
+}
+.log-food__recent-list .log-food__secondary:hover {
+  background: var(--surface-inset);
 }
 @media (max-width: 1150px) {
-  .log-food__recent-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-@media (max-width: 600px) {
   .log-food__recent-list {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-/* Phones: the food's name gets the full width and the buttons sit in a row below,
-   instead of squeezing the name into a column that breaks words apart. */
-@media (max-width: 420px) {
+/* Phones: the food's name gets the full width and the buttons sit in a row below. */
+@media (max-width: 480px) {
   .log-food__recent-list li {
     flex-direction: column;
     align-items: stretch;
+    gap: var(--space-2);
   }
   .log-food__recent-actions {
-    flex-direction: row;
-    flex-wrap: wrap;
+    margin-left: -10px;
   }
-  .log-food__recent-actions > * {
-    flex: 1 1 auto;
-  }
+}
+/* Star buttons in rows show only the star; the word stays for screen readers. */
+:is(.log-food__recent-list, .log-food__entry-actions) .log-food__star {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0;
+  border-color: transparent;
+  background: transparent;
+}
+:is(.log-food__recent-list, .log-food__entry-actions) .log-food__star:hover {
+  background: var(--surface-inset);
+}
+:is(.log-food__recent-list, .log-food__entry-actions) .log-food__star-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 .log-food__destination {
   display: grid;
@@ -413,8 +426,7 @@
   align-items: center;
   margin-bottom: 22px;
 }
-.log-food__count,
-.log-food__entry-source {
+.log-food__count {
   background: var(--surface-inset);
   color: var(--muted);
   border-radius: 999px;
@@ -792,11 +804,17 @@
   color: var(--muted);
 }
 .log-food__entry {
-  border-top: 1px solid var(--border);
-  padding: 16px 0;
+  /* Name and calories, then "Food details" and quiet actions on one line (U29). */
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-3) 0 var(--space-1);
   overflow-wrap: anywhere;
 }
 .log-food__entry-top {
+  grid-column: 1 / -1;
   display: flex;
   gap: 16px;
   justify-content: space-between;
@@ -807,30 +825,39 @@
 }
 .log-food__entry-top h4 {
   font-size: 0.875rem;
-  margin-bottom: 4px;
+  margin: 0 0 2px;
 }
 .log-food__entry-top p {
   font-size: var(--text-xs);
-  margin: 0 0 8px;
+  margin: 0;
   color: var(--muted);
 }
 .log-food__entry-top > strong {
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   color: var(--text-heading);
   white-space: nowrap;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 .log-food__entry-details {
+  grid-column: 1;
+  grid-row: 2;
   font-size: var(--text-xs);
-  margin-top: 4px;
+}
+/* Open, the details take the full width under the actions. */
+.log-food__entry-details[open] {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  padding-bottom: var(--space-3);
 }
 /* A 44 px tap target (padding, not flex, keeps the triangle). */
 .log-food__entry-details > summary {
   padding-block: 13px;
   line-height: 18px;
+  color: var(--muted);
 }
 .log-food__entry-details > p:first-of-type {
-  margin-top: 12px;
+  margin-top: 4px;
 }
 .log-food__entry-details dl {
   display: grid;
@@ -846,24 +873,24 @@
   flex-shrink: 0;
 }
 .log-food__entry-actions {
+  grid-column: 2;
+  grid-row: 2;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px 15px;
-  margin-top: 10px;
+  justify-content: flex-end;
+  gap: 2px;
 }
 .log-food__entry-actions button {
   border: 0;
   border-radius: 999px;
-  padding: 6px 10px;
-  background: var(--surface-inset);
+  background: transparent;
   color: var(--text);
   font-size: var(--text-xs);
   cursor: pointer;
   min-height: 44px;
-  padding-inline: 14px;
+  padding: 0 12px;
 }
 .log-food__entry-actions button:hover {
-  background: var(--accent-bg);
+  background: var(--surface-inset);
 }
 .log-food__dashboard-link {
   display: flex;
@@ -992,10 +1019,6 @@
   .log-food__preview {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .log-food__entry-top {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
   .log-food__destination h2 {
     font-size: 1.4375rem;
   }
@@ -1036,5 +1059,16 @@
   .log-food__meal-options span {
     justify-content: center;
     width: 100%;
+  }
+}
+/* Phones: the three food sources stay one even row of words; the icons go
+   first, so "Common foods" no longer breaks onto two lines (U29). */
+@media (max-width: 520px) {
+  .log-food__source-toggle button {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .log-food__source-toggle .app-icon {
+    display: none;
   }
 }

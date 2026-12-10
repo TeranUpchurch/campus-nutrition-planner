@@ -1,9 +1,9 @@
-import { formatAmount } from '@/data/foodLog'
+import { formatAmount, formatTotal } from '@/data/foodLog'
 import { PLAN_STATS, knownTotal, partlyKnown } from '@/data/plannerView'
 
-const showTotal = (summary, id) => {
-  const total = knownTotal(summary, id)
-  return total === null ? '—' : formatAmount(total)
+const showTotal = (summary, stat) => {
+  const total = knownTotal(summary, stat.id)
+  return total === null ? '—' : formatTotal(total, stat.unit)
 }
 
 /** Logged plus remaining planned foods, against the day's goals. */
@@ -19,13 +19,13 @@ export default function ProjectedDay({ projection, goals }) {
           <div key={stat.id}>
             <dt>{stat.label}</dt>
             <dd>
-              {showTotal(projection.projected, stat.id)} <small>{stat.unit}</small>
+              {showTotal(projection.projected, stat)} <small>{stat.unit}</small>
             </dd>
             <span>
               of {formatAmount(goals[stat.id])} {stat.unit}
             </span>
             <span>
-              {showTotal(projection.consumed, stat.id)} logged
+              {showTotal(projection.consumed, stat)} logged
               {partlyKnown(projection.consumed, stat.id) ? ' (known)' : ''}
             </span>
           </div>

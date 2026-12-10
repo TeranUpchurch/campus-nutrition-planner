@@ -10,10 +10,10 @@ export default function ProfileSummary({ profile }) {
     options.find((option) => option.value === value)?.label || 'Not set'
   const metrics = complete
     ? [
-        ['Age', `${formatAmount(profile.age)} years`],
+        ['Age', `${formatAmount(Number(profile.age))} years`],
         ['Sex', labelFor(SEX_OPTIONS, profile.sex)],
-        ['Height', `${formatAmount(profile.heightCm)} cm`],
-        ['Weight', `${formatAmount(profile.weightKg)} kg`],
+        ['Height', `${formatAmount(Number(profile.heightCm))} cm`],
+        ['Weight', `${formatAmount(Number(profile.weightKg))} kg`],
         ['Activity', labelFor(ACTIVITY_LEVELS, profile.activityLevel)],
         ['Weight goal', labelFor(GOAL_OPTIONS, profile.goal)],
       ]

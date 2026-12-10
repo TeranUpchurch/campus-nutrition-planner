@@ -2,7 +2,14 @@ import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import EntryDetails from '@/components/logFood/EntryDetails'
 import { formatDiningDate } from '@/data/dining'
-import { MEALS, MAIN_NUTRIENTS, formatAmount, formatCalories, validLogDate } from '@/data/foodLog'
+import {
+  MEALS,
+  MAIN_NUTRIENTS,
+  formatAmount,
+  formatCalories,
+  formatTotal,
+  validLogDate,
+} from '@/data/foodLog'
 import { useState } from 'react'
 import { shiftDay, shortDayName } from '@/data/logDay'
 import { SAVED_NAME_LIMIT, suggestedMealName } from '@/data/savedFoods'
@@ -90,7 +97,7 @@ export default function FoodJournal({
             <span>{item.label}</span>
             <strong>
               {summary.totals[item.id] !== undefined
-                ? formatAmount(summary.totals[item.id])
+                ? formatTotal(summary.totals[item.id], item.unit)
                 : dayEntries.length
                   ? '—'
                   : '0'}{' '}
@@ -217,14 +224,15 @@ export default function FoodJournal({
                     <h4>{entry.name}</h4>
                     <p>
                       {formatAmount(entry.servings)} × {entry.serving}
+                      <span className="log-food__entry-source">
+                        {' · '}
+                        {entry.source === 'common'
+                          ? 'USDA estimate'
+                          : entry.dining
+                            ? 'Campus dining'
+                            : 'Manual entry'}
+                      </span>
                     </p>
-                    <span className="log-food__entry-source">
-                      {entry.source === 'common'
-                        ? 'USDA estimate'
-                        : entry.dining
-                          ? 'Campus dining'
-                          : 'Manual entry'}
-                    </span>
                   </div>
                   <strong>
                     {entry.nutrients.calories === undefined

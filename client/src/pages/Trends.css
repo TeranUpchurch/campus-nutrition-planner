@@ -40,9 +40,6 @@
   margin: 0 0 var(--stack-gap);
   font-size: 0.9375rem;
 }
-.trends__stats {
-  margin-bottom: 0;
-}
 .trends__panel {
   padding: var(--card-pad);
   border-radius: var(--radius);

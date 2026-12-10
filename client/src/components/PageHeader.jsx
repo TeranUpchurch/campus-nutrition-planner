@@ -77,9 +77,13 @@ function PageHeader() {
   return (
     <header className="app__header">
       <div className="app__heading">
+        {/* Phones only: the navigation sits at the bottom there, so the top bar
+            carries the app's mark (U28). Wider screens have it in the side bar. */}
         <p className="app__brand">
-          {APP_NAME}
-          <span className="app__brand-dot" aria-hidden="true" />
+          <span className="app__brand-mark" aria-hidden="true">
+            <AppIcon name="leaf" size={16} />
+          </span>
+          <span className="app__brand-name">{APP_NAME}</span>
         </p>
         {/* tabIndex lets App move focus here after navigation, for screen readers. */}
         <h1 id="page-title" tabIndex={-1}>

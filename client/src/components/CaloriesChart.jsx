@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { formatAmount } from '@/data/foodLog'
+import { formatTotal } from '@/data/foodLog'
 import { fullDayName, weekdayInitial } from '@/data/logDay'
 import { niceMaximum } from '@/data/trends'
 import { formatNumber } from '@/utils/format'
@@ -72,7 +72,7 @@ export default function CaloriesChart({ days, target, summary }) {
                 ? shown.count
                   ? t('trends.caloriesUnknown')
                   : t('trends.noFood')
-                : `${formatAmount(values[active])} kcal`}
+                : `${formatTotal(values[active], 'kcal')} kcal`}
             </span>
           </div>
         )}

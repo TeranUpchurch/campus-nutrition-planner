@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import { PORTIONS, mealIsLogged, mealServiceEnd, optionTotals } from '@/data/planning'
 import { PLAN_STATS, mealStatusLabel } from '@/data/plannerView'
-import { formatAmount } from '@/data/foodLog'
+import { formatTotal } from '@/data/foodLog'
 import { mealTimeLabel } from '@/data/mealTimes'
 import { ROUTES } from '@/utils/navigation'
 import MealReviewForm from './MealReviewForm'
@@ -75,7 +75,9 @@ export default function PlannedMeal({ meal, planner, minute }) {
       <div className="planner-meal__nutrition" aria-label={'Known nutrition for ' + meal.name}>
         {PLAN_STATS.map((stat) => (
           <span key={stat.id}>
-            {nutrition.knownCounts[stat.id] ? formatAmount(nutrition.totals[stat.id]) : '—'}{' '}
+            {nutrition.knownCounts[stat.id]
+              ? formatTotal(nutrition.totals[stat.id], stat.unit)
+              : '—'}{' '}
             {stat.unit}
             {stat.id === 'protein'
               ? ' protein'

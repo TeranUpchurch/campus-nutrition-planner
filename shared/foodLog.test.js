@@ -6,6 +6,7 @@ import {
   mealForMinute,
   quickAddEntry,
   validateFoodEntry,
+  formatTotal,
 } from './foodLog.js'
 
 const at = (hours, minutes = 0) => hours * 60 + minutes
@@ -99,4 +100,13 @@ test('calories show as whole numbers', async () => {
   assert.equal(formatCalories(122.22), '122')
   assert.equal(formatCalories(1536.8), '1,537')
   assert.equal(formatCalories(undefined), '0')
+})
+
+test('totals show whole calories and only meaningful decimals (U30)', () => {
+  assert.equal(formatTotal(647.16, 'kcal'), '647')
+  assert.equal(formatTotal(2124.6, 'kcal'), '2,125')
+  assert.equal(formatTotal(110.13, 'g'), '110.1')
+  assert.equal(formatTotal(20, 'g'), '20')
+  assert.equal(formatTotal(0.9324, 'g'), '0.93')
+  assert.equal(formatTotal(1.5, 'mg'), '1.5')
 })

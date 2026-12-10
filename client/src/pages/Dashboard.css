@@ -14,7 +14,14 @@
   /* Fills the row: the water card no longer leaves half of it empty (U23). */
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: var(--page-gap);
-  align-items: start;
+  align-items: stretch;
+}
+/* Same height as the day card: the water controls sit centred under the
+   heading instead of leaving a ragged gap below the card (U27). */
+.dashboard__day-row > .water {
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  padding: var(--card-pad);
 }
 @media (max-width: 700px) {
   .dashboard__day-row {
@@ -156,8 +163,13 @@
 .dashboard__meals {
   display: grid;
 }
+.dashboard__browse-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
 .dashboard__browse {
-  margin-top: 13px;
   display: flex;
   align-items: center;
   justify-content: space-between;
