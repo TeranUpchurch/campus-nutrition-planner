@@ -90,3 +90,10 @@
 .meal-card__empty {
   color: var(--muted);
 }
+/* The narrowest phones (320 px): the meal's icon gives its room to the food
+   list, which otherwise wraps a word per line (phase J). */
+@media (max-width: 380px) {
+  .meal-card__icon {
+    display: none;
+  }
+}

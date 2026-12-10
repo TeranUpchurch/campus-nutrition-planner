@@ -32,6 +32,11 @@
   .day-nav input {
     padding-inline: 8px;
   }
+  /* Phones open the date picker on a tap anywhere in the field, so the
+     calendar icon gives its width back to the date (phase J). */
+  .day-nav input::-webkit-calendar-picker-indicator {
+    display: none;
+  }
   .day-nav__row {
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     gap: 4px;
