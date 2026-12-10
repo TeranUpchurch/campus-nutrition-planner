@@ -14,7 +14,7 @@
   left: -44px;
   right: 0;
   border-top: 1px solid var(--border);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   line-height: 0;
   color: var(--muted);
 }
@@ -32,7 +32,7 @@
   left: 0;
   bottom: 4px;
   padding: 0 4px;
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   color: var(--text);
   background: var(--surface);
   border-radius: 4px;
@@ -63,15 +63,21 @@
 }
 .calories-chart__bar {
   display: block;
-  width: min(100%, 28px);
+  width: min(72%, 36px);
   min-height: 2px;
-  border-radius: 4px 4px 0 0;
+  border-radius: 6px 6px 2px 2px;
   background: var(--accent);
+  transition:
+    height var(--motion-slow) var(--ease-out),
+    background-color var(--motion-fast) ease;
+}
+.calories-chart__bars li.is-active .calories-chart__bar {
+  background: var(--accent-hover);
 }
 .calories-chart__axis {
   margin-left: 44px;
   padding-top: 6px;
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   color: var(--muted);
   text-align: center;
   white-space: nowrap;

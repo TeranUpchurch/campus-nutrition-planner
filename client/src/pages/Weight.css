@@ -66,8 +66,10 @@
 }
 .weight__units button[aria-pressed='true'],
 .weight__range button[aria-pressed='true'] {
-  color: var(--on-primary);
-  background: var(--primary);
+  color: var(--text-heading);
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: var(--shadow);
 }
 .weight__save,
 .weight__profile button {

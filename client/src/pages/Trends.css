@@ -28,8 +28,10 @@
   cursor: pointer;
 }
 .trends__range button[aria-pressed='true'] {
-  color: var(--on-primary);
-  background: var(--primary);
+  color: var(--text-heading);
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: var(--shadow);
 }
 .trends__logged {
   margin: 0;

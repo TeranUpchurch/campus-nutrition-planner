@@ -22,12 +22,14 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--muted);
 }
+/* The trend is the series that matters; it carries the accent (phase G). */
 .weight-chart__key--line {
   width: 16px;
   height: 2px;
-  background: var(--text-heading);
+  border-radius: 1px;
+  background: var(--accent);
 }
 .weight-chart__plot {
   position: relative;
@@ -40,7 +42,7 @@
   left: -44px;
   right: 0;
   border-top: 1px solid var(--border);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   line-height: 0;
   color: var(--muted);
 }
@@ -54,7 +56,7 @@
 }
 .weight-chart__plot polyline {
   fill: none;
-  stroke: var(--text-heading);
+  stroke: var(--accent);
   stroke-width: 2;
   stroke-linejoin: round;
   stroke-linecap: round;
@@ -86,13 +88,13 @@
   height: 8px;
   transform: translate(-50%, 50%);
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--muted);
   box-shadow: 0 0 0 2px var(--surface);
 }
 .weight-chart__axis {
   margin-left: 44px;
   padding-top: 6px;
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   color: var(--muted);
   text-align: center;
   white-space: nowrap;
