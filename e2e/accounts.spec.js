@@ -3,7 +3,15 @@
 // test uses new email addresses and its own client address, so tests never share
 // accounts or rate limits.
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, VALID_PROFILE, addDays, campusInstant, campusToday } from './fixtures.js'
+import {
+  test,
+  expect,
+  VALID_PROFILE,
+  addDays,
+  campusInstant,
+  campusToday,
+  settled,
+} from './fixtures.js'
 
 const PASSWORD = 'plum orchard lantern 42'
 const uniqueEmail = (label) =>
@@ -389,6 +397,7 @@ test.describe('Accounts', () => {
     await page.goto('/login')
     await signIn(page, uniqueEmail('axe'), 'not the right password')
     await expect(page.getByRole('alert')).toBeVisible()
+    await settled(page)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(violations).toEqual([])
   })
@@ -398,6 +407,7 @@ test.describe('Accounts', () => {
     await page.goto('/signup')
     await fillSignUp(page, { email: uniqueEmail('axe2'), confirm: 'does not match at all' })
     await expect(page.getByText('Your passwords do not match.')).toBeVisible()
+    await settled(page)
     const { violations } = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze()
     expect(violations).toEqual([])
   })
@@ -465,6 +475,7 @@ test.describe('Account controls on Profile (plan task S7)', () => {
     await expect(account.getByLabel('Current password')).toBeFocused()
     // Chrome only: Playwright's Firefox crashes during axe scans of password forms.
     if (browserName === 'chromium') {
+      await settled(page)
       const axe = await new AxeBuilder({ page })
         .include('.profile__account')
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
@@ -593,6 +604,7 @@ test.describe('Signing out on a shared computer (plan task S17)', () => {
     await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click()
     const dialog = page.getByRole('dialog', { name: 'Sign out?' })
     await expect(dialog).toBeVisible()
+    await settled(page)
     const axe = await new AxeBuilder({ page })
       .include('.sign-out-dialog')
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
