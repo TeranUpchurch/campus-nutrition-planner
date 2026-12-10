@@ -1,0 +1,184 @@
+/* Calories ring plus macro bars in one card (UX plan U27). */
+.nutrition-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--card-pad);
+  padding: var(--card-pad);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.nutrition-summary h2 {
+  margin: 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text);
+}
+.nutrition-summary__hero {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.nutrition-summary__ring {
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+}
+.nutrition-summary__ring-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.nutrition-summary__ring-svg circle {
+  fill: none;
+  stroke-width: 10;
+}
+.nutrition-summary__ring-track {
+  stroke: var(--track);
+}
+.nutrition-summary__ring-fill {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+.nutrition-summary__hero-text {
+  min-width: 0;
+}
+.nutrition-summary__hero-value {
+  margin: var(--space-1) 0 var(--space-1);
+  color: var(--text-heading);
+  font-size: 2.5rem;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.nutrition-summary__hero-value > span {
+  margin-left: 6px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.nutrition-summary__hero-goal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.nutrition-summary__percent {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent-strong);
+  font-size: var(--text-xs);
+}
+.nutrition-summary__macros {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-5);
+  min-width: 0;
+  padding-left: var(--card-pad);
+  border-left: 1px solid var(--border-subtle);
+}
+.nutrition-summary__macro {
+  --macro-color: var(--lavender-strong);
+  min-width: 0;
+}
+.nutrition-summary__macro--carbs {
+  --macro-color: var(--beige-strong);
+}
+.nutrition-summary__macro--fat {
+  --macro-color: var(--tosca-strong);
+}
+.nutrition-summary__macro h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.nutrition-summary__macro h2::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--macro-color);
+}
+.nutrition-summary__macro-value {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--text-heading);
+  font-size: 1.5rem;
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.nutrition-summary__macro-value > span {
+  font-size: 0.8125rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.nutrition-summary__bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.nutrition-summary__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--macro-color);
+  transition: width 0.6s ease;
+}
+.nutrition-summary__macro-goal {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .nutrition-summary__ring-fill,
+  .nutrition-summary__bar span {
+    transition: none;
+  }
+}
+/* Tablets and phones: calories on top, the three macros in a row beneath. */
+@media (max-width: 900px) {
+  .nutrition-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nutrition-summary__macros {
+    padding: var(--card-pad) 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--border-subtle);
+  }
+}
+@media (max-width: 480px) {
+  .nutrition-summary__ring {
+    width: 104px;
+    height: 104px;
+  }
+  .nutrition-summary__hero {
+    gap: var(--space-4);
+  }
+  .nutrition-summary__hero-value {
+    font-size: 2.125rem;
+  }
+  .nutrition-summary__macros {
+    gap: var(--space-3);
+  }
+  .nutrition-summary__macro-value {
+    font-size: 1.25rem;
+  }
+}

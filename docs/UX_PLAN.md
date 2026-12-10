@@ -214,6 +214,30 @@ Not done: converting every remaining one-off value in older component CSS to
 the tokens. That's a large change with little visible gain; convert a file when
 it's next edited.
 
+### Phase 2f: visual polish (2026-12-09)
+
+Owner: "continue making the site look better and arranging things more nicely
+... up to modern top tier standards". Audit of every page at 375 and 1280 px,
+light and dark, with three foods logged, compared with how leading trackers
+(MacroFactor, MyFitnessPal, Cronometer, Lifesum) present a day: one summary
+with calories as the headline and macros beside it, a diary of compact rows
+where actions stay quiet, whole calories, and a native-style top bar on phones.
+
+| #   | Where              | Problem                                                                                                                                     | Fix                                                                                                                       |
+| --- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| U27 | Home, Trends       | Calories and macros were four equal cards (two rows on phones); no headline number. The Water card left a ragged gap beside the day picker. | One summary card: calories with a ring, macros as bars beside it (below on phones). Water matches the day card's height.  |
+| U28 | Every page, phones | The three header buttons floated on their own row under the title; phones had no app mark.                                                  | Top bar: app mark on the left, buttons on the right, then the title. Wider screens drop the repeated app name (side bar). |
+| U29 | Log                | Recent foods were bordered boxes with three stacked buttons; each diary entry was about 200 px with pill buttons and a source badge.        | Recent foods and diary entries are rows with dividers; actions are quiet text buttons and an icon-only star.              |
+| U30 | Home, Log, Plan    | Totals showed "647.16 kcal" and "110.13 g", against the app's own rule of whole calories.                                                   | One formatter: whole calories, one decimal from 10 g, two below ("0.93 g").                                               |
+| U31 | Dining, laptops    | Hours sat in the left column ahead of the menu; filters took three rows.                                                                    | Menu on the left as the main column, hours and notes on the right; search beside the dietary label.                       |
+
+Also: target numbers on Profile get thousands separators ("1,000 mg"), and the
+Home profile summary shows age, height and weight for profiles stored as text.
+
+Not done: showing the calorie summary above Water on phones. Doing it with CSS
+order would make keyboard focus jump down and back up; it needs a layout change
+to the Home markup, best decided after the student round.
+
 ### Phase 3: check with students
 
 Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or

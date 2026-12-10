@@ -12,7 +12,7 @@ export default function StarToggle({ entry, starred, onToggle }) {
     >
       <AppIcon name="star" size={16} />
       {/* The same word either way: the pressed state says whether it is a favorite. */}
-      {t('saved.favorite')}
+      <span className="log-food__star-label">{t('saved.favorite')}</span>
       <span className="log-food__sr-only"> ({entry.name})</span>
     </button>
   )

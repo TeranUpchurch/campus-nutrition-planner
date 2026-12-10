@@ -4,7 +4,7 @@ import AppIcon from '@/components/AppIcon'
 import DayNavigator from '@/components/DayNavigator'
 import WaterTracker from '@/components/WaterTracker'
 import MealCard from '@/components/MealCard'
-import NutritionStat from '@/components/NutritionStat'
+import NutritionSummary from '@/components/NutritionSummary'
 import MicronutrientSection from '@/components/MicronutrientSection'
 import ProfileSummary from '@/components/ProfileSummary'
 import GetStarted from '@/components/GetStarted'
@@ -139,11 +139,7 @@ function Dashboard() {
       )}
       {/* The totals, their note and where to go next, as one block (U23). */}
       <div className="dashboard__totals">
-        <section className="dashboard__stats" aria-label="Daily calories and macronutrients">
-          {macroItems.map((item) => (
-            <NutritionStat key={item.id} item={item} />
-          ))}
-        </section>
+        <NutritionSummary items={macroItems} label="Daily calories and macronutrients" />
         <div className="dashboard__totals-footer">
           {dayEntries.length > 0 && (
             <p className="dashboard__intake-note">
@@ -190,14 +186,16 @@ function Dashboard() {
               />
             ))}
           </div>
-          <Link to={ROUTES.MEAL_PLAN} className="dashboard__browse">
-            <span>View meal plan</span>
-            <AppIcon name="arrow" size={18} />
-          </Link>
-          <Link to={ROUTES.DINING} className="dashboard__browse">
-            <span>Find something on campus</span>
-            <AppIcon name="arrow" size={18} />
-          </Link>
+          <div className="dashboard__browse-row">
+            <Link to={ROUTES.MEAL_PLAN} className="dashboard__browse">
+              <span>View meal plan</span>
+              <AppIcon name="arrow" size={18} />
+            </Link>
+            <Link to={ROUTES.DINING} className="dashboard__browse">
+              <span>Find something on campus</span>
+              <AppIcon name="arrow" size={18} />
+            </Link>
+          </div>
         </section>
       </div>
       {/* Once Get started is done; until then it asks for the same details (U3). */}
