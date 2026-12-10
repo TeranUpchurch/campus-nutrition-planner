@@ -23,6 +23,7 @@ const PAGES = [
   ['trends', ROUTES.TRENDS],
   ['help', ROUTES.HELP],
   ['about', ROUTES.ABOUT],
+  ['privacy', ROUTES.PRIVACY],
 ]
 
 export const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)

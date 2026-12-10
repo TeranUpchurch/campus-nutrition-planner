@@ -22,6 +22,7 @@ const PAGES = [
   // Help and About (plan tasks Q8, Q15).
   { path: '/help', heading: 'Help' },
   { path: '/about', heading: 'About' },
+  { path: '/privacy', heading: 'Privacy' },
   { path: '/login', heading: 'Welcome back.' },
   { path: '/signup', heading: 'A fresh start.' },
 ]

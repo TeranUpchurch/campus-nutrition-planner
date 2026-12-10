@@ -50,6 +50,10 @@ const PAGE_INFO = {
     title: t('page.help.title'),
     description: t('page.help.description'),
   },
+  [ROUTES.PRIVACY]: {
+    title: t('page.privacy.title'),
+    description: t('page.privacy.description'),
+  },
 }
 
 function PageHeader() {
