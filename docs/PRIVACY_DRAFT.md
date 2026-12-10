@@ -3,7 +3,8 @@
 **Status:** draft for the owner's review (plan task Q8). It is not linked from
 the app and is not legal advice. Before it ships as `/privacy`, the owner (and,
 if possible, someone who knows student-privacy rules) should check it. Items
-marked **[owner]** need a decision or a fact only the owner has.
+marked **[owner]** needed a decision or a fact only the owner has; all were
+filled in on 2026-12-10. **Effective:** is set to the date `/privacy` goes live.
 
 Every statement below was checked against the code on 2026-12-09; the file and
 setting behind each one is noted in the margin comments so it can be re-checked
@@ -46,7 +47,7 @@ We keep:
 
 ### Syncing between your devices
 
-**[owner]** This section applies once sync is turned on (`SYNC_ENABLED`).
+<!-- Publish this section only once sync is turned on (SYNC_ENABLED). -->
 
 When you are signed in, the entries you make are saved to your account so they
 show up on your other devices: your profile, food log, exercise, saved foods,
@@ -77,14 +78,27 @@ answer. They only run when you use them:
 
 <!-- services/claudeFoodEstimator.js; shared/planner.js aiPlanningContext -->
 
-**[owner]** Link to Anthropic's commercial terms or privacy policy, and
-whether the API account has zero data retention.
+Anthropic handles this under its
+[Commercial Terms](https://www.anthropic.com/legal/commercial-terms) and
+[Privacy Policy](https://www.anthropic.com/legal/privacy). It does not use what
+the app sends to train its models, and it deletes it within **30 days**
+(longer only if its safety systems flag a request as breaking its usage
+policy, up to 2 years).
+
+<!-- Checked 2026-12-10: privacy.anthropic.com "How long do you store my
+organization's data?" and the API data-retention docs. The app uses
+claude-haiku-5-5 and claude-sonnet-5-5, not "Covered Models"; no zero data
+retention agreement. Re-check if the models change. -->
 
 ### Other services the app uses
 
 - **Hosting:** the website is served by Netlify, the server runs on Render, and
-  account data is stored in MongoDB Atlas. **[owner]** confirm the regions
-  (the server is in Oregon, US).
+  account data is stored in MongoDB Atlas. The server and the database both
+  run in Oregon, US.
+
+<!-- Checked 2026-12-10 in the dashboards: Render service region Oregon;
+Atlas cluster AWS / Oregon (us-west-2), free tier, backups off. -->
+
 - **Dining menus** come from each school's public dining website. Our server
   fetches them; your information is not sent.
 - **Barcode lookups** send only the barcode number to Open Food Facts, from our
@@ -104,7 +118,10 @@ into it and is not kept between restarts.
 
 <!-- middleware/requestLog.js -->
 
-**[owner]** How long Render keeps logs on your plan.
+Our host keeps these logs for **7 days**, then deletes them.
+
+<!-- Render Hobby workspace: 7-day log retention (render.com/docs/logging),
+checked 2026-12-10. Changes if the plan is upgraded (Pro: 14 days). -->
 
 ### Your choices
 
@@ -132,10 +149,12 @@ profile age is under 18.
 ### Health information
 
 Nutrition targets are general estimates from public guidelines (US Dietary
-Reference Intakes), not medical advice. **[owner]** Whether to add a campus
-health-services link here.
+Reference Intakes), not medical advice. If food, weight or exercise worries
+you, your campus health or counseling service can help.
 
 ### Changes
 
-**[owner]** Date this policy takes effect, and how students will hear about
-changes.
+**Effective:** PUBLISH_DATE.
+
+If this page changes, the date above changes with it, and any change to what
+we collect or share is also noted in the app.
