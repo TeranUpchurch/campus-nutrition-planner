@@ -169,6 +169,51 @@ could not be checked; dining's own error message names the problem.
 
 Not done: a full offline mode (service worker, issue 46) stays parked.
 
+### Phase 2e: spacing (2026-12-09)
+
+Owner: "blocks are weirdly spaced and unintuitive". Audit at 375 and 1280 px,
+plus a measurement of the gaps between every page's top-level blocks: they
+ran 0, 12, 14, 16, 20, 22 and 24 px, because each block set its own margins
+and the CSS used about 30 different spacing values.
+
+Guidance used: an 8-point scale (Material Design's 8 dp baseline grid), 16 px
+phone margins and 16-24 px card padding (common across design systems),
+smaller gaps inside a group than between groups (proximity), and the food
+diary pattern of MyFitnessPal and Cronometer: one vertical record, lists as
+rows with dividers rather than many floating boxes.
+
+**The rule now:** three spacing roles in `styles/index.css`. Use them, not
+one-off pixels:
+
+| Token         | Phone (≤700 px) | Wider | Use                                          |
+| ------------- | --------------- | ----- | -------------------------------------------- |
+| `--page-gap`  | 16 px           | 24 px | between a page's top-level blocks            |
+| `--card-pad`  | 20 px           | 24 px | inside a card                                |
+| `--stack-gap` | 12 px           | 12 px | heading to content; a block and its own note |
+
+Pages (Dashboard, Dining, Log, Meal Plan, Profile, Trends, Weight) lay out
+their top-level blocks with `gap: var(--page-gap)` in `page-theme.css`; their
+children carry no vertical margins.
+
+| #   | Where        | Problem                                                                                                                               |
+| --- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| U22 | Every page   | Gaps between blocks ran 0-24 px with no pattern (Log: the meal panel touched the card below it).                                      |
+| U23 | Home         | Totals note and two links stacked loosely (about 40 px apart); on laptops the Water card left half a row empty.                       |
+| U24 | Home, Trends | Four vitamin/mineral groups were four tall cards (about 85 px each) for one line of text.                                             |
+| U25 | Profile      | Form headings sat on the card's top edge, offset from the content; on laptops Lifestyle sat a double gap below Body metrics.          |
+| U26 | Dining       | "Reload menu" text indented 12 px; 56 px before the hours card (a leftover margin); cards ending in a disclosure looked bottom-heavy. |
+
+Fixes: the page rhythm (U22); totals, note and links as one block with the
+links on the note's line, day and water filling the row (U23); one card of
+rows with dividers, two columns on wide screens, flat inside Trends' card
+(U24); headings inside the padding, first row sized to its card (U25); the
+button flush with the text, last margins removed, less padding under a final
+disclosure (U26).
+
+Not done: converting every remaining one-off value in older component CSS to
+the tokens. That's a large change with little visible gain; convert a file when
+it's next edited.
+
 ### Phase 3: check with students
 
 Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or

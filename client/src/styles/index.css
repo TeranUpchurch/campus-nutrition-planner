@@ -60,6 +60,14 @@
   --space-5: 1.25rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  /* Spacing roles (docs/UX_PLAN.md, phase 2e). Use these, not one-off pixels:
+     --page-gap   between a page's top-level blocks (cards, sections);
+     --card-pad   inside a card;
+     --stack-gap  between related items inside a block (heading and its
+                  content, a list and its note). Phones get tighter values. */
+  --page-gap: var(--space-6);
+  --card-pad: var(--space-6);
+  --stack-gap: var(--space-3);
   font-family: var(--sans);
   font-size: 1rem;
   line-height: 1.5;
@@ -244,4 +252,11 @@ h1[tabindex='-1']:focus {
   gap: 8px 16px;
   padding: 0;
   list-style: none;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --page-gap: var(--space-4);
+    --card-pad: var(--space-5);
+  }
 }

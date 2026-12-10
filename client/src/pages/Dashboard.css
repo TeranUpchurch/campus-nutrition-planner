@@ -11,10 +11,10 @@
 /* The day shown (plan task M3) and its water (M8), side by side on wide screens. */
 .dashboard__day-row {
   display: grid;
-  grid-template-columns: minmax(0, 440px) minmax(0, 300px);
-  gap: 16px;
+  /* Fills the row: the water card no longer leaves half of it empty (U23). */
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: var(--page-gap);
   align-items: start;
-  margin-bottom: 16px;
 }
 @media (max-width: 700px) {
   .dashboard__day-row {
@@ -55,8 +55,7 @@
 .dashboard__main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
-  margin-bottom: 22px;
+  gap: var(--page-gap);
 }
 /* The meal list uses the full width on wide screens: two meals per row. */
 @media (min-width: 1051px) {
@@ -66,13 +65,22 @@
     column-gap: 24px;
   }
 }
-/* "Your targets" and trends, right under the totals they explain (U2). */
+/* "Your targets" and trends, right under the totals they explain (U2, U23). */
+.dashboard__totals {
+  display: grid;
+  gap: var(--stack-gap);
+}
+.dashboard__totals-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+}
 .dashboard__totals-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 20px;
-  justify-content: flex-end;
-  margin: -8px 0 22px;
+  gap: 0 var(--space-5);
+  margin-left: auto;
   font-size: 0.875rem;
 }
 .dashboard__totals-links a {
@@ -83,8 +91,7 @@
   color: var(--text-heading);
 }
 .dashboard__profile {
-  padding: 22px 24px;
-  margin-bottom: 22px;
+  padding: var(--card-pad);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -114,7 +121,7 @@
   min-width: 0;
   background: var(--surface);
   border-radius: var(--radius);
-  padding: 24px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow);
 }
 .dashboard__panel-heading {
@@ -166,14 +173,14 @@
   background: var(--accent-bg);
 }
 .dashboard__micros {
-  margin-top: 26px;
+  min-width: 0;
 }
 .dashboard__micros-heading {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 14px;
+  gap: var(--stack-gap);
+  margin-bottom: var(--stack-gap);
 }
 .dashboard__micros-heading h2 {
   margin: 0 0 4px;
@@ -185,28 +192,21 @@
   font-size: var(--text-xs);
   color: var(--muted);
 }
-@media (max-width: 1050px) {
-  .dashboard__meal-panel {
-    padding: 20px;
-  }
-}
 @media (max-width: 850px) {
   .dashboard__profile-metrics {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 @media (max-width: 500px) {
-  .dashboard__profile {
-    padding: 20px;
-  }
   .dashboard__profile-metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .dashboard__intake-note {
+  flex: 1 1 16rem;
   font-size: 0.75rem;
   color: var(--muted);
-  margin: -8px 0 22px;
+  margin: 0;
 }
 /* The day's private note (plan task M9), with a link to change it. */
 .dashboard__note {

@@ -1,7 +1,7 @@
 /* The nutrition report (plan task M6). */
 .trends {
   display: grid;
-  gap: 22px;
+  gap: var(--page-gap);
 }
 .trends__toolbar {
   display: flex;
@@ -37,14 +37,14 @@
   color: var(--muted);
 }
 .trends__heading {
-  margin: 0 0 12px;
+  margin: 0 0 var(--stack-gap);
   font-size: 0.9375rem;
 }
 .trends__stats {
   margin-bottom: 0;
 }
 .trends__panel {
-  padding: 22px 24px;
+  padding: var(--card-pad);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -151,9 +151,4 @@
   background: var(--primary);
   text-decoration: none;
   font-size: 0.8125rem;
-}
-@media (max-width: 700px) {
-  .trends__panel {
-    padding: 18px 16px;
-  }
 }
