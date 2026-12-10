@@ -465,30 +465,6 @@
     margin-top: 0;
   }
 }
-@media (max-width: 400px) {
-  /* Smallest phones: a round icon button like its neighbours; the label stays
-     available to screen readers (issue 19). */
-  .app__food-search {
-    flex: none;
-    justify-content: center;
-    width: 46px;
-    min-height: 46px;
-    height: 46px;
-    padding: 0;
-    color: var(--text-heading);
-  }
-  .app__food-search-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .app__search-arrow {
-    display: none;
-  }
-}
 /* Two target tiles per row until the screen is very narrow (UX_PLAN U11). */
 @media (max-width: 360px) {
   .app__workspace .profile__preview-list {

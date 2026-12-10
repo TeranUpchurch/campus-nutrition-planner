@@ -21,6 +21,9 @@ const en = {
   'nav.log': 'Log Food',
   'nav.log.short': 'Log',
   'nav.profile': 'Profile',
+  'nav.schedule': 'Schedule',
+  'nav.weight': 'Weight',
+  'nav.more': 'More',
 
   'page.dashboard.title': 'Dashboard',
   'page.dashboard.description': 'Your meals and daily nutrition, at a glance.',

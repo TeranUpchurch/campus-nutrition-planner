@@ -181,3 +181,29 @@ test('unknown routes show a not-found page inside the app', async ({ page }) => 
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
   await expect(page.locator('head meta[name="robots"]')).toHaveCount(0)
 })
+
+test('laptops get a labelled side bar with the secondary pages and the theme switch', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  const more = page.getByRole('navigation', { name: 'More pages' })
+  await expect(more.getByRole('link', { name: 'Schedule' })).toBeVisible()
+  await expect(more.getByRole('link', { name: 'Trends' })).toBeVisible()
+  await expect(more.getByRole('link', { name: 'Weight' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByText('Log Food')).toBeVisible()
+  // One theme switch, in the side bar, not the header.
+  await expect(page.getByLabel('Color theme')).toHaveCount(1)
+  await expect(page.locator('.navbar').getByLabel('Color theme')).toBeVisible()
+  await more.getByRole('link', { name: 'Trends' }).click()
+  await expect(page).toHaveURL(/\/trends$/)
+  await expect(more.getByRole('link', { name: 'Trends' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('phones keep the five-tab bar and the theme switch in the top bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'More pages' })).toBeHidden()
+  await expect(page.getByLabel('Color theme')).toHaveCount(1)
+  await expect(page.locator('.app__header').getByLabel('Color theme')).toBeVisible()
+})

@@ -51,7 +51,19 @@
   /* Minimum size of anything you can tap (see styles/tap-targets.css). */
   --tap-target: 44px;
   --control-radius: 12px;
-  --shadow: 0 4px 20px rgb(32 31 35 / 3%);
+  /* Elevation (docs/REDESIGN_PLAN.md, phase A): cards get a hairline ring plus a
+     soft lift instead of a border, so no layout shifts; floating things (tab
+     bar, menus, toasts) get the stronger shadow. */
+  --shadow:
+    0 0 0 1px rgb(32 31 35 / 4.5%), 0 1px 2px rgb(32 31 35 / 4%), 0 6px 20px -8px rgb(32 31 35 / 8%);
+  --shadow-float: 0 0 0 1px rgb(32 31 35 / 6%), 0 12px 32px -8px rgb(32 31 35 / 22%);
+  --sidebar-width: 248px;
+  /* Motion: short and purposeful; every animation is switched off under
+     prefers-reduced-motion (see the end of this file). */
+  --motion-fast: 160ms;
+  --motion: 260ms;
+  --motion-slow: 600ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --max-width: 1320px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -75,6 +87,8 @@
   background: var(--bg);
   color-scheme: light;
   text-rendering: optimizeLegibility;
+  /* Tabular figures: totals don't jitter as they change, and columns of numbers line up. */
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -121,7 +135,9 @@
   --meal-text: #c3e7c0;
   --meal-border: #91bb98;
   --selection: #466c50;
-  --shadow: 0 4px 20px rgb(0 0 0 / 12%);
+  --shadow:
+    0 0 0 1px rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 20%), 0 8px 24px -10px rgb(0 0 0 / 40%);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 8%), 0 14px 36px -8px rgb(0 0 0 / 55%);
   color-scheme: dark;
 }
 *,
@@ -258,5 +274,23 @@ h1[tabindex='-1']:focus {
   :root {
     --page-gap: var(--space-4);
     --card-pad: var(--space-5);
+  }
+}
+
+/* Page changes cross-fade with the browser's own View Transitions (navigation
+   links opt in with `viewTransition`). The side bar and tab bar stay put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--motion);
+  animation-timing-function: var(--ease-out);
+}
+.navbar {
+  view-transition-name: navbar;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
   }
 }

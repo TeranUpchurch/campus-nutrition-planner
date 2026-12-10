@@ -76,6 +76,19 @@ function AppIcon({ name, size = 22, className = '' }) {
     grain: (
       <path d="M12 21V4m0 6c-5 0-6-3-6-6 4 0 6 2 6 6Zm0 6c-5 0-6-3-6-6 4 0 6 2 6 6Zm0-3c5 0 6-3 6-6-4 0-6 2-6 6Zm0 6c5 0 6-3 6-6-4 0-6 2-6 6Z" />
     ),
+    trends: <path d="M3 3v18h18M7 15l4-4 3 3 6-7" />,
+    weight: (
+      <>
+        <rect x="3" y="4" width="18" height="17" rx="4" />
+        <path d="M8.5 10a3.5 3.5 0 0 1 7 0M12 10l1.5-2" />
+      </>
+    ),
+    help: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01" />
+      </>
+    ),
     drop: <path d="M12 3S5 11 5 16a7 7 0 0 0 14 0c0-5-7-13-7-13Z" />,
     leaf: (
       <>
