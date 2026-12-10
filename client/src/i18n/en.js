@@ -57,6 +57,7 @@ const en = {
   'notFound.lead': 'The link may be mistyped or out of date.',
   'notFound.dashboardLink': 'Go to Today',
   'notFound.rest': 'or choose a page from the navigation.',
+  'notFound.places': 'Main pages',
 
   // components/ToastProvider.jsx
   'toast.undo': 'Undo',

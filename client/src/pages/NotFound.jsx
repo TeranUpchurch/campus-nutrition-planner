@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { Link } from 'react-router-dom'
-import { ROUTES } from '@/utils/navigation'
+import AppIcon from '@/components/AppIcon'
+import { NAV_LINKS, ROUTES } from '@/utils/navigation'
 import './NotFound.css'
 import { t } from '@/i18n'
 
@@ -27,6 +28,16 @@ function NotFound() {
         {t('notFound.lead')} <Link to={ROUTES.DASHBOARD}>{t('notFound.dashboardLink')}</Link>{' '}
         {t('notFound.rest')}
       </p>
+      {/* The main pages as large targets, so a dead link is one tap from
+          somewhere useful (docs/REDESIGN_PLAN.md, phase H). */}
+      <nav className="not-found__places" aria-label={t('notFound.places')}>
+        {NAV_LINKS.map((link) => (
+          <Link key={link.to} to={link.to}>
+            <AppIcon name={link.icon} size={20} />
+            {link.label}
+          </Link>
+        ))}
+      </nav>
     </main>
   )
 }

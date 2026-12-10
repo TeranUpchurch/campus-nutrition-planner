@@ -85,7 +85,12 @@ function PageHeader() {
           <span className="app__brand-mark" aria-hidden="true">
             <AppIcon name="leaf" size={16} />
           </span>
-          <span className="app__brand-name">{APP_NAME}</span>
+          {/* The short name, as in the side bar, so it fits beside the header
+              buttons on phones; the full name stays for screen readers. */}
+          <span className="app__brand-name" aria-hidden="true">
+            Campus Nutrition
+          </span>
+          <span className="sr-only">{APP_NAME}</span>
         </p>
         {/* tabIndex lets App move focus here after navigation, for screen readers. */}
         <h1 id="page-title" tabIndex={-1}>
