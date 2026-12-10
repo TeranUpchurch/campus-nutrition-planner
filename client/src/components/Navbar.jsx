@@ -51,7 +51,7 @@ function Navbar() {
           ))}
         </nav>
         {/* Laptops and tablets only; phones reach these from the pages themselves. */}
-        <nav className="navbar__more" aria-label="More pages">
+        <nav className="navbar__more" aria-label="Secondary">
           <p className="navbar__group" aria-hidden="true">
             {t('nav.more')}
           </p>

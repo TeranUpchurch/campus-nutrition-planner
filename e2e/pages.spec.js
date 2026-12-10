@@ -187,7 +187,7 @@ test('laptops get a labelled side bar with the secondary pages and the theme swi
 }) => {
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.goto('/')
-  const more = page.getByRole('navigation', { name: 'More pages' })
+  const more = page.getByRole('navigation', { name: 'Secondary' })
   await expect(more.getByRole('link', { name: 'Schedule' })).toBeVisible()
   await expect(more.getByRole('link', { name: 'Trends' })).toBeVisible()
   await expect(more.getByRole('link', { name: 'Weight' })).toBeVisible()
@@ -203,7 +203,7 @@ test('laptops get a labelled side bar with the secondary pages and the theme swi
 test('phones keep the five-tab bar and the theme switch in the top bar', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
-  await expect(page.getByRole('navigation', { name: 'More pages' })).toBeHidden()
+  await expect(page.getByRole('navigation', { name: 'Secondary' })).toBeHidden()
   await expect(page.getByLabel('Color theme')).toHaveCount(1)
   await expect(page.locator('.app__header').getByLabel('Color theme')).toBeVisible()
 })
