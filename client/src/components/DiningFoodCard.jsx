@@ -3,8 +3,9 @@ import { useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { useDiningFood } from '@/hooks/useDiningFood'
 
+// Calories sit under the name, like a menu line; the three macros follow in one
+// row (docs/REDESIGN_PLAN.md, phase D).
 const SUMMARY_NUTRIENTS = [
-  { id: 'calories', label: 'Calories', unit: 'kcal' },
   { id: 'proteinContent', label: 'Protein', unit: 'g' },
   { id: 'carbohydrateContent', label: 'Carbs', unit: 'g' },
   { id: 'fatContent', label: 'Fat', unit: 'g' },
@@ -15,13 +16,28 @@ function DiningFoodCard({ item: preview, location, logTo }) {
   const { food: item, loading, error, retry } = useDiningFood(preview, location, open)
   const serving = item.nutrition.find((nutrient) => nutrient.id === 'servingSize')
   const nutrients = item.nutrition.filter((nutrient) => nutrient.id !== 'servingSize')
+  const calories = nutrients.find((nutrient) => nutrient.id === 'calories')
+  const subtitle = [
+    calories && `${calories.value} ${calories.unit || 'kcal'}`,
+    serving && `${serving.value} ${serving.unit} serving`,
+  ].filter(Boolean)
   return (
     <article className="dining-food">
       {/* Compact card (plan task H3): name and the Log button share the top row. */}
       <div className="dining-food__heading">
         <div className="dining-food__title">
           <h5>{item.name}</h5>
-          {item.price && <span className="dining-food__price">{item.price}</span>}
+          {(subtitle.length > 0 || item.price) && (
+            <p className="dining-food__kcal">
+              {subtitle.join(' · ')}
+              {item.price && (
+                <span className="dining-food__price">
+                  {subtitle.length > 0 ? ' · ' : ''}
+                  {item.price}
+                </span>
+              )}
+            </p>
+          )}
         </div>
         {logTo && (
           <Link className="dining-food__log" to={logTo} aria-label={`Log ${item.name}`}>
@@ -32,20 +48,13 @@ function DiningFoodCard({ item: preview, location, logTo }) {
       </div>
       {item.subStation && <p className="dining-food__substation">{item.subStation}</p>}
       {item.description && <p className="dining-food__description">{item.description}</p>}
-      {(item.labels.length > 0 || serving) && (
+      {item.labels.length > 0 && (
         <div className="dining-food__meta">
-          {item.labels.length > 0 && (
-            <ul className="dining-food__labels" aria-label="Published dietary and allergen labels">
-              {item.labels.map((label) => (
-                <li key={label}>{label}</li>
-              ))}
-            </ul>
-          )}
-          {serving && (
-            <p className="dining-food__serving">
-              Serving size: {serving.value} {serving.unit}
-            </p>
-          )}
+          <ul className="dining-food__labels" aria-label="Published dietary and allergen labels">
+            {item.labels.map((label) => (
+              <li key={label}>{label}</li>
+            ))}
+          </ul>
         </div>
       )}
       {nutrients.length > 0 ? (

@@ -57,3 +57,12 @@ test('Today leads with the calories left and shows each meal’s calories', asyn
   await expect(page.getByText('Your personal metrics')).toHaveCount(0)
   expect(errors).toEqual([])
 })
+
+test('Dining shows whether the hall is open, and each food’s calories under its name', async ({
+  page,
+}) => {
+  await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+  await page.goto('/dining')
+  await expect(page.locator('.dining__status')).toContainText('Open')
+  await expect(page.locator('.dining-food__kcal').first()).toContainText(/\d+ kcal/)
+})

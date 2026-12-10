@@ -1,4 +1,4 @@
-import { campusToday, formatDiningDate } from '@/data/dining'
+import { formatDiningDate } from '@/data/dining'
 
 function HoursList({ rows }) {
   return rows.length > 0 ? (
@@ -21,9 +21,6 @@ export default function DiningSidebar({ menu, school, date }) {
     <aside className="dining__sidebar" aria-label="Dining hours and information">
       <section className="dining__panel" id="dining-hours">
         <h4>Hours for {formatDiningDate(date)}</h4>
-        {date === campusToday(new Date(), school.timezone) && menu.cafe.currentStatus && (
-          <p className="dining__muted">Dining site reports: {menu.cafe.currentStatus}</p>
-        )}
         <HoursList rows={menu.hours.daily} />
         <details className="dining__weekly-hours">
           <summary>Weekly dining hours</summary>
