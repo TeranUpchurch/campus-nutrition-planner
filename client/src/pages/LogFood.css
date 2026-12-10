@@ -2,8 +2,7 @@
   width: 100%;
 }
 .log-food__recent {
-  padding: 22px 24px;
-  margin-bottom: 24px;
+  padding: var(--card-pad);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
@@ -80,9 +79,6 @@
   }
 }
 @media (max-width: 600px) {
-  .log-food__recent {
-    padding: 20px;
-  }
   .log-food__recent-list {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -106,9 +102,9 @@
   display: grid;
   /* Heading on top; then the meal choice and the day side by side (U9). */
   grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
-  gap: 16px 22px;
+  gap: var(--space-4) var(--page-gap);
   align-items: start;
-  padding: 24px;
+  padding: var(--card-pad);
   background: var(--accent-tint);
   border-radius: var(--radius);
 }
@@ -183,13 +179,13 @@
 .log-food__layout {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-  gap: 24px;
+  gap: var(--page-gap);
   align-items: start;
 }
 .log-food__editor,
 .log-food__journal {
   min-width: 0;
-  padding: 24px;
+  padding: var(--card-pad);
   background: var(--surface);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
@@ -954,7 +950,6 @@
 @media (max-width: 1100px) {
   .log-food__layout {
     grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
-    gap: 18px;
   }
   .log-food__nutrient-fields,
   .log-food__totals,
@@ -977,11 +972,6 @@
 @media (max-width: 700px) {
   .log-food__destination {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .log-food__editor,
-  .log-food__journal,
-  .log-food__destination {
-    padding: 20px;
   }
   .log-food__field :is(input, select, textarea) {
     font-size: 1rem;

@@ -322,8 +322,7 @@
   display: grid;
   justify-items: start;
   gap: var(--space-3);
-  margin-top: var(--space-6);
-  padding: var(--space-5);
+  padding: var(--card-pad);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);

@@ -137,24 +137,29 @@ function Dashboard() {
           {storageWarning}
         </p>
       )}
-      <section className="dashboard__stats" aria-label="Daily calories and macronutrients">
-        {macroItems.map((item) => (
-          <NutritionStat key={item.id} item={item} />
-        ))}
-      </section>
-      {dayEntries.length > 0 && (
-        <p className="dashboard__intake-note">
-          {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
-        </p>
-      )}
-      <nav className="dashboard__totals-links" aria-label={t('dashboard.totalsLinks')}>
-        <Link to={ROUTES.PROFILE}>
-          Your targets <AppIcon name="arrow" size={15} />
-        </Link>
-        <Link to={ROUTES.TRENDS}>
-          {t('dashboard.trendsLink')} <AppIcon name="arrow" size={15} />
-        </Link>
-      </nav>
+      {/* The totals, their note and where to go next, as one block (U23). */}
+      <div className="dashboard__totals">
+        <section className="dashboard__stats" aria-label="Daily calories and macronutrients">
+          {macroItems.map((item) => (
+            <NutritionStat key={item.id} item={item} />
+          ))}
+        </section>
+        <div className="dashboard__totals-footer">
+          {dayEntries.length > 0 && (
+            <p className="dashboard__intake-note">
+              {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
+            </p>
+          )}
+          <nav className="dashboard__totals-links" aria-label={t('dashboard.totalsLinks')}>
+            <Link to={ROUTES.PROFILE}>
+              Your targets <AppIcon name="arrow" size={15} />
+            </Link>
+            <Link to={ROUTES.TRENDS}>
+              {t('dashboard.trendsLink')} <AppIcon name="arrow" size={15} />
+            </Link>
+          </nav>
+        </div>
+      </div>
       <div className="dashboard__main">
         <section className="dashboard__meal-panel" aria-labelledby="meals-heading">
           <div className="dashboard__panel-heading">

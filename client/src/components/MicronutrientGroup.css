@@ -1,14 +1,13 @@
+/* One row in the micronutrient list (MicronutrientSection draws the card). */
 .micro-group {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 22px;
-  box-shadow: var(--shadow);
   min-width: 0;
+  padding: var(--space-1) 0;
 }
 .micro-group__summary {
   display: flex;
   align-items: center;
   gap: 10px;
+  min-height: 48px;
   cursor: pointer;
   list-style: none;
   font-size: 0.8125rem;
@@ -41,7 +40,7 @@
   transform: rotate(-90deg);
 }
 .micro-group__description {
-  margin: 12px 0 0;
+  margin: var(--space-1) 0 0;
   font-size: var(--text-xs);
   color: var(--muted);
 }
