@@ -99,14 +99,17 @@ function PageHeader() {
         <p className="app__description">{info.description}</p>
       </div>
       <div className="app__header-actions">
-        <Link
-          to={ROUTES.SCHEDULE}
-          className="app__header-button"
-          aria-label={`Open schedule, ${date}`}
-          title={date}
-        >
-          <AppIcon name="schedule" />
-        </Link>
+        {/* Not on the Schedule page itself, where it would only reload it. */}
+        {pagePath !== ROUTES.SCHEDULE && (
+          <Link
+            to={ROUTES.SCHEDULE}
+            className="app__header-button"
+            aria-label={`Open schedule, ${date}`}
+            title={date}
+          >
+            <AppIcon name="schedule" />
+          </Link>
+        )}
         {/* No profile or food-search button: both are in the navigation on every
             screen (U8, phase A). */}
         <AccountControl />

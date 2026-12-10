@@ -66,3 +66,22 @@ test('Dining shows whether the hall is open, and each food’s calories under it
   await expect(page.locator('.dining__status')).toContainText('Open')
   await expect(page.locator('.dining-food__kcal').first()).toContainText(/\d+ kcal/)
 })
+
+test('opening Meal timing leaves the button where it was', async ({ page, errors }) => {
+  await page.addInitScript((profile) => {
+    localStorage.setItem('cnp.school.v1', 'pacific')
+    localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+  }, VALID_PROFILE)
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/meal-plan')
+    const toggle = page.getByText('Meal timing', { exact: true })
+    await expect(toggle).toBeVisible()
+    const before = await toggle.boundingBox()
+    await toggle.click()
+    await expect(page.getByLabel('Time to eat')).toBeVisible()
+    const after = await toggle.boundingBox()
+    expect(Math.abs(after.x - before.x), `moved sideways at ${width}px`).toBeLessThan(1)
+  }
+  expect(errors).toEqual([])
+})

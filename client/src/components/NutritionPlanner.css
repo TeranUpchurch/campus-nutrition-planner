@@ -83,17 +83,52 @@
   padding-inline: 12px;
 }
 .planner__settings {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: 12px 18px;
   margin: 18px 0;
   font-size: 0.75rem;
 }
-.planner__settings details {
-  margin-left: auto;
+.planner__settings-main {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  min-width: 0;
 }
-.planner__settings summary,
+.planner__timing-toggle {
+  display: grid;
+  justify-items: end;
+}
+.planner__timing-toggle summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  list-style: none;
+  background: var(--surface-inset);
+  color: var(--text-heading);
+  font-weight: 500;
+  cursor: pointer;
+}
+.planner__timing-toggle summary::-webkit-details-marker {
+  display: none;
+}
+.planner__timing-toggle summary::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform var(--motion-fast) var(--ease-out);
+}
+.planner__timing-toggle[open] summary::after {
+  transform: translateY(1px) rotate(225deg);
+}
 .planner__notes summary,
 .planner-meal__details summary {
   cursor: pointer;
@@ -112,6 +147,8 @@
 }
 .planner__timing {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 12px;
   padding-top: 12px;
 }
@@ -454,8 +491,14 @@
   .planner__heading > button {
     width: 100%;
   }
-  .planner__settings details {
-    margin-left: 0;
+  .planner__settings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .planner__timing-toggle {
+    justify-items: start;
+  }
+  .planner__timing {
+    justify-content: flex-start;
   }
   .planner__projection dl {
     grid-template-columns: repeat(2, minmax(0, 1fr));
