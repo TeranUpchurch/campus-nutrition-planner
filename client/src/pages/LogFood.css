@@ -14,7 +14,7 @@
 .log-food__recent-list {
   /* Rows with dividers, like the quick picks and a diary (U29). */
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   column-gap: var(--space-8);
   padding: 0;
   margin: var(--space-2) 0 0;
@@ -48,15 +48,17 @@
   padding: 0 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--accent-bg);
+  color: var(--accent-strong);
   font: inherit;
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  transition: background-color var(--motion-fast) ease;
 }
 .log-food__quick-log:hover {
-  background: var(--primary-hover);
+  background: var(--accent-tint);
 }
 .log-food__recent-list h3 {
   font-size: 0.875rem;
@@ -75,11 +77,6 @@
 }
 .log-food__recent-list .log-food__secondary:hover {
   background: var(--surface-inset);
-}
-@media (max-width: 1150px) {
-  .log-food__recent-list {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 /* Phones: the food's name gets the full width and the buttons sit in a row below. */
 @media (max-width: 480px) {
@@ -118,8 +115,9 @@
   gap: var(--space-4) var(--page-gap);
   align-items: start;
   padding: var(--card-pad);
-  background: var(--accent-tint);
+  background: var(--surface);
   border-radius: var(--radius);
+  box-shadow: var(--shadow);
 }
 .log-food__destination > div:first-child {
   grid-column: 1 / -1;
@@ -191,9 +189,33 @@
 }
 .log-food__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.2fr) minmax(320px, 1fr);
   gap: var(--page-gap);
   align-items: start;
+}
+.log-food__compose {
+  display: grid;
+  gap: var(--page-gap);
+  min-width: 0;
+}
+/* Laptops: the meal and day sit stacked in the narrower column. */
+@media (min-width: 1101px) {
+  .log-food__compose .log-food__destination {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.log-food__editor {
+  container-type: inline-size;
+}
+/* The three sources stay one row of words in a narrow column. */
+@container (max-width: 560px) {
+  .log-food__source-toggle button {
+    padding-inline: 6px;
+    white-space: nowrap;
+  }
+  .log-food__source-toggle .app-icon {
+    display: none;
+  }
 }
 .log-food__editor,
 .log-food__journal {
@@ -227,8 +249,10 @@
   cursor: pointer;
 }
 .log-food__source-toggle button[aria-pressed='true'] {
-  background: var(--primary);
-  color: var(--on-primary);
+  background: var(--surface);
+  color: var(--text-heading);
+  font-weight: 600;
+  box-shadow: var(--shadow);
 }
 .log-food__section-heading {
   display: flex;
@@ -976,7 +1000,7 @@
 }
 @media (max-width: 1100px) {
   .log-food__layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .log-food__nutrient-fields,
   .log-food__totals,

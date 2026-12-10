@@ -239,139 +239,161 @@ function FoodLogger({ params, setSearchParams }) {
   const switchSource = (next) => dispatch({ type: 'source', source: next })
   return (
     <main className="log-food" aria-labelledby="page-title">
-      <section className="log-food__destination" aria-label="Meal and log date">
-        <div>
-          <p className="log-food__eyebrow">Your food journal</p>
-          <h2>
-            {editing ? 'Update a logged food' : repeating ? 'Have it again' : 'What did you eat?'}
-          </h2>
-        </div>
-        {/* One tap per meal instead of a dropdown (docs/UX_PLAN.md, U9). */}
-        <fieldset
-          className="log-food__meals"
-          aria-invalid={Boolean(errors.meal)}
-          aria-describedby={errors.meal ? 'log-meal-error' : undefined}
-        >
-          <legend>Log to meal</legend>
-          <div className="log-food__meal-options">
-            {MEALS.map((item) => (
-              <label key={item.id}>
-                <input
-                  type="radio"
-                  name="log-meal"
-                  value={item.id}
-                  checked={meal === item.id}
-                  onChange={() => dispatch({ type: 'meal', meal: item.id })}
-                />
-                <span>{item.name}</span>
-              </label>
-            ))}
-          </div>
-          <FieldError error={errors.meal} id="log-meal-error" />
-        </fieldset>
-        {/* The week strip is on Home; here the day is one compact row (U9). */}
-        <DayNavigator date={date} today={today} error={errors.date} onChange={changeDate} />
-      </section>
       {storageWarning && (
         <p className="log-food__notice" role="alert">
           {storageWarning}
         </p>
       )}
-      {Object.keys(errors).length > 0 && (
-        <p className="log-food__error-summary" role="alert">
-          {errors.dining || errors.common || 'Check the highlighted fields before saving.'}
-        </p>
-      )}
-      {saved.storageWarning && (
-        <p className="log-food__notice" role="alert">
-          {saved.storageWarning}
-        </p>
-      )}
-      {!editing && !repeating && (
-        <SavedFoods
-          items={saved.items}
-          mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
-          onLog={logSaved}
-          onRemove={removeSaved}
-        />
-      )}
-      {/* Only once there is something in it, so search comes first (U7). */}
-      {!editing && !repeating && recent.length > 0 && (
-        <RecentFoods
-          recent={recent}
-          mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
-          onQuickLog={quickLog}
-          onRepeat={startRepeat}
-          isStarred={isStarred}
-          onToggleStar={toggleStar}
-        />
-      )}
+      {/* Adding food in one column, the day's log beside it on laptops, the way
+          desktop diaries keep the day in view while you add (phase C). */}
       <div className="log-food__layout">
-        <section className="log-food__editor" aria-label="Add or edit food" ref={editorRef}>
-          {!editing && !repeating && (
-            <div className="log-food__source-toggle" role="group" aria-label="Food source">
-              <button
-                type="button"
-                aria-pressed={source === 'common'}
-                onClick={() => switchSource('common')}
-              >
-                <AppIcon name="apple" size={18} />
-                Common foods
-              </button>
-              <button
-                type="button"
-                aria-pressed={source === 'dining'}
-                onClick={() => switchSource('dining')}
-              >
-                <AppIcon name="dining" size={18} />
-                Dining hall
-              </button>
-              <button
-                type="button"
-                aria-pressed={source === 'manual'}
-                onClick={() => switchSource('manual')}
-              >
-                <AppIcon name="plus" size={18} />
-                Manual entry
-              </button>
+        <div className="log-food__compose">
+          <section className="log-food__destination" aria-label="Meal and log date">
+            <div>
+              <p className="log-food__eyebrow">Your food journal</p>
+              <h2>
+                {editing
+                  ? 'Update a logged food'
+                  : repeating
+                    ? 'Have it again'
+                    : 'What did you eat?'}
+              </h2>
             </div>
+            {/* One tap per meal instead of a dropdown (docs/UX_PLAN.md, U9). */}
+            <fieldset
+              className="log-food__meals"
+              aria-invalid={Boolean(errors.meal)}
+              aria-describedby={errors.meal ? 'log-meal-error' : undefined}
+            >
+              <legend>Log to meal</legend>
+              <div className="log-food__meal-options">
+                {MEALS.map((item) => (
+                  <label key={item.id}>
+                    <input
+                      type="radio"
+                      name="log-meal"
+                      value={item.id}
+                      checked={meal === item.id}
+                      onChange={() => dispatch({ type: 'meal', meal: item.id })}
+                    />
+                    <span>{item.name}</span>
+                  </label>
+                ))}
+              </div>
+              <FieldError error={errors.meal} id="log-meal-error" />
+            </fieldset>
+            {/* The week strip is on Home; here the day is one compact row (U9). */}
+            <DayNavigator date={date} today={today} error={errors.date} onChange={changeDate} />
+          </section>
+          {Object.keys(errors).length > 0 && (
+            <p className="log-food__error-summary" role="alert">
+              {errors.dining || errors.common || 'Check the highlighted fields before saving.'}
+            </p>
           )}
-          {repeating ? (
-            <FoodReview
-              key={repeating.name + repeating.serving}
-              food={repeating}
-              date={date}
-              meal={meal}
-              errors={errors}
-              setErrors={setFormErrors}
-              onSave={save}
-              repeating
-              onCancel={cancelEdit}
+          {saved.storageWarning && (
+            <p className="log-food__notice" role="alert">
+              {saved.storageWarning}
+            </p>
+          )}
+          {!editing && !repeating && (
+            <SavedFoods
+              items={saved.items}
+              mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
+              onLog={logSaved}
+              onRemove={removeSaved}
             />
-          ) : source === 'manual' ? (
-            <>
-              {!editing && (
-                <QuickAddForm
+          )}
+          {/* Only once there is something in it, so search comes first (U7). */}
+          {!editing && !repeating && recent.length > 0 && (
+            <RecentFoods
+              recent={recent}
+              mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
+              onQuickLog={quickLog}
+              onRepeat={startRepeat}
+              isStarred={isStarred}
+              onToggleStar={toggleStar}
+            />
+          )}
+          <section className="log-food__editor" aria-label="Add or edit food" ref={editorRef}>
+            {!editing && !repeating && (
+              <div className="log-food__source-toggle" role="group" aria-label="Food source">
+                <button
+                  type="button"
+                  aria-pressed={source === 'common'}
+                  onClick={() => switchSource('common')}
+                >
+                  <AppIcon name="apple" size={18} />
+                  Common foods
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={source === 'dining'}
+                  onClick={() => switchSource('dining')}
+                >
+                  <AppIcon name="dining" size={18} />
+                  Dining hall
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={source === 'manual'}
+                  onClick={() => switchSource('manual')}
+                >
+                  <AppIcon name="plus" size={18} />
+                  Manual entry
+                </button>
+              </div>
+            )}
+            {repeating ? (
+              <FoodReview
+                key={repeating.name + repeating.serving}
+                food={repeating}
+                date={date}
+                meal={meal}
+                errors={errors}
+                setErrors={setFormErrors}
+                onSave={save}
+                repeating
+                onCancel={cancelEdit}
+              />
+            ) : source === 'manual' ? (
+              <>
+                {!editing && (
+                  <QuickAddForm
+                    date={date}
+                    meal={meal}
+                    today={today}
+                    mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
+                    onSave={save}
+                  />
+                )}
+                {!editing && (
+                  <BarcodeLookup
+                    onFound={(food) =>
+                      setPrefill({ ...food, key: `${food.barcode}-${Date.now()}` })
+                    }
+                  />
+                )}
+                {!editing && (
+                  <AiFoodEstimate
+                    onPick={(food) => setPrefill({ ...food, key: `ai-${food.name}-${Date.now()}` })}
+                  />
+                )}
+                <ManualFoodForm
+                  key={editing?.id ?? prefill?.key ?? 'new'}
+                  prefill={editing ? null : prefill}
                   date={date}
                   meal={meal}
-                  today={today}
-                  mealName={MEALS.find((item) => item.id === meal)?.name ?? ''}
+                  errors={errors}
+                  setErrors={setFormErrors}
                   onSave={save}
+                  editing={editing}
+                  onCancel={cancelEdit}
                 />
-              )}
-              {!editing && (
-                <BarcodeLookup
-                  onFound={(food) => setPrefill({ ...food, key: `${food.barcode}-${Date.now()}` })}
-                />
-              )}
-              {!editing && (
-                <AiFoodEstimate
-                  onPick={(food) => setPrefill({ ...food, key: `ai-${food.name}-${Date.now()}` })}
-                />
-              )}
-              <ManualFoodForm
-                key={editing?.id ?? prefill?.key ?? 'new'}
-                prefill={editing ? null : prefill}
+              </>
+            ) : editing ? (
+              <FoodReview
+                key={editing.id}
+                food={editing}
                 date={date}
                 meal={meal}
                 errors={errors}
@@ -380,42 +402,30 @@ function FoodLogger({ params, setSearchParams }) {
                 editing={editing}
                 onCancel={cancelEdit}
               />
-            </>
-          ) : editing ? (
-            <FoodReview
-              key={editing.id}
-              food={editing}
-              date={date}
-              meal={meal}
-              errors={errors}
-              setErrors={setFormErrors}
-              onSave={save}
-              editing={editing}
-              onCancel={cancelEdit}
-            />
-          ) : source === 'common' ? (
-            <CommonFoodPicker
-              date={date}
-              meal={meal}
-              errors={errors}
-              setErrors={setFormErrors}
-              onSave={save}
-              focusEditor={focusEditor}
-              onManual={() => switchSource('manual')}
-            />
-          ) : (
-            <DiningPicker
-              params={params}
-              date={date}
-              meal={meal}
-              errors={errors}
-              setErrors={setFormErrors}
-              onSave={save}
-              focusEditor={focusEditor}
-              onManual={() => switchSource('manual')}
-            />
-          )}
-        </section>
+            ) : source === 'common' ? (
+              <CommonFoodPicker
+                date={date}
+                meal={meal}
+                errors={errors}
+                setErrors={setFormErrors}
+                onSave={save}
+                focusEditor={focusEditor}
+                onManual={() => switchSource('manual')}
+              />
+            ) : (
+              <DiningPicker
+                params={params}
+                date={date}
+                meal={meal}
+                errors={errors}
+                setErrors={setFormErrors}
+                onSave={save}
+                focusEditor={focusEditor}
+                onManual={() => switchSource('manual')}
+              />
+            )}
+          </section>
+        </div>
         <FoodJournal
           key={date}
           date={date}
