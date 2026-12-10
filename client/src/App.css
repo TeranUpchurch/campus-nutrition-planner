@@ -449,3 +449,10 @@
     padding-right: 40px;
   }
 }
+/* The narrowest phones: the header keeps just the app's mark, so the page's
+   buttons fit beside it without cutting the name to "Camp..." (phase J). */
+@media (max-width: 380px) {
+  .app__brand-name {
+    display: none;
+  }
+}

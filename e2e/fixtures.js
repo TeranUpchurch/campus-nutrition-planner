@@ -48,6 +48,14 @@ export const test = base.extend({
       // Firefox reports a font download that a reload cancels as an error
       // (NS_BINDING_ABORTED, 2152398850). Nothing failed for the student.
       if (/downloadable font: download failed.*status=2152398850/.test(message.text())) return
+      // WebKit reports a sync request that a page change or sign-out cancels as an
+      // "access control" failure. The app retries sync; nothing failed for the student.
+      if (
+        /^Fetch API cannot load .*\/api\/sync.* due to access control checks\.$/.test(
+          message.text(),
+        )
+      )
+        return
       errors.push(message.text())
     })
     page.on('pageerror', (error) => errors.push(String(error)))

@@ -68,9 +68,41 @@ Sources are listed at the end.
 
 ## Progress
 
-| Phase | PR  | Status      |
-| ----- | --- | ----------- |
-| A     |     | in progress |
+Each phase is a PR into `dev`, stacked on the one before, so they merge in order.
+
+| Phase | What                                                      | PR  |
+| ----- | --------------------------------------------------------- | --- |
+| A     | App shell: labelled side bar, icon rail, frosted tab bar  | #23 |
+| B     | Today: calories left, greeting, meal subtotals, shortcuts | #24 |
+| C     | Log: two-pane layout, calmer controls                     | #25 |
+| D     | Dining: kcal line, open/closed chip, protein/carbs/fat    | #26 |
+| E     | Meal Plan: logged and planned bars                        | #27 |
+| F     | Profile: live targets beside the form                     | #28 |
+| G     | Charts and one segmented-control style                    | #29 |
+| H     | 404 quick links, phone header name                        | #30 |
+| I     | Press feedback, settle-in motion                          | #31 |
+| J     | Audit: 320 px fixes, Firefox and WebKit, scans            | #32 |
+
+### Audit results (phase J)
+
+- Chrome: the full suite passes. Firefox and WebKit (iPhone 15): the user
+  journeys pass; one WebKit-only console message (a cancelled sync request) is
+  now ignored by the tests, as a similar Firefox one already was.
+- 320 px: the header keeps only the app's mark, meal cards drop their icon and
+  the date field drops its calendar icon, so nothing is cut off.
+- Production bundle: main script 77.6 kB (26.9 kB gzipped), main styles 36.4 kB
+  (8.0 kB gzipped).
+- gitleaks: no leaks. `npm audit --omit=dev`: 4 moderate advisories, all in
+  `css-what` under `cheerio` (server menu parsing). They concern untrusted CSS
+  selectors; the server only uses selectors written in its own code, so there's
+  no exposure. The only offered fix downgrades cheerio to 0.22 (breaking), so
+  it waits for an upstream release, which Dependabot will propose.
+
+### Left for later
+
+- Showing the calorie summary above Water on phones without breaking focus order.
+- A section index on Help and Privacy for laptops (the pages are short enough today).
+- Number count-up animations (decorative; skipped to keep the code small).
 
 ## Sources
 
