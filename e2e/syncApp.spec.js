@@ -62,6 +62,8 @@ const removeButton = (page, food) =>
   page.getByRole('button', { name: new RegExp(`^Remove ${food}`) })
 
 test.describe('Device sync', () => {
+  // Two devices, each signing in (slow password checks), then waiting for sync.
+  test.describe.configure({ timeout: 60_000 })
   // Two browsers, sign-ups and real sync rounds: slower than one page, more so in parallel.
   test.describe.configure({ timeout: 60000 })
 

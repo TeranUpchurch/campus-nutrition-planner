@@ -22,6 +22,7 @@ const PAGES = [
   // Help and About (plan tasks Q8, Q15).
   { path: '/help', heading: 'Help' },
   { path: '/about', heading: 'About' },
+  { path: '/privacy', heading: 'Privacy' },
   { path: '/login', heading: 'Welcome back.' },
   { path: '/signup', heading: 'A fresh start.' },
 ]
@@ -141,6 +142,7 @@ for (const { path, heading, seed } of PAGES) {
         await page.setViewportSize({ width, height: 900 })
         await page.goto(path)
         await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+        await expect(page.locator('.page-loading')).toHaveCount(0)
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         )
@@ -152,6 +154,9 @@ for (const { path, heading, seed } of PAGES) {
     test('has no detectable WCAG A/AA violations', async ({ page }) => {
       await page.goto(path)
       await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible()
+      // The heading is outside the lazily loaded page, so it can show while the page
+      // is still "Loading…" mid fade-in, which axe reads as low contrast. Wait for it.
+      await expect(page.locator('.page-loading')).toHaveCount(0)
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()

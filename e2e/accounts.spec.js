@@ -56,6 +56,9 @@ async function logFood(page, query) {
 }
 
 test.describe('Accounts', () => {
+  // Each sign-up and sign-in runs a deliberately slow password check, and the
+  // server allows only two at once; with parallel workers these tests queue.
+  test.describe.configure({ timeout: 60_000 })
   test('sign up, stay signed in after a reload, sign out, and sign back in', async ({
     page,
     errors,
@@ -293,6 +296,10 @@ test.describe('Accounts', () => {
   test('wrong passwords and unknown emails get the same answer; repeated failures are limited', async ({
     page,
   }) => {
+    // Twelve password checks, each about 250 ms of server CPU, and the server
+    // runs only a few at once (passwords.js). With parallel workers signing in
+    // too they queue, so this test gets triple time instead of flaking.
+    test.slow()
     const email = uniqueEmail('limited')
     await signUp(page, { email })
     await signOut(page)
@@ -430,6 +437,7 @@ test.describe('AI-assisted plans (local stand-in, no AI credits)', () => {
 })
 
 test.describe('Account controls on Profile (plan task S7)', () => {
+  test.describe.configure({ timeout: 60_000 }) // several password checks; see 'Accounts'
   test('changing the password signs out other devices; sign out everywhere ends this one too', async ({
     page,
     browser,
@@ -494,6 +502,45 @@ test.describe('Account controls on Profile (plan task S7)', () => {
     await expect(phone.getByRole('link', { name: 'Sign in' })).toBeVisible()
     await other.close()
   })
+  test('delete my account needs the password, removes the account and this browser’s copy, and keeps guest data', async ({
+    page,
+  }) => {
+    const guestFood = await logFood(page, 'banana')
+    const email = uniqueEmail('delete')
+    await signUp(page, { email })
+    const accountFood = await logFood(page, 'yogurt')
+    await page.goto('/profile#account')
+    const account = page.getByRole('region', { name: 'Account' })
+    await account.getByRole('button', { name: 'Delete my account…' }).click()
+    const password = account.getByLabel('Enter your password to confirm')
+    await expect(password).toBeFocused()
+    await account.getByRole('button', { name: 'Delete my account', exact: true }).click()
+    await expect(account.getByText('Enter your password to delete your account.')).toBeVisible()
+    await password.fill('not my password at all')
+    await account.getByRole('button', { name: 'Delete my account', exact: true }).click()
+    await expect(account.getByText('Your password is not right.')).toBeVisible()
+    await expect(password).toBeFocused()
+    await account.getByRole('button', { name: 'Cancel' }).click()
+    await expect(account.getByRole('button', { name: 'Delete my account…' })).toBeFocused()
+
+    await account.getByRole('button', { name: 'Delete my account…' }).click()
+    await account.getByLabel('Enter your password to confirm').fill(PASSWORD)
+    await account.getByRole('button', { name: 'Delete my account', exact: true }).click()
+    await expect(page.locator('.toast--open')).toContainText('Your account was deleted.')
+    await expect(page).toHaveURL(/\/$/)
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    // This browser's copy of the account is gone; the guest's food is still here.
+    const keys = await page.evaluate(() => Object.keys(localStorage))
+    expect(keys.filter((key) => key.includes('.user.'))).toEqual([])
+    await page.goto('/log')
+    const removeButton = (food) => page.getByRole('button', { name: new RegExp(`^Remove ${food}`) })
+    await expect(removeButton(guestFood)).toHaveCount(1)
+    await expect(removeButton(accountFood)).toHaveCount(0)
+    // The account no longer exists.
+    await page.goto('/login')
+    await signIn(page, email)
+    await expect(page.getByRole('alert')).toHaveText('Email or password is incorrect.')
+  })
 })
 
 test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
@@ -527,11 +574,12 @@ test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
     // The destructive choice comes last.
     const account = page.getByRole('region', { name: 'Account' })
     const headings = await account.getByRole('heading', { level: 3 }).allTextContents()
-    expect(headings.at(-1)).toBe('Delete my synced data')
+    expect(headings.at(-1)).toBe('Delete my account')
   })
 })
 
 test.describe('Signing out on a shared computer (plan task S17)', () => {
+  test.describe.configure({ timeout: 60_000 }) // several password checks; see 'Accounts'
   test('sign-out asks each time; removing clears only this account’s entries', async ({ page }) => {
     const email = uniqueEmail('shared')
     await signUp(page, { email })

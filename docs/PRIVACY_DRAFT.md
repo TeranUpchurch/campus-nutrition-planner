@@ -1,9 +1,15 @@
-# Privacy (DRAFT, not live)
+# Privacy (source notes for the live /privacy page)
+
+**Published** as `client/src/pages/Privacy.jsx` (effective December 9, 2026).
+Keep this file and the page in step: this one holds the code references behind
+each statement. When the policy changes, update both and the page's
+`PRIVACY_EFFECTIVE` date.
 
 **Status:** draft for the owner's review (plan task Q8). It is not linked from
 the app and is not legal advice. Before it ships as `/privacy`, the owner (and,
 if possible, someone who knows student-privacy rules) should check it. Items
-marked **[owner]** need a decision or a fact only the owner has.
+marked **[owner]** needed a decision or a fact only the owner has; all were
+filled in on 2026-12-10. **Effective:** is set to the date `/privacy` goes live.
 
 Every statement below was checked against the code on 2026-12-09; the file and
 setting behind each one is noted in the margin comments so it can be re-checked
@@ -17,8 +23,12 @@ Campus Nutrition Planner helps you plan meals from your campus dining menu, log
 what you eat, and see your daily nutrition. This page explains what information
 the app uses, where it is kept, and how to remove it.
 
-**[owner]** Who runs this app and how to contact them: name or team, and an
-email address students can write to about their data.
+This is a student project with no support inbox. Everything on this page you
+can do yourself in the app, including deleting your account.
+
+<!-- Owner decision 2026-12-10: no public contact address. Trade-off: some
+privacy laws expect a way to reach the operator; revisit if the app grows
+beyond a student project or a school asks for one. -->
 
 ### You can use it without an account
 
@@ -42,7 +52,7 @@ We keep:
 
 ### Syncing between your devices
 
-**[owner]** This section applies once sync is turned on (`SYNC_ENABLED`).
+<!-- Publish this section only once sync is turned on (SYNC_ENABLED). -->
 
 When you are signed in, the entries you make are saved to your account so they
 show up on your other devices: your profile, food log, exercise, saved foods,
@@ -73,14 +83,27 @@ answer. They only run when you use them:
 
 <!-- services/claudeFoodEstimator.js; shared/planner.js aiPlanningContext -->
 
-**[owner]** Link to Anthropic's commercial terms or privacy policy, and
-whether the API account has zero data retention.
+Anthropic handles this under its
+[Commercial Terms](https://www.anthropic.com/legal/commercial-terms) and
+[Privacy Policy](https://www.anthropic.com/legal/privacy). It does not use what
+the app sends to train its models, and it deletes it within **30 days**
+(longer only if its safety systems flag a request as breaking its usage
+policy, up to 2 years).
+
+<!-- Checked 2026-12-10: privacy.anthropic.com "How long do you store my
+organization's data?" and the API data-retention docs. The app uses
+claude-haiku-5-5 and claude-sonnet-5-5, not "Covered Models"; no zero data
+retention agreement. Re-check if the models change. -->
 
 ### Other services the app uses
 
 - **Hosting:** the website is served by Netlify, the server runs on Render, and
-  account data is stored in MongoDB Atlas. **[owner]** confirm the regions
-  (the server is in Oregon, US).
+  account data is stored in MongoDB Atlas. The server and the database both
+  run in Oregon, US.
+
+<!-- Checked 2026-12-10 in the dashboards: Render service region Oregon;
+Atlas cluster AWS / Oregon (us-west-2), free tier, backups off. -->
+
 - **Dining menus** come from each school's public dining website. Our server
   fetches them; your information is not sent.
 - **Barcode lookups** send only the barcode number to Open Food Facts, from our
@@ -100,7 +123,10 @@ into it and is not kept between restarts.
 
 <!-- middleware/requestLog.js -->
 
-**[owner]** How long Render keeps logs on your plan.
+Our host keeps these logs for **7 days**, then deletes them.
+
+<!-- Render Hobby workspace: 7-day log retention (render.com/docs/logging),
+checked 2026-12-10. Changes if the plan is upgraded (Pro: 14 days). -->
 
 ### Your choices
 
@@ -109,24 +135,31 @@ into it and is not kept between restarts.
 - **Remove it from a browser:** when you sign out, tick "Also remove my entries
   from this browser". Useful on shared computers.
 - **Delete the synced copy:** Profile → Account → "Delete my synced data".
-- **Delete your account:** **[owner]** there is no self-service account
-  deletion yet. Until there is, students can email **[owner contact]** and the
-  account, sessions and synced data will be deleted within **[owner: days]**.
+- **Delete your account:** Profile → Account → "Delete my account" (asks for
+  your password) deletes your account, the entries synced to it and every
+  sign-in straight away, and removes that account's entries from the browser
+  you use. Other browsers keep their own copy until you remove it there (sign
+  out and tick "Also remove my entries from this browser").
+
+<!-- server/src/routes/authRoutes.js POST /auth/delete-account;
+services/authStore.js deleteAccount -->
 
 ### Students under 18
 
-**[owner]** Whether the app is meant for under-18s. The app already avoids a
-"Lose weight" goal for anyone under 18. If minors may use it, check the rules
-that apply to your school (for example FERPA for school records, and COPPA,
-which covers under-13s).
+The app is meant for university students **18 and over**. If you are under
+18, please don't create an account; without one, nothing you enter leaves your
+browser. The app also never offers a "Lose weight" goal to anyone whose
+profile age is under 18.
 
 ### Health information
 
 Nutrition targets are general estimates from public guidelines (US Dietary
-Reference Intakes), not medical advice. **[owner]** Whether to add a campus
-health-services link here.
+Reference Intakes), not medical advice. If food, weight or exercise worries
+you, your campus health or counseling service can help.
 
 ### Changes
 
-**[owner]** Date this policy takes effect, and how students will hear about
-changes.
+**Effective:** PUBLISH_DATE.
+
+If this page changes, the date above changes with it, and any change to what
+we collect or share is also noted in the app.

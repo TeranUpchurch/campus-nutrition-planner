@@ -72,6 +72,7 @@ const PAGES = {
   weight: () => import('@/pages/Weight'),
   about: () => import('@/pages/About'),
   help: () => import('@/pages/Help'),
+  privacy: () => import('@/pages/Privacy'),
   notFound: () => import('@/pages/NotFound'),
   auth: () => import('@/pages/Auth'),
 }
@@ -90,6 +91,7 @@ const Trends = lazyPage(PAGES.trends)
 const Weight = lazyPage(PAGES.weight)
 const About = lazyPage(PAGES.about)
 const Help = lazyPage(PAGES.help)
+const Privacy = lazyPage(PAGES.privacy)
 const NotFound = lazyPage(PAGES.notFound)
 const Auth = lazyPage(PAGES.auth)
 
@@ -172,6 +174,7 @@ function App() {
                       <Route path={ROUTES.WEIGHT} element={<Weight />} />
                       <Route path={ROUTES.ABOUT} element={<About />} />
                       <Route path={ROUTES.HELP} element={<Help />} />
+                      <Route path={ROUTES.PRIVACY} element={<Privacy />} />
                       <Route path="*" element={<NotFound />} />
                     </Routes>
                   </Suspense>
@@ -183,6 +186,7 @@ function App() {
                   <nav className="app__footer-links" aria-label="About this site">
                     <Link to={ROUTES.HELP}>Help</Link>
                     <Link to={ROUTES.ABOUT}>About and credits</Link>
+                    <Link to={ROUTES.PRIVACY}>Privacy</Link>
                   </nav>
                   <ApiStatus />
                 </div>

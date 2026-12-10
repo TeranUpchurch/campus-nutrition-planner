@@ -237,6 +237,29 @@ function createAuthRouter({
     res.json({ user: publicUser(user) })
   })
 
+  // Delete my account: self-service, so no inbox is needed for deletion
+  // requests. Asks for the password again so an unattended signed-in browser
+  // cannot be used to delete someone's account; wrong passwords count against
+  // the same limit as changing the password.
+  router.post('/delete-account', limiter, passwordLimiter, async (req, res) => {
+    const session = await currentSession(req)
+    if (!session) return res.status(401).json({ message: 'Please sign in to continue.' })
+    const { password } = req.body || {}
+    const user =
+      typeof password === 'string' && password && password.length <= 128
+        ? await store.findUserById(session.user._id)
+        : null
+    if (!user || !(await verifyPassword(password, user.passwordHash))) {
+      return res.status(400).json({
+        message: 'Check the highlighted fields.',
+        fields: { password: 'Your password is not right.' },
+      })
+    }
+    await store.deleteAccount(user._id)
+    res.clearCookie(SESSION_COOKIE, cookieOptions)
+    res.status(204).end()
+  })
+
   // Never return database details, password hashes, or stack traces from auth endpoints.
   // eslint-disable-next-line no-unused-vars
   router.use((err, req, res, next) => {
