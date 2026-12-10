@@ -63,3 +63,15 @@ export const NAV_LINKS = [
   },
   { to: ROUTES.PROFILE, label: t('nav.profile'), icon: 'profile' },
 ]
+
+// Pages that are not tabs but deserve a place in the laptop side bar
+// (docs/REDESIGN_PLAN.md, phase A). Phones reach them from Home, Plan and
+// Profile, and the header's calendar button.
+export const MORE_LINKS = [
+  { to: ROUTES.SCHEDULE, label: t('nav.schedule'), icon: 'schedule' },
+  { to: ROUTES.TRENDS, label: t('page.trends.title'), icon: 'trends' },
+  { to: ROUTES.WEIGHT, label: t('nav.weight'), icon: 'weight' },
+]
+
+/** The width from which the side bar shows labels (keep in step with Navbar.css). */
+export const WIDE_SIDEBAR_QUERY = '(min-width: 1101px)'

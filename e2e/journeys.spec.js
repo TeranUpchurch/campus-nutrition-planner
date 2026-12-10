@@ -9,6 +9,7 @@ import {
   campusToday,
   mondayOnOrAfter,
   shortDate,
+  settled,
 } from './fixtures.js'
 
 test.describe('Log Food', () => {
@@ -158,8 +159,7 @@ test.describe('Log Food', () => {
       await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
       await page.getByRole('button', { name: 'Add to food log' }).click()
       await expect(page.locator('.toast')).toContainText('Banana, raw added to lunch.')
-      // The entry animation must finish before colours are measured.
-      await page.waitForTimeout(300)
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .include('.toast-region')
         .withTags(['wcag2a', 'wcag2aa'])
@@ -502,6 +502,7 @@ test.describe('Long dining menus', () => {
     // Chrome only: Playwright's Firefox now crashes ("Page crashed") during this
     // axe scan itself, as it does on the password forms (AGENT_NOTES issue 96).
     if (browserName === 'chromium') {
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa'])
         .analyze()
@@ -723,8 +724,11 @@ test.describe('After a deploy (stale page files)', () => {
       .getByRole('link', { name: /trends/i })
       .first()
       .click()
+    // The header's title changes at once; the reload comes after the failed
+    // download, so wait for it rather than checking straight away.
+    await expect.poll(() => count.documents).toBe(2)
     await expect(page.getByRole('heading', { level: 1, name: /Trends/ })).toBeVisible()
-    expect(count.documents).toBe(2)
+    await expect(page.getByText('Food logged on')).toBeVisible()
     await expect(page).toHaveURL(/\/trends$/)
   })
 

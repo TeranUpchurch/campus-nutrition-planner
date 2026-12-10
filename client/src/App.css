@@ -134,37 +134,6 @@
 .account-control__signin:hover {
   background: var(--accent-hover);
 }
-.app__food-search {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 260px;
-  min-height: 48px;
-  padding: 6px 7px 6px 18px;
-  border-radius: 999px;
-  color: var(--muted);
-  background: var(--surface);
-  text-decoration: none;
-  font-size: 0.75rem;
-}
-/* One line only: the pill must not grow taller than the buttons beside it (issue 19). */
-.app__food-search-label {
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.app__search-arrow {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  margin-left: auto;
-  border-radius: 50%;
-  background: var(--primary);
-  color: var(--on-primary);
-}
 .app__header-button {
   display: grid;
   place-items: center;
@@ -175,7 +144,6 @@
   color: var(--text-heading);
   text-decoration: none;
 }
-.app__food-search:hover,
 .app__header-button:hover {
   box-shadow: 0 0 0 2px var(--border);
 }
@@ -246,9 +214,6 @@
   min-height: 0;
 }
 @media (max-width: 1100px) {
-  .app__food-search {
-    width: 215px;
-  }
   .app__workspace {
     padding-right: 24px;
   }
@@ -256,17 +221,9 @@
 @media (max-width: 900px) {
   .app__header {
     align-items: start;
-    flex-wrap: wrap;
   }
   .app__header-actions {
-    width: 100%;
     flex-wrap: nowrap;
-  }
-  .app__food-search {
-    /* Shrinks instead of wrapping the row (plan task H9). */
-    flex: 0 1 260px;
-    width: auto;
-    min-width: 0;
   }
 }
 @media (max-width: 700px) {
@@ -284,13 +241,6 @@
   .app__description {
     max-width: 38ch;
   }
-  .app__food-search {
-    width: auto;
-    flex: 1;
-    min-width: 0;
-    padding-left: 14px;
-    gap: 8px;
-  }
   .app__footer-inner {
     flex-wrap: wrap;
     font-size: var(--text-xs);
@@ -305,7 +255,7 @@
   .app__workspace:has(.planner--schedule) .app__header-actions {
     width: auto;
   }
-  .app__workspace:has(.planner--schedule) :is(.app__food-search, .app__header-button) {
+  .app__workspace:has(.planner--schedule) .app__header-button {
     display: none;
   }
 }
@@ -440,14 +390,6 @@
   color: var(--on-primary);
 }
 
-/* On phones the Dining tab is right below, so the food search link would repeat
-   it (docs/UX_PLAN.md, U8). */
-@media (max-width: 700px) {
-  .app__food-search {
-    display: none;
-  }
-}
-
 /* Phones: one top bar with the app's mark on the left and the actions on the
    right, then the page title, like a native app bar (U28). */
 @media (max-width: 700px) {
@@ -489,5 +431,21 @@
     grid-column: 1;
     grid-row: 1;
     margin: 0;
+  }
+}
+
+/* Laptops and tablets: the side bar or rail links to Schedule, so the header's
+   calendar button would repeat it (docs/REDESIGN_PLAN.md, phase A). */
+@media (min-width: 701px) {
+  .app__header-button {
+    display: none;
+  }
+}
+/* Laptops: room for the labelled side bar. */
+@media (min-width: 1101px) {
+  .app__workspace {
+    margin-left: calc(var(--sidebar-width) + 8px);
+    padding-left: 24px;
+    padding-right: 40px;
   }
 }
