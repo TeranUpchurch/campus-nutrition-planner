@@ -723,8 +723,11 @@ test.describe('After a deploy (stale page files)', () => {
       .getByRole('link', { name: /trends/i })
       .first()
       .click()
+    // The header's title changes at once; the reload comes after the failed
+    // download, so wait for it rather than checking straight away.
+    await expect.poll(() => count.documents).toBe(2)
     await expect(page.getByRole('heading', { level: 1, name: /Trends/ })).toBeVisible()
-    expect(count.documents).toBe(2)
+    await expect(page.getByText('Food logged on')).toBeVisible()
     await expect(page).toHaveURL(/\/trends$/)
   })
 
