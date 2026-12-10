@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, addDays, campusToday } from './fixtures.js'
+import { test, expect, addDays, campusToday, settled } from './fixtures.js'
 
 const PAGES = [
   { path: '/', heading: 'Today' },
@@ -157,6 +157,7 @@ for (const { path, heading, seed } of PAGES) {
       // The heading is outside the lazily loaded page, so it can show while the page
       // is still "Loading…" mid fade-in, which axe reads as low contrast. Wait for it.
       await expect(page.locator('.page-loading')).toHaveCount(0)
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
