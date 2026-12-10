@@ -307,3 +307,34 @@ h1[tabindex='-1']:focus {
   white-space: nowrap;
   border: 0;
 }
+
+/* Motion and feedback (docs/REDESIGN_PLAN.md, phase I). All of it is switched
+   off by the reduced-motion rule above. */
+/* Pressed buttons give way slightly, like a physical control. `scale` is its own
+   property, so it never fights a component's `transform`. */
+button,
+.dashboard__shortcuts a,
+.not-found__places a {
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    scale var(--motion-fast) var(--ease-out);
+}
+:is(button:not(:disabled), .dashboard__shortcuts a, .not-found__places a):active {
+  scale: 0.97;
+}
+/* A newly logged food settles into its list instead of appearing at once. */
+.log-food__entry,
+.meal-card__foods > li {
+  transition:
+    opacity var(--motion) var(--ease-out),
+    translate var(--motion) var(--ease-out);
+}
+@starting-style {
+  .log-food__entry,
+  .meal-card__foods > li {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
