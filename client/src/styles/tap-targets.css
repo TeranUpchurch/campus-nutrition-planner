@@ -15,7 +15,6 @@
 .account-control__signin,
 .app__workspace
   :is(
-    .dashboard__browse,
     .planner__views button,
     .planner__primary,
     .planner__secondary,

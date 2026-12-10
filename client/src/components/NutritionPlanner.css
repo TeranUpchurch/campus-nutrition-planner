@@ -237,6 +237,67 @@
   font-size: var(--text-xs);
   color: var(--muted);
 }
+/* Logged (solid) and planned (hatched) against the goal (phase E). */
+.planner__bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  margin: 4px 0 2px;
+  border-radius: 999px;
+  background: var(--track);
+  overflow: hidden;
+}
+.planner__bar span {
+  flex: none;
+  height: 100%;
+  border-radius: 999px;
+  transition: width var(--motion-slow) var(--ease-out);
+}
+.planner__bar span[style*='width: 0%'] {
+  display: none;
+}
+.planner__bar-logged,
+.planner__swatch--logged {
+  background: var(--accent);
+}
+.planner__bar-planned,
+.planner__swatch--planned {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--accent) 0 2px,
+    color-mix(in srgb, var(--accent) 30%, transparent) 2px 5px
+  );
+}
+.planner__legend {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-xs);
+  color: var(--text);
+}
+.planner__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.planner__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 8px;
+  border-radius: 999px;
+}
+@media (forced-colors: active) {
+  .planner__bar-logged,
+  .planner__swatch--logged {
+    background: CanvasText;
+  }
+  .planner__bar-planned,
+  .planner__swatch--planned {
+    background: GrayText;
+  }
+}
 .planner__meals {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -429,8 +490,8 @@
 }
 .planner__views button[aria-pressed='true'] {
   background: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 1px 4px #0000000c;
+  color: var(--text-heading);
+  box-shadow: var(--shadow);
   font-weight: 600;
 }
 .planner__views button:focus-visible,

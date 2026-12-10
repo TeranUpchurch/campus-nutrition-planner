@@ -169,6 +169,75 @@ could not be checked; dining's own error message names the problem.
 
 Not done: a full offline mode (service worker, issue 46) stays parked.
 
+### Phase 2e: spacing (2026-12-09)
+
+Owner: "blocks are weirdly spaced and unintuitive". Audit at 375 and 1280 px,
+plus a measurement of the gaps between every page's top-level blocks: they
+ran 0, 12, 14, 16, 20, 22 and 24 px, because each block set its own margins
+and the CSS used about 30 different spacing values.
+
+Guidance used: an 8-point scale (Material Design's 8 dp baseline grid), 16 px
+phone margins and 16-24 px card padding (common across design systems),
+smaller gaps inside a group than between groups (proximity), and the food
+diary pattern of MyFitnessPal and Cronometer: one vertical record, lists as
+rows with dividers rather than many floating boxes.
+
+**The rule now:** three spacing roles in `styles/index.css`. Use them, not
+one-off pixels:
+
+| Token         | Phone (≤700 px) | Wider | Use                                          |
+| ------------- | --------------- | ----- | -------------------------------------------- |
+| `--page-gap`  | 16 px           | 24 px | between a page's top-level blocks            |
+| `--card-pad`  | 20 px           | 24 px | inside a card                                |
+| `--stack-gap` | 12 px           | 12 px | heading to content; a block and its own note |
+
+Pages (Dashboard, Dining, Log, Meal Plan, Profile, Trends, Weight) lay out
+their top-level blocks with `gap: var(--page-gap)` in `page-theme.css`; their
+children carry no vertical margins.
+
+| #   | Where        | Problem                                                                                                                               |
+| --- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| U22 | Every page   | Gaps between blocks ran 0-24 px with no pattern (Log: the meal panel touched the card below it).                                      |
+| U23 | Home         | Totals note and two links stacked loosely (about 40 px apart); on laptops the Water card left half a row empty.                       |
+| U24 | Home, Trends | Four vitamin/mineral groups were four tall cards (about 85 px each) for one line of text.                                             |
+| U25 | Profile      | Form headings sat on the card's top edge, offset from the content; on laptops Lifestyle sat a double gap below Body metrics.          |
+| U26 | Dining       | "Reload menu" text indented 12 px; 56 px before the hours card (a leftover margin); cards ending in a disclosure looked bottom-heavy. |
+
+Fixes: the page rhythm (U22); totals, note and links as one block with the
+links on the note's line, day and water filling the row (U23); one card of
+rows with dividers, two columns on wide screens, flat inside Trends' card
+(U24); headings inside the padding, first row sized to its card (U25); the
+button flush with the text, last margins removed, less padding under a final
+disclosure (U26).
+
+Not done: converting every remaining one-off value in older component CSS to
+the tokens. That's a large change with little visible gain; convert a file when
+it's next edited.
+
+### Phase 2f: visual polish (2026-12-09)
+
+Owner: "continue making the site look better and arranging things more nicely
+... up to modern top tier standards". Audit of every page at 375 and 1280 px,
+light and dark, with three foods logged, compared with how leading trackers
+(MacroFactor, MyFitnessPal, Cronometer, Lifesum) present a day: one summary
+with calories as the headline and macros beside it, a diary of compact rows
+where actions stay quiet, whole calories, and a native-style top bar on phones.
+
+| #   | Where              | Problem                                                                                                                                     | Fix                                                                                                                       |
+| --- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| U27 | Home, Trends       | Calories and macros were four equal cards (two rows on phones); no headline number. The Water card left a ragged gap beside the day picker. | One summary card: calories with a ring, macros as bars beside it (below on phones). Water matches the day card's height.  |
+| U28 | Every page, phones | The three header buttons floated on their own row under the title; phones had no app mark.                                                  | Top bar: app mark on the left, buttons on the right, then the title. Wider screens drop the repeated app name (side bar). |
+| U29 | Log                | Recent foods were bordered boxes with three stacked buttons; each diary entry was about 200 px with pill buttons and a source badge.        | Recent foods and diary entries are rows with dividers; actions are quiet text buttons and an icon-only star.              |
+| U30 | Home, Log, Plan    | Totals showed "647.16 kcal" and "110.13 g", against the app's own rule of whole calories.                                                   | One formatter: whole calories, one decimal from 10 g, two below ("0.93 g").                                               |
+| U31 | Dining, laptops    | Hours sat in the left column ahead of the menu; filters took three rows.                                                                    | Menu on the left as the main column, hours and notes on the right; search beside the dietary label.                       |
+
+Also: target numbers on Profile get thousands separators ("1,000 mg"), and the
+Home profile summary shows age, height and weight for profiles stored as text.
+
+Not done: showing the calorie summary above Water on phones. Doing it with CSS
+order would make keyboard focus jump down and back up; it needs a layout change
+to the Home markup, best decided after the student round.
+
 ### Phase 3: check with students
 
 Run the H11 round (`docs/USABILITY_TEST.md`) after Phase 2 and fix what 3 or

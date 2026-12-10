@@ -102,12 +102,12 @@
 /* Profile: personal details alongside preferences, followed by the target preview. */
 .app__workspace .profile__form {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 22px;
+  gap: var(--page-gap);
   align-items: start;
 }
 .app__workspace .profile__card {
   border-color: transparent;
-  padding: 24px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow);
   gap: 20px;
 }
@@ -124,9 +124,13 @@
   grid-row: 1 / span 2;
 }
 .app__workspace .profile__card legend {
+  /* Floated, a legend becomes an ordinary first item inside the card's padding
+     instead of sitting on its top edge, offset from the content (U25). */
+  float: left;
+  width: 100%;
   font-size: 1rem;
   font-weight: 500;
-  padding: 0 8px;
+  padding: 0;
 }
 .app__workspace .profile__radio {
   font-size: 0.75rem;
@@ -147,7 +151,7 @@
   grid-column: 1 / -1;
   background: var(--surface);
   border: 0;
-  padding: 24px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow);
 }
 .app__workspace .profile__preview-title {
@@ -304,8 +308,7 @@
   font-size: 0.75rem;
 }
 .app__workspace .dining__date-bar {
-  gap: 12px;
-  margin-bottom: 22px;
+  gap: var(--stack-gap);
 }
 .app__workspace .dining__date-bar .dining__field {
   max-width: 310px;
@@ -316,7 +319,7 @@
 .app__workspace .dining__panel,
 .app__workspace .dining-food {
   border: 0;
-  padding: 22px;
+  padding: var(--card-pad);
   box-shadow: var(--shadow);
 }
 .app__workspace .dining__panel h4 {
@@ -344,7 +347,7 @@
   font-weight: 500;
 }
 .app__workspace .dining__foods {
-  gap: 14px;
+  gap: var(--space-4);
 }
 .app__workspace .dining__foods:has(> .dining-food:only-child) {
   grid-template-columns: minmax(0, 1fr);
@@ -462,33 +465,120 @@
     margin-top: 0;
   }
 }
-@media (max-width: 400px) {
-  /* Smallest phones: a round icon button like its neighbours; the label stays
-     available to screen readers (issue 19). */
-  .app__food-search {
-    flex: none;
-    justify-content: center;
-    width: 46px;
-    min-height: 46px;
-    height: 46px;
-    padding: 0;
-    color: var(--text-heading);
-  }
-  .app__food-search-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .app__search-arrow {
-    display: none;
-  }
-}
 /* Two target tiles per row until the screen is very narrow (UX_PLAN U11). */
 @media (max-width: 360px) {
   .app__workspace .profile__preview-list {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* One rhythm between a page's top-level blocks (docs/UX_PLAN.md, U22): each
+   block used to set its own margins, so gaps ran from 0 to 45 px. */
+.app__workspace
+  :is(.dashboard, .dining, .log-food, .nutrition-planner, .profile, .trends, .weight) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--page-gap);
+}
+.app__workspace
+  :is(.dashboard, .dining, .log-food, .nutrition-planner, .profile, .trends, .weight)
+  > * {
+  margin-block: 0;
+}
+/* A heading sits closer to what it introduces than blocks sit to each other. */
+.app__workspace .dashboard > .dashboard__overview-heading {
+  margin-bottom: calc(var(--stack-gap) - var(--page-gap));
+}
+/* A card's last item never adds space under the card's own padding. */
+.app__workspace :is(.dining__panel, .profile__data, .profile__card) > :last-child {
+  margin-bottom: 0;
+}
+
+/* A text-style button lines up with the text above it, not 12 px in (U26). */
+.app__workspace .dining .dining__link-button {
+  padding-inline: 0;
+}
+/* The last meal and station end the menu; their separating margins would add
+   to the page gap before the hours card (U26). */
+.app__workspace .dining__menu :is(.dining__meal, .dining__station):last-child {
+  margin-bottom: 0;
+}
+/* Profile on wide screens: the tall Dietary needs card spans both rows; the
+   first row keeps its own height so Lifestyle follows Body metrics at the
+   normal gap (U25). */
+@media (min-width: 951px) {
+  .app__workspace .profile__form {
+    grid-template-rows: auto 1fr;
+  }
+}
+/* A card that ends in a disclosure ("Nutrition & ingredients", "Weekly dining
+   hours"): its 44 px tap area already adds space below the text, so the card
+   pads less underneath to look even (U26). */
+.app__workspace :is(.dining-food, .dining__panel):has(> details:last-child) {
+  padding-bottom: var(--space-2);
+}
+/* Dining on wider screens: the menu is the main column on the left and hours
+   and food notes sit beside it on the right, like any page's aside (U31). */
+@media (min-width: 901px) {
+  .app__workspace .dining__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 300px);
+  }
+  .app__workspace .dining__menu {
+    grid-column: 1;
+  }
+  .app__workspace .dining__sidebar {
+    grid-column: 2;
+  }
+}
+/* Filters: meal period on top, then search beside the dietary label (U31). */
+.app__workspace .dining__filters {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+}
+.app__workspace .dining__filters > .dining__meal-tabs-field {
+  grid-column: 1 / -1;
+}
+.app__workspace .dining__filters > .dining__search {
+  grid-column: 1;
+  grid-row: 2;
+}
+.app__workspace .dining__filters > :nth-child(2) {
+  grid-column: 2;
+  grid-row: 2;
+}
+@media (max-width: 600px) {
+  .app__workspace .dining__filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app__workspace .dining__filters > :is(.dining__search, :nth-child(2)) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+}
+
+/* Profile on laptops (docs/REDESIGN_PLAN.md, phase F): the form is one column
+   and the daily targets sit beside it, staying in view as you edit, so every
+   change shows its effect at once. Save stays under the form. */
+@media (min-width: 1101px) {
+  .app__workspace .profile__form {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
+    grid-template-rows: none;
+  }
+  .app__workspace .profile__card:nth-child(-n + 3) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .app__workspace .profile__preview {
+    grid-column: 2;
+    grid-row: 1 / span 5;
+    align-self: start;
+    position: sticky;
+    top: var(--space-6);
+  }
+  .app__workspace .profile__preview-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app__workspace :is(.profile__actions, .profile__status) {
+    grid-column: 1;
   }
 }

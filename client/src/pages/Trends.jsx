@@ -3,8 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import CaloriesChart from '@/components/CaloriesChart'
 import MicronutrientSection from '@/components/MicronutrientSection'
-import NutritionStat from '@/components/NutritionStat'
-import { MAIN_NUTRIENTS, formatAmount, formatCalories } from '@/data/foodLog'
+import NutritionSummary from '@/components/NutritionSummary'
+import { MAIN_NUTRIENTS, formatCalories, formatTotal } from '@/data/foodLog'
 import { shortDayName } from '@/data/logDay'
 import { buildMacroSections, buildNutrientSections } from '@/data/nutrients'
 import { personalizedGoals } from '@/data/requirements'
@@ -107,11 +107,7 @@ export default function Trends() {
             <h2 id="averages-heading" className="trends__heading">
               {t('trends.averagesHeading')}
             </h2>
-            <div className="dashboard__stats trends__stats">
-              {macros.map((item) => (
-                <NutritionStat key={item.id} item={item} />
-              ))}
-            </div>
+            <NutritionSummary items={macros} as="div" />
           </section>
           <section className="trends__panel" aria-labelledby="calories-heading">
             <h2 id="calories-heading" className="trends__heading">
@@ -153,7 +149,9 @@ export default function Trends() {
                         <td>{day.count}</td>
                         {MAIN_NUTRIENTS.map((item) => (
                           <td key={item.id}>
-                            {day.knownCounts[item.id] ? formatAmount(day.totals[item.id]) : '—'}
+                            {day.knownCounts[item.id]
+                              ? formatTotal(day.totals[item.id], item.unit)
+                              : '—'}
                           </td>
                         ))}
                       </tr>

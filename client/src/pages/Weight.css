@@ -1,17 +1,17 @@
 /* The optional weight log (plan task M10). */
 .weight {
   display: grid;
-  gap: 22px;
+  gap: var(--page-gap);
 }
 .weight__panel {
-  padding: 22px 24px;
+  padding: var(--card-pad);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
   min-width: 0;
 }
 .weight__heading {
-  margin: 0 0 12px;
+  margin: 0 0 var(--stack-gap);
   font-size: 0.9375rem;
 }
 .weight__form {
@@ -66,8 +66,10 @@
 }
 .weight__units button[aria-pressed='true'],
 .weight__range button[aria-pressed='true'] {
-  color: var(--on-primary);
-  background: var(--primary);
+  color: var(--text-heading);
+  background: var(--surface);
+  font-weight: 600;
+  box-shadow: var(--shadow);
 }
 .weight__save,
 .weight__profile button {
@@ -187,9 +189,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-@media (max-width: 700px) {
-  .weight__panel {
-    padding: 18px 16px;
-  }
 }

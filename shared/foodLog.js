@@ -352,6 +352,19 @@ export function formatCalories(value) {
   return formatNumber(Math.round(Number(value) || 0), { maximumFractionDigits: 0 })
 }
 
+/**
+ * A day's or a meal's total for display: whole calories, grams with one decimal
+ * from 10 g up ("110.1 g"), and small amounts with two ("0.93 g"). Totals are
+ * sums of estimates, so more digits would only suggest false precision (U30).
+ */
+export function formatTotal(value, unit) {
+  if (unit === 'kcal') return formatCalories(value)
+  if (unit === 'g' && Math.abs(Number(value)) >= 10) {
+    return formatNumber(Number(value), { maximumFractionDigits: 1 })
+  }
+  return formatAmount(value)
+}
+
 export function foodLogLink({ item, menu, meal, station }) {
   const params = new URLSearchParams({
     source: 'dining',

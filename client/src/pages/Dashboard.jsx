@@ -4,14 +4,12 @@ import AppIcon from '@/components/AppIcon'
 import DayNavigator from '@/components/DayNavigator'
 import WaterTracker from '@/components/WaterTracker'
 import MealCard from '@/components/MealCard'
-import NutritionStat from '@/components/NutritionStat'
+import NutritionSummary from '@/components/NutritionSummary'
 import MicronutrientSection from '@/components/MicronutrientSection'
-import ProfileSummary from '@/components/ProfileSummary'
 import GetStarted from '@/components/GetStarted'
 import { MEALS, entriesForDate, summarizeFoodLog } from '@/data/foodLog'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useProfile } from '@/hooks/useProfile'
-import { isProfileComplete } from '@/data/profile'
 import { loggingMessage } from '@/data/streaks'
 import { exerciseTotals } from '@/data/exercise'
 import { useExercise } from '@/hooks/useExercise'
@@ -21,12 +19,12 @@ import { foodCountsByDay, isLoggableDay, logDayFromParam, shortDayName } from '@
 import { buildMacroSections, buildNutrientSections } from '@/data/nutrients'
 import { personalizedGoals } from '@/data/requirements'
 import { ROUTES } from '@/utils/navigation'
+import { todayTimezone } from '@/data/dining'
 import './Dashboard.css'
 import { t } from '@/i18n'
 
 function Dashboard() {
   const { profile } = useProfile()
-  const profileComplete = isProfileComplete(profile)
   const { entries, storageWarning } = useFoodLog()
   const { today } = useOutletContext()
   // Any past day can be reviewed (plan task M3). The day lives in the address
@@ -83,120 +81,147 @@ function Dashboard() {
     [profile, summary],
   )
   const nutrientCount = microSections.reduce((count, section) => count + section.items.length, 0)
+  const mealCalories = useMemo(() => {
+    const totals = {}
+    for (const meal of MEALS) {
+      const mealSummary = summarizeFoodLog(dayEntries.filter((entry) => entry.meal === meal.id))
+      totals[meal.id] = mealSummary.knownCounts.calories ? mealSummary.totals.calories : null
+    }
+    return totals
+  }, [dayEntries])
+  const insights = [
+    isToday && logging && (
+      <p key="streak" className="dashboard__streak">
+        <AppIcon name="leaf" size={16} />
+        {logging.kind === 'welcome'
+          ? t('streak.welcome')
+          : logging.loggedToday
+            ? t('streak.run', { count: logging.days })
+            : t('streak.runThroughYesterday', { count: logging.days })}
+      </p>
+    ),
+    activity.count > 0 && (
+      <p key="activity" className="dashboard__streak">
+        <AppIcon name="activity" size={16} />
+        <span>
+          {t('dashboard.activity', { total: exerciseTotalText(activity) })} {t('exercise.note')}
+        </span>
+      </p>
+    ),
+    notes[date] && (
+      <p key="note" className="dashboard__streak dashboard__note">
+        <AppIcon name="log" size={16} />
+        <span>
+          <span className="dashboard__note-label">{t('dashboard.note')}</span> {notes[date]}{' '}
+          <Link to={`${ROUTES.LOG}?date=${date}`}>{t('dashboard.editNote')}</Link>
+        </span>
+      </p>
+    ),
+  ].filter(Boolean)
   return (
     <main className="dashboard" aria-labelledby="page-title">
+      {/* The greeting, then the day: what leading trackers open on (phase B). */}
       <div className="dashboard__overview-heading">
-        <h2>Daily overview</h2>
+        <h2>{isToday ? greeting() : day}</h2>
         <span className="dashboard__sample">
           {t('count.foodsLogged', { count: dayEntries.length })}
         </span>
       </div>
+      <section className="dashboard__day" aria-label={t('dashboard.dayRegion')}>
+        <DayNavigator
+          id="dashboard-date"
+          label={t('logDay.dashboardLabel')}
+          date={date}
+          today={today}
+          onChange={changeDay}
+          foodCounts={foodCounts}
+        />
+      </section>
       {isToday && <GetStarted />}
-      <div className="dashboard__day-row">
-        <section className="dashboard__day" aria-label={t('dashboard.dayRegion')}>
-          <DayNavigator
-            id="dashboard-date"
-            label={t('logDay.dashboardLabel')}
-            date={date}
-            today={today}
-            onChange={changeDay}
-            foodCounts={foodCounts}
-          />
-        </section>
-        <WaterTracker date={date} today={today} id="dashboard-water" />
-      </div>
-      {isToday && logging && (
-        <p className="dashboard__streak">
-          <AppIcon name="leaf" size={16} />
-          {logging.kind === 'welcome'
-            ? t('streak.welcome')
-            : logging.loggedToday
-              ? t('streak.run', { count: logging.days })
-              : t('streak.runThroughYesterday', { count: logging.days })}
-        </p>
-      )}
-      {activity.count > 0 && (
-        <p className="dashboard__streak">
-          <AppIcon name="activity" size={16} />
-          <span>
-            {t('dashboard.activity', { total: exerciseTotalText(activity) })} {t('exercise.note')}
-          </span>
-        </p>
-      )}
-      {notes[date] && (
-        <p className="dashboard__streak dashboard__note">
-          <AppIcon name="log" size={16} />
-          <span>
-            <span className="dashboard__note-label">{t('dashboard.note')}</span> {notes[date]}{' '}
-            <Link to={`${ROUTES.LOG}?date=${date}`}>{t('dashboard.editNote')}</Link>
-          </span>
-        </p>
-      )}
       {storageWarning && (
         <p className="dashboard__intake-note" role="alert">
           {storageWarning}
         </p>
       )}
-      <section className="dashboard__stats" aria-label="Daily calories and macronutrients">
-        {macroItems.map((item) => (
-          <NutritionStat key={item.id} item={item} />
-        ))}
-      </section>
-      {dayEntries.length > 0 && (
-        <p className="dashboard__intake-note">
-          {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
-        </p>
-      )}
-      <nav className="dashboard__totals-links" aria-label={t('dashboard.totalsLinks')}>
-        <Link to={ROUTES.PROFILE}>
-          Your targets <AppIcon name="arrow" size={15} />
-        </Link>
-        <Link to={ROUTES.TRENDS}>
-          {t('dashboard.trendsLink')} <AppIcon name="arrow" size={15} />
-        </Link>
-      </nav>
-      <div className="dashboard__main">
-        <section className="dashboard__meal-panel" aria-labelledby="meals-heading">
-          <div className="dashboard__panel-heading">
-            <h2 id="meals-heading">
-              {isToday ? t('dashboard.mealsToday') : t('dashboard.mealsDay', { day })}
-            </h2>
-            <Link to={isToday ? ROUTES.LOG : `${ROUTES.LOG}?date=${date}`}>
-              Log food <AppIcon name="arrow" size={15} />
+      <div className="dashboard__grid">
+        <div className="dashboard__primary">
+          <div className="dashboard__totals">
+            <NutritionSummary
+              items={macroItems}
+              label="Daily calories and macronutrients"
+              remaining={isToday}
+            />
+            {dayEntries.length > 0 && (
+              <p className="dashboard__intake-note">
+                {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
+              </p>
+            )}
+          </div>
+          <section className="dashboard__meal-panel" aria-labelledby="meals-heading">
+            <div className="dashboard__panel-heading">
+              <h2 id="meals-heading">
+                {isToday ? t('dashboard.mealsToday') : t('dashboard.mealsDay', { day })}
+              </h2>
+              <Link to={isToday ? ROUTES.LOG : `${ROUTES.LOG}?date=${date}`}>
+                Log food <AppIcon name="arrow" size={15} />
+              </Link>
+            </div>
+            <p className="dashboard__panel-note">
+              {isToday ? t('dashboard.mealsNoteToday') : t('dashboard.mealsNoteDay', { day })}
+            </p>
+            <div className="dashboard__meals">
+              {MEALS.map((meal) => (
+                <MealCard
+                  key={meal.id}
+                  date={isToday ? undefined : date}
+                  calories={mealCalories[meal.id]}
+                  meal={{
+                    ...meal,
+                    foods: dayEntries
+                      .filter((entry) => entry.meal === meal.id)
+                      .map(
+                        (entry) =>
+                          `${entry.name} · ${t('count.servings', { count: entry.servings })}`,
+                      ),
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        </div>
+        <div className="dashboard__aside">
+          <WaterTracker date={date} today={today} id="dashboard-water" />
+          {insights.length > 0 && <div className="dashboard__insights">{insights}</div>}
+          <nav className="dashboard__shortcuts" aria-label={t('dashboard.totalsLinks')}>
+            <h2 className="dashboard__shortcuts-title">{t('dashboard.totalsLinks')}</h2>
+            <Link to={ROUTES.PROFILE}>
+              <AppIcon name="profile" size={18} />
+              <span>Your targets</span>
+              <AppIcon name="chevronRight" size={16} />
             </Link>
-          </div>
-          <p className="dashboard__panel-note">
-            {isToday ? t('dashboard.mealsNoteToday') : t('dashboard.mealsNoteDay', { day })}
-          </p>
-          <div className="dashboard__meals">
-            {MEALS.map((meal) => (
-              <MealCard
-                key={meal.id}
-                date={isToday ? undefined : date}
-                meal={{
-                  ...meal,
-                  foods: dayEntries
-                    .filter((entry) => entry.meal === meal.id)
-                    .map(
-                      (entry) =>
-                        `${entry.name} · ${t('count.servings', { count: entry.servings })}`,
-                    ),
-                }}
-              />
-            ))}
-          </div>
-          <Link to={ROUTES.MEAL_PLAN} className="dashboard__browse">
-            <span>View meal plan</span>
-            <AppIcon name="arrow" size={18} />
-          </Link>
-          <Link to={ROUTES.DINING} className="dashboard__browse">
-            <span>Find something on campus</span>
-            <AppIcon name="arrow" size={18} />
-          </Link>
-        </section>
+            <Link to={ROUTES.TRENDS}>
+              <AppIcon name="trends" size={18} />
+              <span>{t('dashboard.trendsLink')}</span>
+              <AppIcon name="chevronRight" size={16} />
+            </Link>
+            <Link to={ROUTES.MEAL_PLAN}>
+              <AppIcon name="apple" size={18} />
+              <span>View meal plan</span>
+              <AppIcon name="chevronRight" size={16} />
+            </Link>
+            <Link to={ROUTES.DINING}>
+              <AppIcon name="dining" size={18} />
+              <span>Find something on campus</span>
+              <AppIcon name="chevronRight" size={16} />
+            </Link>
+            <Link to={ROUTES.WEIGHT}>
+              <AppIcon name="weight" size={18} />
+              <span>Weight log</span>
+              <AppIcon name="chevronRight" size={16} />
+            </Link>
+          </nav>
+        </div>
       </div>
-      {/* Once Get started is done; until then it asks for the same details (U3). */}
-      {(!isToday || profileComplete) && <ProfileSummary profile={profile} />}
       {/* Zeros on an empty day say nothing (U4). */}
       {dayEntries.length > 0 && (
         <section className="dashboard__micros" aria-labelledby="micronutrients-heading">
@@ -212,6 +237,20 @@ function Dashboard() {
       )}
     </main>
   )
+}
+
+/** "Good morning" and so on, by the campus clock (the day itself is campus time too). */
+function greeting(now = new Date()) {
+  const hour = Number(
+    new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hourCycle: 'h23',
+      timeZone: todayTimezone(),
+    }).format(now),
+  )
+  if (hour < 5 || hour >= 17) return t('dashboard.greetingEvening')
+  if (hour < 12) return t('dashboard.greetingMorning')
+  return t('dashboard.greetingAfternoon')
 }
 
 export default Dashboard

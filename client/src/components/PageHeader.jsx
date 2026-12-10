@@ -3,9 +3,10 @@ import AppIcon from '@/components/AppIcon'
 import AccountControl from '@/components/AccountControl'
 import ThemeControl from '@/components/ThemeControl'
 import { APP_NAME } from '@/utils/constants'
-import { ROUTES } from '@/utils/navigation'
+import { ROUTES, WIDE_SIDEBAR_QUERY } from '@/utils/navigation'
 import { todayTimezone } from '@/data/dining'
 import usePageTitle from '@/hooks/usePageTitle'
+import useMediaQuery from '@/hooks/useMediaQuery'
 import { formatDate } from '@/utils/format'
 import { t } from '@/i18n'
 
@@ -58,6 +59,7 @@ const PAGE_INFO = {
 
 function PageHeader() {
   const { pathname } = useLocation()
+  const wide = useMediaQuery(WIDE_SIDEBAR_QUERY)
   const pagePath = pathname.replace(/\/+$/, '') || ROUTES.DASHBOARD
   const info = PAGE_INFO[pagePath] || {
     title: t('page.notFound.title'),
@@ -77,9 +79,18 @@ function PageHeader() {
   return (
     <header className="app__header">
       <div className="app__heading">
+        {/* Phones only: the navigation sits at the bottom there, so the top bar
+            carries the app's mark (U28). Wider screens have it in the side bar. */}
         <p className="app__brand">
-          {APP_NAME}
-          <span className="app__brand-dot" aria-hidden="true" />
+          <span className="app__brand-mark" aria-hidden="true">
+            <AppIcon name="leaf" size={16} />
+          </span>
+          {/* The short name, as in the side bar, so it fits beside the header
+              buttons on phones; the full name stays for screen readers. */}
+          <span className="app__brand-name" aria-hidden="true">
+            Campus Nutrition
+          </span>
+          <span className="sr-only">{APP_NAME}</span>
         </p>
         {/* tabIndex lets App move focus here after navigation, for screen readers. */}
         <h1 id="page-title" tabIndex={-1}>
@@ -88,13 +99,6 @@ function PageHeader() {
         <p className="app__description">{info.description}</p>
       </div>
       <div className="app__header-actions">
-        <Link to={ROUTES.DINING} className="app__food-search">
-          <AppIcon name="search" size={19} />
-          <span className="app__food-search-label">Find campus food</span>
-          <span className="app__search-arrow">
-            <AppIcon name="arrow" size={17} />
-          </span>
-        </Link>
         <Link
           to={ROUTES.SCHEDULE}
           className="app__header-button"
@@ -103,9 +107,11 @@ function PageHeader() {
         >
           <AppIcon name="schedule" />
         </Link>
-        {/* No profile button: Profile is in the navigation on every screen (U8). */}
+        {/* No profile or food-search button: both are in the navigation on every
+            screen (U8, phase A). */}
         <AccountControl />
-        <ThemeControl />
+        {/* On laptops the theme switch lives at the foot of the side bar. */}
+        {!wide && <ThemeControl />}
       </div>
     </header>
   )

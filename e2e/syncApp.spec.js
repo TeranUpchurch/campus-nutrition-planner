@@ -200,6 +200,8 @@ test.describe('Device sync', () => {
     await sent
 
     await page.goto('/profile')
+    // The server copy is added only once the page knows sync is on.
+    await expect(page.getByRole('heading', { name: 'Sync between devices' })).toBeVisible()
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: /Download/ }).click()
     const file = JSON.parse(

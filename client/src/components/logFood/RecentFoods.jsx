@@ -33,14 +33,13 @@ export default function RecentFoods({
                 <h3>{entry.name}</h3>
                 <p>
                   {formatAmount(entry.servings)} × {entry.serving}
-                </p>
-                <span>
+                  {' · '}
                   {entry.source === 'common'
                     ? 'USDA estimate'
                     : entry.source === 'dining'
                       ? entry.dining.cafeName
                       : 'Manual entry'}
-                </span>
+                </p>
               </div>
               <div className="log-food__recent-actions">
                 <button

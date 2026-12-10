@@ -1,35 +1,62 @@
+/* Three layouts (docs/REDESIGN_PLAN.md, phase A):
+   - laptops (>= 1101px): a labelled side bar, like Linear or Notion;
+   - tablets (701-1100px): an icon rail, labels as tooltips;
+   - phones (<= 700px): a floating tab bar at the bottom.
+   Keep the 1101px step in step with WIDE_SIDEBAR_QUERY in Navbar.jsx. */
 .navbar {
   position: fixed;
   top: 34px;
   left: max(20px, calc((100vw - 1520px) / 2 + 20px));
   width: 64px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  scrollbar-width: none;
   z-index: 20;
 }
 .navbar__inner {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 28px;
+  gap: var(--space-6);
 }
 .navbar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  border-radius: 999px;
+  color: var(--text-heading);
+  text-decoration: none;
+}
+.navbar__brand-mark {
   display: grid;
   place-items: center;
+  flex: none;
   width: 48px;
   height: 48px;
   border-radius: 50%;
   color: var(--accent-strong);
   background: var(--accent-tint);
-  text-decoration: none;
+  transition: transform var(--motion-fast) var(--ease-out);
 }
-.navbar__nav {
+.navbar__brand:hover .navbar__brand-mark {
+  transform: rotate(-8deg);
+}
+.navbar__wordmark {
+  display: none;
+}
+.navbar__nav,
+.navbar__more {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 9px;
-  padding: 10px 7px;
+  gap: 6px;
+  padding: 8px 7px;
   border-radius: 999px;
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+.navbar__group {
+  display: none;
 }
 .navbar__link {
   position: relative;
@@ -41,8 +68,8 @@
   color: var(--muted);
   text-decoration: none;
   transition:
-    background-color 150ms ease,
-    color 150ms ease;
+    background-color var(--motion-fast) ease,
+    color var(--motion-fast) ease;
 }
 .navbar__link:hover {
   color: var(--text-heading);
@@ -50,9 +77,10 @@
 }
 .navbar__link--active,
 .navbar__link--active:hover {
-  color: var(--surface);
+  color: var(--on-primary);
   background: var(--primary);
 }
+/* Tablet rail: the label is a tooltip on hover and keyboard focus. */
 .navbar__label {
   pointer-events: none;
   position: absolute;
@@ -75,11 +103,106 @@
 .navbar__mobile-label {
   display: none;
 }
-.navbar__caption {
-  color: var(--muted);
-  letter-spacing: 0.13em;
-  font-size: var(--text-xs);
+.navbar__footer {
+  width: 100%;
 }
+
+/* Laptops: a labelled side bar. */
+@media (min-width: 1101px) {
+  .navbar {
+    top: 0;
+    bottom: 0;
+    left: max(0px, calc((100vw - 1520px) / 2));
+    width: var(--sidebar-width);
+    max-height: none;
+    padding: 28px 16px 24px 24px;
+  }
+  .navbar__inner {
+    align-items: stretch;
+    gap: var(--space-2);
+    min-height: 100%;
+  }
+  .navbar__brand {
+    margin: 0 0 var(--space-6);
+    padding: 2px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .navbar__brand-mark {
+    width: 40px;
+    height: 40px;
+  }
+  .navbar__wordmark {
+    display: block;
+  }
+  .navbar__nav,
+  .navbar__more {
+    align-items: stretch;
+    gap: 2px;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .navbar__more {
+    margin-top: var(--space-6);
+  }
+  .navbar__group {
+    display: block;
+    margin: 0 0 var(--space-2);
+    padding-inline: 12px;
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .navbar__link {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    width: auto;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .navbar__link:hover {
+    background: var(--surface-hover);
+  }
+  .navbar__link--active,
+  .navbar__link--active:hover {
+    color: var(--text-heading);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+  .navbar__link--active .app-icon {
+    color: var(--accent);
+  }
+  .navbar__label {
+    position: static;
+    transform: none;
+    opacity: 1;
+    padding: 0;
+    background: none;
+    color: inherit;
+    font-size: inherit;
+    box-shadow: none;
+  }
+  .navbar__footer {
+    margin-top: auto;
+    padding-top: var(--space-6);
+  }
+  .navbar__footer .theme-control {
+    width: 100%;
+  }
+}
+
+/* Phones: a floating tab bar at the bottom. */
 @media (max-width: 700px) {
   .navbar {
     top: auto;
@@ -87,12 +210,14 @@
     left: 12px;
     right: 12px;
     width: auto;
+    max-height: none;
+    overflow: visible;
   }
   .navbar__inner {
     display: block;
   }
   .navbar__brand,
-  .navbar__caption,
+  .navbar__more,
   .navbar__label {
     display: none;
   }
@@ -100,25 +225,29 @@
     flex-direction: row;
     justify-content: space-around;
     gap: 4px;
-    padding: 9px 8px;
+    padding: 8px;
     border: 1px solid var(--border);
-    border-radius: 24px;
-    box-shadow: 0 6px 30px rgb(32 31 35 / 12%);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+    box-shadow: var(--shadow-float);
   }
   .navbar__link {
     width: auto;
     flex: 1;
-    height: 57px;
-    border-radius: 17px;
+    height: 56px;
+    border-radius: 18px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 5px;
+    gap: 4px;
     min-width: 0;
   }
   .navbar__mobile-label {
     display: block;
     font-size: var(--text-xs);
+    font-weight: 500;
     line-height: 1.15;
     white-space: nowrap;
   }
@@ -129,9 +258,19 @@
     gap: 1px;
     padding-inline: 4px;
   }
-  /* Size each slot to its label so 'Schedule' fits; keep a 44px tap target. */
+  /* Size each slot to its label; keep a 44px tap target. */
   .navbar__link {
     flex: 1 1 auto;
     min-width: 44px;
+  }
+}
+
+@media (forced-colors: active) {
+  .navbar__nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .navbar__link--active {
+    outline: 2px solid CanvasText;
   }
 }

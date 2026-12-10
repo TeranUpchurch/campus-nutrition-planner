@@ -12,8 +12,8 @@
  */
 const en = {
   // Navigation (utils/navigation.js) and page headers (components/PageHeader.jsx).
-  'nav.dashboard': 'Dashboard',
-  'nav.dashboard.short': 'Home',
+  'nav.dashboard': 'Today',
+  'nav.dashboard.short': 'Today',
   'nav.mealPlan': 'Meal Plan',
   'nav.mealPlan.short': 'Plan',
   'nav.dining': 'Campus Dining',
@@ -21,9 +21,12 @@ const en = {
   'nav.log': 'Log Food',
   'nav.log.short': 'Log',
   'nav.profile': 'Profile',
+  'nav.schedule': 'Schedule',
+  'nav.weight': 'Weight',
+  'nav.more': 'More',
 
-  'page.dashboard.title': 'Dashboard',
-  'page.dashboard.description': 'Your meals and daily nutrition, at a glance.',
+  'page.dashboard.title': 'Today',
+  'page.dashboard.description': "What you've eaten, what's left, and what's next.",
   'page.trends.title': 'Trends',
   'page.trends.description': 'Your daily averages over the last week or month.',
   'page.about.title': 'About',
@@ -52,8 +55,9 @@ const en = {
   // pages/NotFound.jsx
   'notFound.heading': 'There is no page at this address',
   'notFound.lead': 'The link may be mistyped or out of date.',
-  'notFound.dashboardLink': 'Go to Dashboard',
+  'notFound.dashboardLink': 'Go to Today',
   'notFound.rest': 'or choose a page from the navigation.',
+  'notFound.places': 'Quick links',
 
   // components/ToastProvider.jsx
   'toast.undo': 'Undo',
@@ -96,7 +100,10 @@ const en = {
   'trends.foods': 'Foods',
   'trends.note':
     'Averages count only days with food logged, and each nutrient only on days when a food listed it. Amounts not listed on a food are left out.',
-  'dashboard.totalsLinks': 'Targets and trends',
+  'dashboard.totalsLinks': 'Shortcuts',
+  'dashboard.greetingMorning': 'Good morning',
+  'dashboard.greetingAfternoon': 'Good afternoon',
+  'dashboard.greetingEvening': 'Good evening',
   'dashboard.trendsLink': 'See your 7- and 30-day trends',
 
   // pages/Dashboard.jsx: logging streaks (plan task M12). Never guilt: no counts of
@@ -403,7 +410,7 @@ const en = {
   'start.previewEmpty': 'Your targets appear here as you answer.',
   'start.personalSave': 'Save my targets',
   'start.moreOptions': 'All profile options',
-  'start.saved': 'Saved. Your Dashboard targets are now personalized.',
+  'start.saved': 'Saved. Your daily targets are now personalized.',
 
   // components/profile/AccountSettings.jsx (plan task S7).
   'auth.welcomeNew': 'Account created. Welcome, {name}.',

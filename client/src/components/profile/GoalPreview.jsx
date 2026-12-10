@@ -47,7 +47,7 @@ export default function GoalPreview({ form }) {
             <li key={id} className="profile__preview-item">
               <span>{meta.label}</span>
               <strong>
-                {value} {meta.unit}
+                {formatNumber(value)} {meta.unit}
               </strong>
             </li>
           )

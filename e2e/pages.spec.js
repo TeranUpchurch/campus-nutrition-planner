@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, addDays, campusToday } from './fixtures.js'
+import { test, expect, addDays, campusToday, settled } from './fixtures.js'
 
 const PAGES = [
-  { path: '/', heading: 'Dashboard' },
+  { path: '/', heading: 'Today' },
   { path: '/meal-plan', heading: 'Meal Plan' },
   { path: '/dining', heading: 'Campus Dining' },
   { path: '/log', heading: 'Log Food' },
@@ -10,7 +10,7 @@ const PAGES = [
   { path: '/log?source=manual', heading: 'Log Food' },
   // Log Food with a logged food, a saved meal and a favorite (plan task M7).
   { path: '/log?meal=lunch&with=saved', heading: 'Log Food', seed: 'saved' },
-  { path: '/?with=food', heading: 'Dashboard', seed: 'saved' },
+  { path: '/?with=food', heading: 'Today', seed: 'saved' },
   { path: '/trends?with=food', heading: 'Trends', seed: 'saved' },
   { path: '/schedule', heading: 'Your Schedule' },
   { path: '/profile', heading: 'Your Profile' },
@@ -157,6 +157,7 @@ for (const { path, heading, seed } of PAGES) {
       // The heading is outside the lazily loaded page, so it can show while the page
       // is still "Loading…" mid fade-in, which axe reads as low contrast. Wait for it.
       await expect(page.locator('.page-loading')).toHaveCount(0)
+      await settled(page)
       const { violations } = await new AxeBuilder({ page })
         .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
         .analyze()
@@ -176,8 +177,34 @@ test('unknown routes show a not-found page inside the app', async ({ page }) => 
   await expect(page.locator('head meta[name="robots"][content="noindex"]')).toHaveCount(1)
   // The same card frame as other pages (its class was renamed once and lost it).
   await expect(page.getByRole('main')).not.toHaveCSS('box-shadow', 'none')
-  await page.getByRole('main').getByRole('link', { name: 'Go to Dashboard' }).click()
+  await page.getByRole('main').getByRole('link', { name: 'Go to Today' }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
   await expect(page.locator('head meta[name="robots"]')).toHaveCount(0)
+})
+
+test('laptops get a labelled side bar with the secondary pages and the theme switch', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/')
+  const more = page.getByRole('navigation', { name: 'Secondary' })
+  await expect(more.getByRole('link', { name: 'Schedule' })).toBeVisible()
+  await expect(more.getByRole('link', { name: 'Trends' })).toBeVisible()
+  await expect(more.getByRole('link', { name: 'Weight' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Main' }).getByText('Log Food')).toBeVisible()
+  // One theme switch, in the side bar, not the header.
+  await expect(page.getByLabel('Color theme')).toHaveCount(1)
+  await expect(page.locator('.navbar').getByLabel('Color theme')).toBeVisible()
+  await more.getByRole('link', { name: 'Trends' }).click()
+  await expect(page).toHaveURL(/\/trends$/)
+  await expect(more.getByRole('link', { name: 'Trends' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('phones keep the five-tab bar and the theme switch in the top bar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await expect(page.getByRole('navigation', { name: 'Secondary' })).toBeHidden()
+  await expect(page.getByLabel('Color theme')).toHaveCount(1)
+  await expect(page.locator('.app__header').getByLabel('Color theme')).toBeVisible()
 })
