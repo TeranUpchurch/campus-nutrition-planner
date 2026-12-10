@@ -23,6 +23,8 @@ export const ROUTES = {
   // About and Help (plan tasks Q8, Q15), linked from the footer.
   ABOUT: '/about',
   HELP: '/help',
+  // Privacy (plan task Q8), linked from the footer and sign-up.
+  PRIVACY: '/privacy',
   LOGIN: '/login',
   SIGNUP: '/signup',
 }

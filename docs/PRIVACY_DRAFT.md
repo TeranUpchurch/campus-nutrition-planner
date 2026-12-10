@@ -1,4 +1,9 @@
-# Privacy (DRAFT, not live)
+# Privacy (source notes for the live /privacy page)
+
+**Published** as `client/src/pages/Privacy.jsx` (effective December 9, 2026).
+Keep this file and the page in step: this one holds the code references behind
+each statement. When the policy changes, update both and the page's
+`PRIVACY_EFFECTIVE` date.
 
 **Status:** draft for the owner's review (plan task Q8). It is not linked from
 the app and is not legal advice. Before it ships as `/privacy`, the owner (and,

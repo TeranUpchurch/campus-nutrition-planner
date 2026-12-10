@@ -29,6 +29,8 @@ const en = {
   'page.about.title': 'About',
   'page.about.description': 'What this planner is, and the sources and people it builds on.',
   'page.help.title': 'Help',
+  'page.privacy.title': 'Privacy',
+  'page.privacy.description': 'What the app keeps, where, for how long, and how to remove it.',
   'page.help.description': 'How your targets are calculated and where the numbers come from.',
   'page.weight.title': 'Weight log',
   'page.weight.description': 'An optional, private log of your weight and its trend.',
