@@ -176,9 +176,9 @@ test.describe('Log Food', () => {
     await expect(page.locator('.toast')).toContainText('Banana, raw added to lunch.')
     await page
       .getByRole('navigation', { name: 'Main' })
-      .getByRole('link', { name: /Dashboard|Home/ })
+      .getByRole('link', { name: /Dashboard|Home|Today/ })
       .click()
-    await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible()
+    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
     await expect(page.locator('.toast__message')).toHaveText('')
     await expect(page.getByRole('button', { name: 'Undo' })).toHaveCount(0)
   })
@@ -719,7 +719,7 @@ test.describe('After a deploy (stale page files)', () => {
       count.documents < 2 ? route.abort() : route.continue(),
     )
     await page.goto('/')
-    await page.getByRole('heading', { level: 1, name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { level: 1, name: 'Today' }).waitFor()
     await page
       .getByRole('link', { name: /trends/i })
       .first()
@@ -738,7 +738,7 @@ test.describe('After a deploy (stale page files)', () => {
     const count = countDocuments(page)
     await page.route(isTrendsChunk, (route) => route.abort())
     await page.goto('/')
-    await page.getByRole('heading', { level: 1, name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { level: 1, name: 'Today' }).waitFor()
     await page
       .getByRole('link', { name: /trends/i })
       .first()
@@ -754,7 +754,7 @@ test.describe('After a deploy (stale page files)', () => {
     await serveNewBuild(page)
     await page.route(isTrendsChunk, (route) => route.abort())
     await page.goto('/')
-    await page.getByRole('heading', { level: 1, name: 'Dashboard' }).waitFor()
+    await page.getByRole('heading', { level: 1, name: 'Today' }).waitFor()
     await page
       .getByRole('link', { name: /trends/i })
       .first()

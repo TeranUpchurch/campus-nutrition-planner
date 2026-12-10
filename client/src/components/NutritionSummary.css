@@ -1,13 +1,16 @@
 /* Calories ring plus macro bars in one card (UX plan U27). */
 .nutrition-summary {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
-  gap: var(--card-pad);
+  container-type: inline-size;
   padding: var(--card-pad);
   border-radius: var(--radius);
   background: var(--surface);
   box-shadow: var(--shadow);
+}
+.nutrition-summary__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  align-items: center;
+  gap: var(--card-pad);
 }
 .nutrition-summary h2 {
   margin: 0;
@@ -51,6 +54,37 @@
 }
 .nutrition-summary__hero-text {
   min-width: 0;
+}
+/* "1,371 kcal left" inside the ring (phase B). */
+.nutrition-summary__ring-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  max-width: 92px;
+  text-align: center;
+  line-height: 1.1;
+}
+.nutrition-summary__ring-center strong {
+  color: var(--text-heading);
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.nutrition-summary__ring-center span {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+.nutrition-summary__ring-center .app-icon {
+  color: var(--accent);
+}
+/* With the ring carrying "left", eaten steps down to a supporting number. */
+.nutrition-summary--remaining .nutrition-summary__hero-value {
+  font-size: 1.75rem;
+}
+.nutrition-summary--remaining .nutrition-summary__ring {
+  width: 148px;
+  height: 148px;
 }
 .nutrition-summary__hero-value {
   margin: var(--space-1) 0 var(--space-1);
@@ -153,9 +187,9 @@
     transition: none;
   }
 }
-/* Tablets and phones: calories on top, the three macros in a row beneath. */
-@media (max-width: 900px) {
-  .nutrition-summary {
+/* A narrow card: calories on top, the three macros in a row beneath. */
+@container (max-width: 760px) {
+  .nutrition-summary__inner {
     grid-template-columns: minmax(0, 1fr);
   }
   .nutrition-summary__macros {
@@ -180,5 +214,15 @@
   }
   .nutrition-summary__macro-value {
     font-size: 1.25rem;
+  }
+  .nutrition-summary--remaining .nutrition-summary__ring {
+    width: 128px;
+    height: 128px;
+  }
+  .nutrition-summary--remaining .nutrition-summary__hero-value {
+    font-size: 1.5rem;
+  }
+  .nutrition-summary__ring-center strong {
+    font-size: 1.375rem;
   }
 }

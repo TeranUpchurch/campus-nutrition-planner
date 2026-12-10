@@ -32,3 +32,28 @@ test('on a phone, Save profile stays in view while editing', async ({ page }) =>
   await page.getByLabel('Age (years)').fill('21')
   await expect(page.getByRole('button', { name: 'Save profile' })).toBeInViewport()
 })
+
+test('Today leads with the calories left and shows each meal’s calories', async ({
+  page,
+  errors,
+}) => {
+  await page.addInitScript((profile) => {
+    localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+  }, VALID_PROFILE)
+  await page.goto('/log?meal=breakfast')
+  await page.locator('#log-common-search').fill('banana')
+  await page.getByRole('button', { name: /^Select Banana, raw/ }).click()
+  await page.getByRole('button', { name: 'Add to food log' }).click()
+  await expect(page.locator('.toast')).toContainText('added to breakfast')
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+  const calories = page.getByRole('article', { name: 'Calories overview' })
+  await expect(calories).toContainText(/[\d,]+ kcal left of your goal\./)
+  await expect(calories).toContainText('kcal eaten')
+  const meals = page.getByRole('region', { name: "Today's meals" })
+  await expect(meals.getByRole('heading', { name: /^Breakfast \d+ kcal$/ })).toBeVisible()
+  await expect(meals.getByRole('heading', { name: 'Lunch', exact: true })).toBeVisible()
+  // Personal details live on Profile now, not on the page opened every day.
+  await expect(page.getByText('Your personal metrics')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
