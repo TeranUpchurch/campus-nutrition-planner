@@ -694,3 +694,15 @@
   color: var(--muted);
   font-size: var(--text-xs);
 }
+/* Phones: the meal periods share one row instead of leaving "All meals" alone
+   on a second line; they still wrap if a school has more periods. */
+@media (max-width: 430px) {
+  .dining__meal-tabs {
+    gap: 6px;
+  }
+  .dining__meal-tabs button {
+    flex: 1 1 auto;
+    padding: 0 10px;
+    font-size: 0.8125rem;
+  }
+}

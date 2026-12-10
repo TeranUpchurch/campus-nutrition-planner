@@ -52,7 +52,7 @@
 .app__workspace
   :is(
     .dashboard__panel-heading a,
-    .planner__settings > a,
+    .planner__settings-main > a,
     .dining__quick-links a,
     .meal-card__add-btn,
     .profile__unit-toggle button
@@ -63,7 +63,7 @@
 .app__workspace
   :is(
     .dashboard__panel-heading a,
-    .planner__settings > a,
+    .planner__settings-main > a,
     .dining__quick-links a,
     .meal-card__add-btn,
     .profile__unit-toggle button

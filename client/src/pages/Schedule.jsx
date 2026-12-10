@@ -10,6 +10,7 @@ import {
 } from '@/data/schedule'
 import { useSchedule } from '@/hooks/useSchedule'
 import { useToast } from '@/hooks/useToast'
+import AppIcon from '@/components/AppIcon'
 import './Schedule.css'
 import { t } from '@/i18n'
 
@@ -117,7 +118,125 @@ function Schedule() {
       )}
 
       <div className="schedule__layout">
-        <section className="schedule__editor" aria-labelledby="event-form-heading">
+        <section className="schedule__week" aria-labelledby="week-heading">
+          <div className="schedule__week-header">
+            <h3 id="week-heading">Your week</h3>
+            <span className="schedule__count">{t('count.events', { count: events.length })}</span>
+            {/* Phones and tablets: the form is below the week, so a shortcut to it. */}
+            <button
+              type="button"
+              className="schedule__jump"
+              onClick={() => {
+                titleInput.current?.focus({ preventScroll: true })
+                titleInput.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+              }}
+            >
+              <AppIcon name="plus" size={16} />
+              New event
+            </button>
+          </div>
+          {events.length === 0 && (
+            <div className="schedule__empty">
+              <span className="schedule__empty-icon" aria-hidden="true">
+                <AppIcon name="schedule" size={22} />
+              </span>
+              <p>
+                Your schedule is empty. Add your first event to start building your week.
+                <span>Meal plans then fit around your classes, shifts and workouts.</span>
+              </p>
+            </div>
+          )}
+          {/* An empty week is the message above, not seven empty cards (U13). */}
+          {events.length > 0 && (
+            <>
+              <p className="schedule__hint schedule__week-hint">
+                Editing or deleting an event updates every day it repeats on.
+              </p>
+              <div className="schedule__agenda">
+                {WEEKDAYS.map((day) => {
+                  const dayEvents = eventsForDay(events, day.value)
+                  return (
+                    <section
+                      key={day.value}
+                      className={`schedule__day${day.value === today ? ' schedule__day--today' : ''}${
+                        dayEvents.length === 0 ? ' schedule__day--free' : ''
+                      }`}
+                      aria-labelledby={`schedule-heading-${day.value}`}
+                    >
+                      <div className="schedule__day-heading">
+                        <h4 id={`schedule-heading-${day.value}`}>{day.label}</h4>
+                        {day.value === today && <span className="schedule__today">Today</span>}
+                      </div>
+                      {dayEvents.length === 0 ? (
+                        <p className="schedule__free">No events scheduled</p>
+                      ) : (
+                        <ul className="schedule__events">
+                          {dayEvents.map((event) => {
+                            const overlaps = findScheduleConflicts(event, events).some((conflict) =>
+                              conflict.days.includes(day.value),
+                            )
+                            return (
+                              <li
+                                key={event.id}
+                                className={`schedule__event schedule__event--${event.type}`}
+                              >
+                                <p className="schedule__event-time">
+                                  <time dateTime={event.startTime}>
+                                    {formatScheduleTime(event.startTime)}
+                                  </time>
+                                  <span aria-hidden="true"> – </span>
+                                  <span className="sr-only"> to </span>
+                                  <time dateTime={event.endTime}>
+                                    {formatScheduleTime(event.endTime)}
+                                  </time>
+                                </p>
+                                <div className="schedule__event-info">
+                                  <h5 className="schedule__event-title">{event.title}</h5>
+                                  <p className="schedule__event-meta">
+                                    <span className="schedule__event-type">
+                                      {EVENT_TYPES.find((type) => type.value === event.type)?.label}
+                                    </span>
+                                    {event.location && <span>{event.location}</span>}
+                                  </p>
+                                  {overlaps && (
+                                    <p className="schedule__overlap">Overlaps another event</p>
+                                  )}
+                                </div>
+                                <div className="schedule__event-actions">
+                                  <button
+                                    type="button"
+                                    className="schedule__secondary"
+                                    aria-label={`Edit ${event.title} on ${day.label}`}
+                                    onClick={() => handleEdit(event)}
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="schedule__delete"
+                                    aria-label={`Delete ${event.title} from all days`}
+                                    onClick={() => handleDelete(event)}
+                                  >
+                                    Delete
+                                  </button>
+                                </div>
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                    </section>
+                  )
+                })}
+              </div>
+            </>
+          )}
+        </section>
+        <section
+          className="schedule__editor"
+          aria-labelledby="event-form-heading"
+          id="schedule-editor"
+        >
           <h3 id="event-form-heading">{editing ? 'Edit event' : 'Add an event'}</h3>
           <p className="schedule__hint">Events repeat every week. Times use your local time.</p>
           <form className="schedule__form" onSubmit={handleSubmit} noValidate>
@@ -249,102 +368,6 @@ function Schedule() {
               Saved automatically in this browser when you add or edit.
             </p>
           </form>
-        </section>
-
-        <section className="schedule__week" aria-labelledby="week-heading">
-          <div className="schedule__week-header">
-            <h3 id="week-heading">Your week</h3>
-            <span className="schedule__count">{t('count.events', { count: events.length })}</span>
-          </div>
-          {events.length === 0 && (
-            <p className="schedule__empty">
-              Your schedule is empty. Add your first event to start building your week.
-            </p>
-          )}
-          {/* An empty week is the message above, not seven empty cards (U13). */}
-          {events.length > 0 && (
-            <>
-              <p className="schedule__hint schedule__week-hint">
-                Editing or deleting an event updates every day it repeats on.
-              </p>
-              <div className="schedule__agenda">
-                {WEEKDAYS.map((day) => {
-                  const dayEvents = eventsForDay(events, day.value)
-                  return (
-                    <section
-                      key={day.value}
-                      className={`schedule__day${day.value === today ? ' schedule__day--today' : ''}${
-                        dayEvents.length === 0 ? ' schedule__day--free' : ''
-                      }`}
-                      aria-labelledby={`schedule-heading-${day.value}`}
-                    >
-                      <div className="schedule__day-heading">
-                        <h4 id={`schedule-heading-${day.value}`}>{day.label}</h4>
-                        {day.value === today && <span className="schedule__today">Today</span>}
-                      </div>
-                      {dayEvents.length === 0 ? (
-                        <p className="schedule__free">No events scheduled</p>
-                      ) : (
-                        <ul className="schedule__events">
-                          {dayEvents.map((event) => {
-                            const overlaps = findScheduleConflicts(event, events).some((conflict) =>
-                              conflict.days.includes(day.value),
-                            )
-                            return (
-                              <li
-                                key={event.id}
-                                className={`schedule__event schedule__event--${event.type}`}
-                              >
-                                <div className="schedule__event-info">
-                                  <span className="schedule__event-type">
-                                    {EVENT_TYPES.find((type) => type.value === event.type)?.label}
-                                  </span>
-                                  <h5 className="schedule__event-title">{event.title}</h5>
-                                  <p className="schedule__event-time">
-                                    <time dateTime={event.startTime}>
-                                      {formatScheduleTime(event.startTime)}
-                                    </time>
-                                    {' - '}
-                                    <time dateTime={event.endTime}>
-                                      {formatScheduleTime(event.endTime)}
-                                    </time>
-                                  </p>
-                                  {event.location && (
-                                    <p className="schedule__event-location">{event.location}</p>
-                                  )}
-                                  {overlaps && (
-                                    <p className="schedule__overlap">Overlaps another event</p>
-                                  )}
-                                </div>
-                                <div className="schedule__event-actions">
-                                  <button
-                                    type="button"
-                                    className="schedule__secondary"
-                                    aria-label={`Edit ${event.title} on ${day.label}`}
-                                    onClick={() => handleEdit(event)}
-                                  >
-                                    Edit
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="schedule__delete"
-                                    aria-label={`Delete ${event.title} from all days`}
-                                    onClick={() => handleDelete(event)}
-                                  >
-                                    Delete
-                                  </button>
-                                </div>
-                              </li>
-                            )
-                          })}
-                        </ul>
-                      )}
-                    </section>
-                  )
-                })}
-              </div>
-            </>
-          )}
         </section>
       </div>
     </main>

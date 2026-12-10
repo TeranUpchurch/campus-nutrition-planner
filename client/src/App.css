@@ -449,9 +449,9 @@
     padding-right: 40px;
   }
 }
-/* The narrowest phones: the header keeps just the app's mark, so the page's
-   buttons fit beside it without cutting the name to "Camp..." (phase J). */
-@media (max-width: 380px) {
+/* Phones: the header keeps just the app's mark, so the page's buttons fit
+   beside it without cutting the name to "Campus Nutriti..." (phase J). */
+@media (max-width: 430px) {
   .app__brand-name {
     display: none;
   }
