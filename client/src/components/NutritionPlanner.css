@@ -490,8 +490,8 @@
 }
 .planner__views button[aria-pressed='true'] {
   background: var(--surface);
-  color: var(--accent);
-  box-shadow: 0 1px 4px #0000000c;
+  color: var(--text-heading);
+  box-shadow: var(--shadow);
   font-weight: 600;
 }
 .planner__views button:focus-visible,
