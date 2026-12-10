@@ -192,6 +192,18 @@ function CampusDining() {
               <h3 ref={cafeHeading} tabIndex={-1}>
                 {school.cafe.name}
               </h3>
+              {/* Status at a glance, in the dining site's own words (phase D). */}
+              {menu?.cafe.currentStatus && date === campusToday(new Date(), school.timezone) && (
+                <p
+                  className={`dining__status${
+                    /^open/i.test(menu.cafe.currentStatus) ? ' dining__status--open' : ''
+                  }`}
+                >
+                  <span className="dining__status-dot" aria-hidden="true" />
+                  {menu.cafe.currentStatus}
+                  <span className="dining__status-source"> · as reported by the dining site</span>
+                </p>
+              )}
               <p className="dining__muted">Dining hours are shown in campus local time.</p>
             </div>
             <div className="dining__quick-links">
