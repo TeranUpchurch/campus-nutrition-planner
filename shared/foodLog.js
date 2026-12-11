@@ -81,6 +81,15 @@ export function diningNutrients(item) {
   return result
 }
 
+/**
+ * The page a person can open for one dining food. `detailUrl` is what the server
+ * reads for details; for some schools that is a data feed, so the server sends
+ * `pageUrl` (a readable page, or null when there is none) alongside it.
+ */
+export function foodPageUrl(item) {
+  return (item.pageUrl === undefined ? item.detailUrl : item.pageUrl) || null
+}
+
 export function foodFromDining(item, menu, meal, station) {
   const serving = item.nutrition.find((row) => row.id === 'servingSize')
   return {
@@ -97,7 +106,7 @@ export function foodFromDining(item, menu, meal, station) {
       menuDate: menu.date,
       mealPeriod: meal.name,
       station: station.name,
-      sourceUrl: item.detailUrl || menu.cafe.sourceUrl,
+      sourceUrl: foodPageUrl(item) || menu.cafe.sourceUrl,
       labels: [...item.labels],
       publishedNutrition: item.nutrition.map((row) => ({ ...row })),
     },

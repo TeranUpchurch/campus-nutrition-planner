@@ -266,6 +266,12 @@
   color: var(--text-heading);
   font-size: 1.3125rem;
 }
+.planner__projection dd.planner__projection-detail {
+  display: grid;
+  gap: 3px;
+  font-size: inherit;
+  color: inherit;
+}
 .planner__projection small {
   font-size: var(--text-xs);
   color: var(--muted);

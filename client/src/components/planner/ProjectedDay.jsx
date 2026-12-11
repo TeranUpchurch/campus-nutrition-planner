@@ -44,17 +44,21 @@ export default function ProjectedDay({ projection, goals }) {
               <dd>
                 {showTotal(projection.projected, stat)} <small>{stat.unit}</small>
               </dd>
-              <div className="planner__bar" aria-hidden="true">
-                <span className="planner__bar-logged" style={{ width: `${logged * 100}%` }} />
-                <span className="planner__bar-planned" style={{ width: `${planned * 100}%` }} />
-              </div>
-              <span>
-                of {formatAmount(goals[stat.id])} {stat.unit}
-              </span>
-              <span>
-                {showTotal(projection.consumed, stat)} logged
-                {partlyKnown(projection.consumed, stat.id) ? ' (known)' : ''}
-              </span>
+              {/* A description list allows only dt and dd in each group, so the bar
+                  and notes are a second dd for the same term. */}
+              <dd className="planner__projection-detail">
+                <div className="planner__bar" aria-hidden="true">
+                  <span className="planner__bar-logged" style={{ width: `${logged * 100}%` }} />
+                  <span className="planner__bar-planned" style={{ width: `${planned * 100}%` }} />
+                </div>
+                <span>
+                  of {formatAmount(goals[stat.id])} {stat.unit}
+                </span>
+                <span>
+                  {showTotal(projection.consumed, stat)} logged
+                  {partlyKnown(projection.consumed, stat.id) ? ' (known)' : ''}
+                </span>
+              </dd>
             </div>
           )
         })}

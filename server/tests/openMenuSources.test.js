@@ -104,6 +104,7 @@ test('Purdue: meals, hours, labels and a detail link only where nutrition is rea
   const [bowl, roll] = menu.meals[0].stations[0].items
   assert.deepEqual(bowl.labels, ['Vegetarian', 'Contains Soy', 'Vegan'])
   assert.equal(bowl.detailUrl, 'https://api.hfs.purdue.edu/menus/v2/items/a1')
+  assert.equal(bowl.pageUrl, null)
   assert.equal(roll.detailUrl, null)
   assert.equal(menu.meals[0].stations.length, 1)
   assert.equal(menu.availableDates[0].date, today)
@@ -398,6 +399,9 @@ test('Maryland: tabs become meals; icons become labels; only same-site label lin
   assert.equal(toast.detailUrl, null)
   assert.deepEqual(toast.labels, ['Contains Gluten'])
   assert.throws(() => parseMaryland('<html></html>', school, today, url, today), /format changed/)
+  // A tab whose href is not a plain pane id is never used as a selector.
+  const odd = marylandPage.replace(/href="#pane-[^"]*"/, 'href="#pane-1, body"')
+  assert.deepEqual(parseMaryland(odd, school, today, url, today).meals, [])
 
   const asked = []
   const dining = service(async (requested) => {
@@ -655,6 +659,8 @@ test('Brown: one hall from the feed, hours, icon and allergen labels, dates from
     tortilla.detailUrl,
     'https://menus.dining.brown.edu/api/get_nutrition?id=5&type=ingredient',
   )
+  // People are sent to Brown's page for the food, not the JSON the server reads.
+  assert.equal(tortilla.pageUrl, 'https://menus.dining.brown.edu/nutrition/5?type=ingredient')
   assert.deepEqual(parseBrown(brownFeed, school, '2026-12-13', today).meals, [])
   assert.throws(() => parseBrown({}, school, today, today), /format changed/)
   assert.throws(() => parseBrown(brownFeed.slice(0, 1), school, today, today), /format changed/)

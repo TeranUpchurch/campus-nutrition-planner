@@ -129,6 +129,8 @@ function parsePurdue(data, school, date, today) {
             detailUrl: food.NutritionReady
               ? `${PURDUE_API}items/${encodeURIComponent(text(food.ID))}`
               : null,
+            // The API answers in JSON; Purdue has no item page outside its app.
+            pageUrl: null,
           }),
         ),
     }))
@@ -444,7 +446,10 @@ function parseMaryland(html, school, date, url, today) {
   if (!$('#location-select-menu').length) throw new Error('Maryland menu format changed')
   const meals = $('a.nav-link[href^="#pane-"]')
     .map((_, tab) => {
-      const pane = $($(tab).attr('href'))
+      // The tab's href comes from the page: only a plain "#pane-…" id is looked up,
+      // never used as a selector (a changed page could select anything with it).
+      const id = /^#(pane-[\w-]+)$/.exec($(tab).attr('href') ?? '')?.[1]
+      const pane = id ? $(`[id="${id}"]`) : $([])
       const stations = pane
         .find('.card')
         .map((index, card) => ({
@@ -752,6 +757,7 @@ async function loadBu(school, date, { fetchDocument, today }) {
 // today and the next six days. Nutrition is per food, read when one is opened.
 const BROWN_MENUS = 'https://esb-level1.brown.edu/services/oit/sys/brown-dining/v1/menus'
 const BROWN_NUTRITION = 'https://menus.dining.brown.edu/api/get_nutrition'
+const BROWN_PAGES = 'https://menus.dining.brown.edu/nutrition/'
 // Icon codes as Brown's menu site names them.
 const BROWN_ICONS = {
   HL: 'Halal',
@@ -817,6 +823,8 @@ function parseBrown(data, school, date, today) {
                 description: text(food.description),
                 labels: brownLabels(food),
                 detailUrl: `${BROWN_NUTRITION}?${new URLSearchParams({ id: text(food.itemId), type })}`,
+                // The same food on Brown's menu site, for people (the API answers in JSON).
+                pageUrl: `${BROWN_PAGES}${encodeURIComponent(text(food.itemId))}?${new URLSearchParams({ type })}`,
               })
             }),
         }),

@@ -342,6 +342,24 @@ h1[tabindex='-1']:focus {
   }
 }
 
+/* Links and toggles that stand on their own, outside a sentence, get a target at
+   least 24 px tall (WCAG 2.2, 2.5.8) without changing how they look. */
+:is(
+  .dashboard__panel-heading > a,
+  .week-glance__heading > a,
+  .auth__back,
+  .dining__quick-links a,
+  .planner__signin,
+  .planner__notes > summary,
+  .planner__meta > a
+) {
+  padding-block: 3px;
+}
+/* Set in smaller type, so it needs a little more. */
+.dining-food__source {
+  padding-block: 5px;
+}
+
 /* Read by screen readers, not shown. */
 .sr-only {
   position: absolute;

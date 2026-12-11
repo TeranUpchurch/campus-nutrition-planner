@@ -42,3 +42,16 @@ export async function reloadForNewBuild(
   // Keep showing "Loading…" until the reload replaces the page.
   return new Promise(() => {})
 }
+
+/**
+ * Loads a page's code, trying once more after a short pause. A download can fail
+ * once on a weak connection (or a browser can drop a stylesheet it was still
+ * fetching) while a second try works, so a student sees the page instead of the
+ * error screen. A second failure goes on to the new-build check above.
+ */
+export function loadWithRetry(
+  load,
+  { wait = (ms) => new Promise((done) => setTimeout(done, ms)) } = {},
+) {
+  return load().catch(() => wait(400).then(load))
+}
