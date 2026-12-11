@@ -371,6 +371,34 @@ button,
 :is(button:not(:disabled), .dashboard__shortcuts a, .not-found__places a):active {
   scale: 0.97;
 }
+/* Expandable sections (nutrition details, station lists, tables) open and close
+   smoothly where the browser can animate to `auto` height; elsewhere they
+   toggle at once as before. */
+@supports selector(::details-content) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    /* Room for focus rings on the fields inside. */
+    overflow-clip-margin: 6px;
+    opacity: 0;
+    transition:
+      block-size var(--motion) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out),
+      content-visibility var(--motion) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details::details-content {
+    transition: none !important;
+  }
+}
 /* A newly logged food settles into its list instead of appearing at once. */
 .log-food__entry,
 .meal-card__foods > li {
