@@ -437,6 +437,12 @@
   padding: 14px;
   font-size: 0.75rem;
 }
+/* Waiting is not a warning: plain text above the placeholder cards. */
+.log-food__loading {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
 .log-food__error-summary {
   color: var(--danger);
 }
