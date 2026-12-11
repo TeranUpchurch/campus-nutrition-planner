@@ -1,6 +1,6 @@
 # Campus Nutrition Planner: start here
 
-Short on purpose. `AGENT_PLAN.md` (plan, rules, progress log) and `AGENT_NOTES.md`
+Short on purpose. `AGENT_PLAN.md` (rules, owner decisions, open tasks, releases) and `AGENT_NOTES.md`
 (numbered issues, research) are long: search them for what a task needs
 (`grep -n "issue 56" AGENT_NOTES.md`) instead of reading them whole.
 
@@ -50,6 +50,8 @@ Short on purpose. `AGENT_PLAN.md` (plan, rules, progress log) and `AGENT_NOTES.m
 - Page checks enforce 44 px tap targets at 320 px. Fonts render taller on Windows,
   so a target can pass locally and fail in CI: give small controls 44 px of height.
 
-## Progress log
+## Keeping the docs short
 
-Add one row at the end of AGENT_PLAN.md section 6 per finished task, unpadded.
+- The pull request description is the record of a task. Do not add a progress log.
+- Remove finished rows from AGENT_PLAN.md section 4; add a line to section 6 only for a release.
+- A fixed issue keeps its one-line row in the AGENT_NOTES.md status index; delete its long write-up.
