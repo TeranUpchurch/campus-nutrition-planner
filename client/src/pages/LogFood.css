@@ -162,9 +162,9 @@
   font-size: 0.875rem;
 }
 .log-food__meal-options input:checked + span {
-  background: var(--text-heading);
-  border-color: var(--text-heading);
-  color: var(--surface);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .log-food__meal-options input:focus-visible + span {
   outline: 2px solid var(--text-heading);

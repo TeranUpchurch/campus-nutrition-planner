@@ -129,7 +129,7 @@
   float: left;
   width: 100%;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0;
 }
 .app__workspace .profile__radio {
@@ -156,7 +156,7 @@
 }
 .app__workspace .profile__preview-title {
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .profile__preview-energy {
   font-size: 1.75rem;
@@ -205,14 +205,18 @@
   margin-top: 27px;
 }
 .app__workspace .dining__cafe-heading {
-  padding: 24px;
+  padding: 32px;
   border-radius: var(--radius);
-  background: var(--accent-tint);
+  /* Soft layered tints, both light enough for muted text (>= 4.7:1). */
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--tosca), transparent 60%),
+    linear-gradient(135deg, var(--accent-tint), var(--accent-bg));
+  box-shadow: var(--shadow);
 }
 .app__workspace .dining__cafe-heading h3 {
-  font-size: 1.6875rem;
+  font-size: 2rem;
   letter-spacing: -0.03em;
-  font-weight: 500;
+  font-weight: 700;
 }
 .app__workspace .dining__eyebrow {
   font-size: var(--text-xs);
@@ -239,7 +243,7 @@
 }
 .app__workspace .dining__panel h4 {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .dining__panel p,
 .app__workspace .dining__panel a,
@@ -251,11 +255,11 @@
 }
 .app__workspace .dining__menu > h4 {
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .dining__meal-heading h4 {
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .dining__station-heading h5 {
   font-size: 0.875rem;

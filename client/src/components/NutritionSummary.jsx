@@ -1,4 +1,6 @@
+import { useId } from 'react'
 import AppIcon from '@/components/AppIcon'
+import useCountUp from '@/hooks/useCountUp'
 import { formatTotal } from '@/data/foodLog'
 import { getProgressFraction } from '@/data/nutrients'
 import { formatNumber } from '@/utils/format'
@@ -25,25 +27,39 @@ function CaloriesHero({ item, remaining }) {
   const hasGoal = item.known && Number.isFinite(item.goal) && item.goal > 0
   const left = hasGoal ? Math.round(item.goal - item.value) : null
   const showLeft = remaining && left !== null
+  // The centre number glides to its new value; the ring itself animates in CSS.
+  const shownLeft = useCountUp(left > 0 ? left : null)
+  const gradientId = useId()
   return (
     <article className="nutrition-summary__hero" aria-label={`${item.label} overview`}>
       <div className="nutrition-summary__ring" aria-hidden="true">
         <svg className="nutrition-summary__ring-svg" viewBox="0 0 120 120">
+          <defs>
+            <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" className="nutrition-summary__ring-stop-from" />
+              <stop offset="100%" className="nutrition-summary__ring-stop-to" />
+            </linearGradient>
+          </defs>
           <circle className="nutrition-summary__ring-track" cx="60" cy="60" r={RING_RADIUS} />
           <circle
             className="nutrition-summary__ring-fill"
             cx="60"
             cy="60"
             r={RING_RADIUS}
+            stroke={`url(#${gradientId})`}
             strokeDasharray={RING_LENGTH}
-            strokeDashoffset={RING_LENGTH * (1 - fraction)}
+            style={{
+              '--ring-length': RING_LENGTH,
+              strokeDashoffset: RING_LENGTH * (1 - fraction),
+              opacity: fraction > 0 ? 1 : 0,
+            }}
           />
         </svg>
         {showLeft ? (
           <span className="nutrition-summary__ring-center">
             {left > 0 ? (
               <>
-                <strong>{formatNumber(left)}</strong>
+                <strong>{formatNumber(Math.round(shownLeft ?? left))}</strong>
                 <span>{item.unit} left</span>
               </>
             ) : (

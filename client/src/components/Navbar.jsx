@@ -13,6 +13,7 @@ import { MORE_LINKS, NAV_LINKS, ROUTES, WIDE_SIDEBAR_QUERY } from '@/utils/navig
 import AppIcon from '@/components/AppIcon'
 import ThemeControl from '@/components/ThemeControl'
 import useMediaQuery from '@/hooks/useMediaQuery'
+import { openQuickActions, shortcutLabel } from '@/utils/quickActions'
 import { t } from '@/i18n'
 import './Navbar.css'
 
@@ -38,6 +39,14 @@ function Navbar() {
             Campus Nutrition
           </span>
         </NavLink>
+        {/* Laptops: the quick actions box (Ctrl+K / ⌘K) has a visible way in. */}
+        {wide && (
+          <button type="button" className="navbar__search" onClick={openQuickActions}>
+            <AppIcon name="search" size={18} />
+            <span>Search</span>
+            <kbd>{shortcutLabel()}</kbd>
+          </button>
+        )}
         <nav className="navbar__nav" aria-label="Main">
           {NAV_LINKS.map(({ to, label, shortLabel = label, end, icon }) => (
             // No aria-label: the visible label names the link. CSS shows exactly one

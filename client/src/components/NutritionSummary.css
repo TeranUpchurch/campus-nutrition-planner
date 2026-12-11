@@ -42,15 +42,27 @@
 }
 .nutrition-summary__ring-svg circle {
   fill: none;
-  stroke-width: 10;
+  stroke-width: 12;
 }
 .nutrition-summary__ring-track {
   stroke: var(--track);
 }
+.nutrition-summary__ring-stop-from {
+  stop-color: var(--ring-from);
+}
+.nutrition-summary__ring-stop-to {
+  stop-color: var(--ring-to);
+}
+/* Fills from empty when the page opens, then glides to each new total. */
 .nutrition-summary__ring-fill {
-  stroke: var(--accent);
   stroke-linecap: round;
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--ring-from) 45%, transparent));
   transition: stroke-dashoffset var(--motion-slow) var(--ease-out);
+}
+@starting-style {
+  .nutrition-summary__ring-fill {
+    stroke-dashoffset: var(--ring-length);
+  }
 }
 .nutrition-summary__hero-text {
   min-width: 0;
@@ -67,9 +79,9 @@
 }
 .nutrition-summary__ring-center strong {
   color: var(--text-heading);
-  font-size: 1.625rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-size: 1.875rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 }
 .nutrition-summary__ring-center span {
   color: var(--muted);
@@ -83,14 +95,14 @@
   font-size: 1.75rem;
 }
 .nutrition-summary--remaining .nutrition-summary__ring {
-  width: 148px;
-  height: 148px;
+  width: 164px;
+  height: 164px;
 }
 .nutrition-summary__hero-value {
   margin: var(--space-1) 0 var(--space-1);
   color: var(--text-heading);
   font-size: 2.5rem;
-  font-weight: 500;
+  font-weight: 650;
   line-height: 1.1;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
@@ -127,14 +139,14 @@
   border-left: 1px solid var(--border-subtle);
 }
 .nutrition-summary__macro {
-  --macro-color: var(--lavender-strong);
+  --macro-color: var(--macro-protein);
   min-width: 0;
 }
 .nutrition-summary__macro--carbs {
-  --macro-color: var(--beige-strong);
+  --macro-color: var(--macro-carbs);
 }
 .nutrition-summary__macro--fat {
-  --macro-color: var(--tosca-strong);
+  --macro-color: var(--macro-fat);
 }
 .nutrition-summary__macro h2 {
   display: flex;
@@ -151,8 +163,8 @@
 .nutrition-summary__macro-value {
   margin: var(--space-2) 0 var(--space-3);
   color: var(--text-heading);
-  font-size: 1.5rem;
-  font-weight: 500;
+  font-size: 1.625rem;
+  font-weight: 650;
   line-height: 1.15;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -164,17 +176,28 @@
   color: var(--muted);
 }
 .nutrition-summary__bar {
-  height: 6px;
+  height: 8px;
   border-radius: 999px;
-  background: var(--track);
+  background: color-mix(in srgb, var(--macro-color) 14%, var(--track));
   overflow: hidden;
 }
+/* Grows from the left when the page opens, then glides to each new total. */
 .nutrition-summary__bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--macro-color);
-  transition: width 0.6s ease;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--macro-color) 70%, white),
+    var(--macro-color)
+  );
+  transform-origin: left;
+  transition: width var(--motion-slow) var(--ease-out);
+}
+@starting-style {
+  .nutrition-summary__bar span {
+    width: 0 !important;
+  }
 }
 .nutrition-summary__macro-goal {
   margin: var(--space-2) 0 0;

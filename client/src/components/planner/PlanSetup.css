@@ -38,8 +38,9 @@
   color: var(--surface);
 }
 .plan-setup__done .plan-setup__mark {
-  background: var(--text-heading);
-  border-color: var(--text-heading);
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 .plan-setup__text {
   flex: 1;
