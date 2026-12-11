@@ -1,19 +1,20 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useDiningMenu } from '@/hooks/useDiningMenu'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
 import {
   DINING_SCHOOLS,
-  DINING_SCHOOL_OPTIONS,
   SCHOOL_STORAGE_KEY,
   campusToday,
   defaultMealId,
   diningMenuSummary,
+  diningStatusOpen,
   filterDiningMeals,
   formatDiningDate,
   menuDateOptions,
   resolveDiningSchool,
 } from '@/data/dining'
 import SchoolPicker from '@/components/campusDining/SchoolPicker'
+import SchoolCards from '@/components/campusDining/SchoolCards'
 import MenuFilters from '@/components/campusDining/MenuFilters'
 import DiningMenuResults from '@/components/campusDining/DiningMenuResults'
 import DiningSidebar from '@/components/campusDining/DiningSidebar'
@@ -43,16 +44,30 @@ function CampusDining() {
   const slow = useSlowFlag(loading)
   // Today's menu opens on the meal being served now or next (not always breakfast).
   const selectedMeal = mealId || defaultMealId(menu)
-  const filteredMeals = menu
-    ? filterDiningMeals(menu.meals, { mealId: selectedMeal, search, dietaryLabel })
-    : []
-  const summary = diningMenuSummary(filteredMeals, { search, dietaryLabel })
+  // Typing updates the box at once; filtering a long menu follows a moment
+  // later, so keystrokes never wait for the list to re-render.
+  const deferredSearch = useDeferredValue(search)
+  const filteredMeals = useMemo(
+    () =>
+      menu
+        ? filterDiningMeals(menu.meals, {
+            mealId: selectedMeal,
+            search: deferredSearch,
+            dietaryLabel,
+          })
+        : [],
+    [menu, selectedMeal, deferredSearch, dietaryLabel],
+  )
+  const summary = useMemo(
+    () => diningMenuSummary(filteredMeals, { search: deferredSearch, dietaryLabel }),
+    [filteredMeals, deferredSearch, dietaryLabel],
+  )
   const dates = menuDateOptions(availableDates, date)
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setMealId('all')
     setSearch('')
     setDietaryLabel('all')
-  }
+  }, [])
 
   // Picking a school card replaces the card list, so the pressed button is gone:
   // move focus to the dining hall heading instead of losing it (walkthrough H11).
@@ -166,23 +181,12 @@ function CampusDining() {
         <section className="dining__welcome" aria-labelledby="dining-welcome-title">
           <h3 id="dining-welcome-title">Choose your school</h3>
           <p>Tap your campus to see today's menu. We'll remember it for next time.</p>
-          {/* One tap to a menu on a first visit (AGENT_NOTES issue 55, plan task H2). */}
-          <ul className="dining__school-cards">
-            {DINING_SCHOOL_OPTIONS.map((option) => (
-              <li key={option.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    focusCafe.current = true
-                    selectSchool(option)
-                  }}
-                >
-                  <strong>{option.name}</strong>
-                  <span>{option.cafe.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <SchoolCards
+            onSelect={(option) => {
+              focusCafe.current = true
+              selectSchool(option)
+            }}
+          />
         </section>
       ) : (
         <>
@@ -196,12 +200,12 @@ function CampusDining() {
               {menu?.cafe.currentStatus && date === campusToday(new Date(), school.timezone) && (
                 <p
                   className={`dining__status${
-                    /^open/i.test(menu.cafe.currentStatus) ? ' dining__status--open' : ''
+                    diningStatusOpen(menu.cafe.currentStatus) ? ' dining__status--open' : ''
                   }`}
                 >
                   <span className="dining__status-dot" aria-hidden="true" />
                   {menu.cafe.currentStatus}
-                  <span className="dining__status-source"> · as reported by the dining site</span>
+                  <span className="dining__status-source">As reported by the dining site</span>
                 </p>
               )}
               <p className="dining__muted">Dining hours are shown in campus local time.</p>
@@ -304,7 +308,7 @@ function CampusDining() {
                     date={date}
                     meals={filteredMeals}
                     summary={summary}
-                    filtered={mealId !== 'all' || search !== '' || dietaryLabel !== 'all'}
+                    filtered={mealId !== 'all' || deferredSearch !== '' || dietaryLabel !== 'all'}
                     dietaryLabel={dietaryLabel}
                     onClearFilters={clearFilters}
                   />

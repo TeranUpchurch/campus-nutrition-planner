@@ -90,6 +90,29 @@ test('accepts unpublished menus and rejects changed or incomplete source data', 
   )
 })
 
+test('a café closed for the day (no menu data, no meal panels) is an empty day, not an error', () => {
+  const closed = `<section class="site-panel site-panel--cafenav"><div id="site-panel__cafenav-popup--days"><a href="${school.cafe.sourceUrl}${date}/">Today</a></div></section><section id="cafe-hours" class="site-panel site-panel--cafeinfo"><ul class="site-panel__cafeinfo-hours"></ul></section>`
+  const menu = parseBonAppetitMenu(closed, { school, date })
+  assert.deepEqual(menu.meals, [])
+  assert.deepEqual(
+    menu.availableDates.map((option) => option.date),
+    [date],
+  )
+  // Meal panels without menu data, or a page without the café menu, are changes.
+  assert.throws(
+    () =>
+      parseBonAppetitMenu(closed + '<section class="site-panel site-panel--daypart"></section>', {
+        school,
+        date,
+      }),
+    /format changed/,
+  )
+  assert.throws(
+    () => parseBonAppetitMenu(closed.replace('site-panel--cafenav', 'other'), { school, date }),
+    /format changed/,
+  )
+})
+
 test('uses Pacific Time and rejects impossible dates, unknown schools, and distant dates', async () => {
   assert.equal(campusDate(new Date(startTime), school.timezone), date)
   for (const value of ['2026-02-29', '2026-10-32', '', ['2026-10-11']])
@@ -104,6 +127,26 @@ test('uses Pacific Time and rejects impossible dates, unknown schools, and dista
   await assert.rejects(service.getDiningMenu('__proto__'), { statusCode: 404 })
   for (const value of ['bad-date', '2026-09-01', '2027-01-01'])
     await assert.rejects(service.getDiningMenu('pacific', value), { statusCode: 400 })
+})
+
+test('names published all in lower case get a capital first letter; others are kept', async () => {
+  const lower = {
+    rice: { ...items.rice, label: "general tso's chicken" },
+    sandwich: { ...items.sandwich, label: 'iced latte w/ IPA' },
+  }
+  const service = createDiningService({
+    now: () => new Date(startTime),
+    fetchImpl: async () =>
+      response(
+        page(lower, [{ ...meal, stations: [{ ...meal.stations[0], label: 'the flatiron' }] }]),
+      ),
+  })
+  const [station] = (await service.getDiningMenu('pacific')).meals[0].stations
+  assert.equal(station.name, 'The flatiron')
+  assert.deepEqual(
+    station.items.map((item) => item.name),
+    ["General tso's chicken", 'iced latte w/ IPA'],
+  )
 })
 
 test('coalesces requests, caches menus, and fetches requested dates separately', async () => {
@@ -276,7 +319,7 @@ test('routes list schools, forward dates, and reject repeated date parameters', 
   const base = `http://127.0.0.1:${server.address().port}/api/dining`
   assert.deepEqual(
     (await (await fetch(`${base}/schools`)).json()).schools.map(({ id }) => id),
-    ['pacific', 'ut-austin', 'uc-davis', 'ucla', 'harvard'],
+    Object.keys(DINING_SCHOOLS),
   )
   const result = await fetch(`${base}/pacific?date=${date}`)
   assert.equal(result.headers.get('cache-control'), 'no-store')

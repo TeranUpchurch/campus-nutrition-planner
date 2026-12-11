@@ -5,29 +5,35 @@ import { t } from '@/i18n'
 export default function PlannerSettings({ planner }) {
   return (
     <div className="planner__settings">
-      {/* Guests can't use AI, so one link instead of a disabled box and its
+      <div className="planner__settings-main">
+        {/* Guests can't use AI, so one link instead of a disabled box and its
           notice (docs/UX_PLAN.md, U10). Signed in, the notice stays next to the
           choice: it says what the AI receives (plan task S9). */}
-      {planner.user ? (
-        <>
-          <label className="planner__ai">
-            <input
-              type="checkbox"
-              checked={planner.useAI}
-              disabled={planner.busy}
-              onChange={(event) => planner.setUseAI(event.target.checked)}
-              aria-describedby="planner-ai-notice"
-            />
-            Use AI recommendations
-          </label>
-          <p id="planner-ai-notice" className="planner__ai-notice">
-            {t('planner.aiNotice')}
-          </p>
-        </>
-      ) : (
-        <Link to={ROUTES.LOGIN}>Sign in for AI meal plans</Link>
-      )}
-      <details>
+        {planner.user ? (
+          <>
+            <label className="planner__ai">
+              <input
+                type="checkbox"
+                checked={planner.useAI}
+                disabled={planner.busy}
+                onChange={(event) => planner.setUseAI(event.target.checked)}
+                aria-describedby="planner-ai-notice"
+              />
+              Use AI recommendations
+            </label>
+            <p id="planner-ai-notice" className="planner__ai-notice">
+              {t('planner.aiNotice')}
+            </p>
+          </>
+        ) : (
+          <Link className="planner__signin" to={ROUTES.LOGIN}>
+            Sign in for AI meal plans
+          </Link>
+        )}
+      </div>
+      {/* Its own column, anchored right: opening it widens the column to the
+          left, so "Meal timing" stays exactly where it was. */}
+      <details className="planner__timing-toggle">
         <summary>Meal timing</summary>
         <div className="planner__timing">
           <label>

@@ -1,4 +1,5 @@
 // A returning student's pages (docs/UX_PLAN.md, phase 2b: U11-U13).
+import AxeBuilder from '@axe-core/playwright'
 import { test, expect, VALID_PROFILE } from './fixtures.js'
 
 test('Dining folds the school picker into "Change school", with focus following', async ({
@@ -65,4 +66,47 @@ test('Dining shows whether the hall is open, and each food’s calories under it
   await page.goto('/dining')
   await expect(page.locator('.dining__status')).toContainText('Open')
   await expect(page.locator('.dining-food__kcal').first()).toContainText(/\d+ kcal/)
+})
+
+test('opening Meal timing leaves the button where it was', async ({ page, errors }) => {
+  await page.addInitScript((profile) => {
+    localStorage.setItem('cnp.school.v1', 'pacific')
+    localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+  }, VALID_PROFILE)
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/meal-plan')
+    const toggle = page.getByText('Meal timing', { exact: true })
+    await expect(toggle).toBeVisible()
+    const before = await toggle.boundingBox()
+    await toggle.click()
+    await expect(page.getByLabel('Time to eat')).toBeVisible()
+    const after = await toggle.boundingBox()
+    expect(Math.abs(after.x - before.x), `moved sideways at ${width}px`).toBeLessThan(1)
+  }
+  expect(errors).toEqual([])
+})
+
+test('a first visit can narrow the school cards, then opens that school', async ({
+  page,
+  errors,
+}) => {
+  await page.goto('/dining')
+  const find = page.getByLabel('Find your school')
+  await expect(page.getByText(/^\d+ schools so far\.$/)).toBeVisible()
+  await find.fill('purdue')
+  await expect(page.getByText('1 school matches.')).toBeVisible()
+  await find.fill('no such campus')
+  await expect(page.getByText('No school matches “no such campus” yet.')).toBeVisible()
+  await expect(page.locator('.dining__school-cards li')).toHaveCount(0)
+  await find.fill('Crossroads')
+  const results = await new AxeBuilder({ page })
+    .include('.dining__welcome')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze()
+  expect(results.violations).toEqual([])
+  await page.getByRole('button', { name: /UC Berkeley/ }).click()
+  await expect(page.getByRole('button', { name: 'Change school' })).toBeVisible()
+  expect(await page.evaluate(() => localStorage.getItem('cnp.school.v1'))).toBe('uc-berkeley')
+  expect(errors).toEqual([])
 })

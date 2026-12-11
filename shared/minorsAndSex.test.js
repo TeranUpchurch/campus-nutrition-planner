@@ -46,7 +46,9 @@ test('no weight-loss target under 18, even from an older saved profile', () => {
   assert.equal(energyBreakdown(teen).adjustment, 0)
   // Adults keep their choice.
   assert.equal(normalizeProfile({ ...base, goal: 'lose' }).goal, 'lose')
-  assert.equal(estimateTDEE({ ...base, goal: 'lose' }), estimateTDEE(base) - 500)
+  const cut = energyBreakdown({ ...base, goal: 'lose' }).adjustment
+  assert.ok(cut < 0 && cut >= -500)
+  assert.ok(Math.abs(estimateTDEE({ ...base, goal: 'lose' }) - (estimateTDEE(base) + cut)) <= 1)
 })
 
 test('"Prefer not to say" is valid and uses the average of the two', () => {

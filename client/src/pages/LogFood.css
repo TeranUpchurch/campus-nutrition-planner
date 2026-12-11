@@ -162,9 +162,9 @@
   font-size: 0.875rem;
 }
 .log-food__meal-options input:checked + span {
-  background: var(--text-heading);
-  border-color: var(--text-heading);
-  color: var(--surface);
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
 }
 .log-food__meal-options input:focus-visible + span {
   outline: 2px solid var(--text-heading);
@@ -436,6 +436,12 @@
   background: var(--beige);
   padding: 14px;
   font-size: 0.75rem;
+}
+/* Waiting is not a warning: plain text above the placeholder cards. */
+.log-food__loading {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
 }
 .log-food__error-summary {
   color: var(--danger);

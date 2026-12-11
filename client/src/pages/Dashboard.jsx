@@ -3,6 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import DayNavigator from '@/components/DayNavigator'
 import WaterTracker from '@/components/WaterTracker'
+import WeekGlance from '@/components/WeekGlance'
 import MealCard from '@/components/MealCard'
 import NutritionSummary from '@/components/NutritionSummary'
 import MicronutrientSection from '@/components/MicronutrientSection'
@@ -191,6 +192,12 @@ function Dashboard() {
         </div>
         <div className="dashboard__aside">
           <WaterTracker date={date} today={today} id="dashboard-water" />
+          <WeekGlance
+            entries={entries}
+            date={date}
+            today={today}
+            target={macroItems.find((item) => item.id === 'calories')?.goal}
+          />
           {insights.length > 0 && <div className="dashboard__insights">{insights}</div>}
           <nav className="dashboard__shortcuts" aria-label={t('dashboard.totalsLinks')}>
             <h2 className="dashboard__shortcuts-title">{t('dashboard.totalsLinks')}</h2>

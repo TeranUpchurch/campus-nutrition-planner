@@ -5,7 +5,7 @@ import { formatDiningDate } from '@/data/dining'
 import {
   MEALS,
   MAIN_NUTRIENTS,
-  formatAmount,
+  servingText,
   formatCalories,
   formatTotal,
   validLogDate,
@@ -223,7 +223,7 @@ export default function FoodJournal({
                   <div>
                     <h4>{entry.name}</h4>
                     <p>
-                      {formatAmount(entry.servings)} × {entry.serving}
+                      {servingText(entry.servings, entry.serving)}
                       <span className="log-food__entry-source">
                         {' · '}
                         {entry.source === 'common'

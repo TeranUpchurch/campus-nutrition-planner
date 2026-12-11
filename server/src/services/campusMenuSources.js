@@ -45,9 +45,9 @@ const nutrients = {
 }
 
 function nutritionRow(label, amount, factor = 1) {
-  const key = text(label)
-    .toLowerCase()
-    .replace(/\s*\(g\)$|\s*-\s*mcg$|\.$/g, '')
+  const raw = text(label).toLowerCase()
+  // An exact name first: stripping "-mcg" would turn 'd-mcg' into an unknown 'd'.
+  const key = Object.hasOwn(nutrients, raw) ? raw : raw.replace(/\s*\(g\)$|\s*-\s*mcg$|\.$/g, '')
   const [id, name, defaultUnit] = Object.hasOwn(nutrients, key)
     ? nutrients[key]
     : [key.replace(/\s+(\w)/g, (_, c) => c.toUpperCase()), text(label), '']
@@ -57,7 +57,7 @@ function nutritionRow(label, amount, factor = 1) {
   const value = factor === 1 ? rawValue : String(Number((Number(rawValue) * factor).toFixed(5)))
   return value === 'NaN'
     ? null
-    : { id, label: name, value, unit: (unit || defaultUnit).toLowerCase() }
+    : { id, label: name, value, unit: (unit || defaultUnit).toLowerCase().replace(/^µg$/, 'mcg') }
 }
 
 function nutritionRows(rows) {
@@ -461,4 +461,20 @@ function parseDishDetails(html, schoolId) {
   }
 }
 
-module.exports = { loadHarvard, parseDavis, parseTexas, parseUcla, parseDishDetails }
+module.exports = {
+  loadHarvard,
+  parseDavis,
+  parseTexas,
+  parseUcla,
+  parseDishDetails,
+  // Shared with the other source modules (openMenuSources.js).
+  item,
+  menu,
+  period,
+  nutritionRow,
+  nutritionRows,
+  text,
+  isoDate,
+  sourceDate,
+  safeDetailLink,
+}

@@ -9,6 +9,23 @@ const CAMPUS_TIMEZONE = 'America/Los_Angeles'
 export const DINING_SCHOOL_OPTIONS = [...DINING_SCHOOLS].sort((a, b) =>
   a.name.localeCompare(b.name, 'en'),
 )
+// Words a school can be found by: its name, short names and dining hall.
+const searchText = (school) =>
+  [school.name, school.id.replaceAll('-', ' '), ...school.aliases, school.cafe.name]
+    .join(' ')
+    .toLowerCase()
+
+/** Schools whose name, short name or dining hall contains every typed word. */
+export function matchingSchools(query, schools = DINING_SCHOOL_OPTIONS) {
+  const words = query
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .filter(Boolean)
+  return words.length
+    ? schools.filter((school) => words.every((word) => searchText(school).includes(word)))
+    : schools
+}
+
 export const DIETARY_LABELS = ['Vegetarian', 'Vegan', 'Halal']
 
 export function resolveDiningSchool(value) {
@@ -200,6 +217,15 @@ export function normalizeDiningFood(raw) {
     throw { message: 'The food details could not be read. Try again.', status: 502 }
   }
   return normalizeItem(raw, 0)
+}
+
+/**
+ * Whether a dining site's own status line says the hall is serving now.
+ * Bon Appétit writes "Serving Lunch Til 2:00 pm" or "Currently Closed"; others
+ * may write "Open" or "Open now". "Opens at 5:00 pm" means closed.
+ */
+export function diningStatusOpen(status = '') {
+  return /^\s*(now\s+)?(serving|open)\b/i.test(status) && !/\bclosed\b/i.test(status)
 }
 
 export function filterDiningMeals(meals, { mealId = 'all', search = '', dietaryLabel = 'all' }) {

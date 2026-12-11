@@ -149,7 +149,7 @@
 .dashboard__panel-heading h2 {
   margin: 0;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .dashboard__panel-heading a {
   display: inline-flex;
@@ -194,7 +194,9 @@
   flex: 1 1 16rem;
   font-size: 0.75rem;
   color: var(--muted);
-  margin: 0;
+  /* A little air below the card it explains, instead of touching its edge. */
+  margin: var(--space-3) 0 0;
+  padding-inline: var(--space-1);
 }
 /* The day's private note (plan task M9), with a link to change it. */
 .dashboard__note {

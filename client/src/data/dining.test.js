@@ -8,9 +8,11 @@ import {
   filterDiningMeals,
   formatDiningDate,
   isValidMenuDate,
+  matchingSchools,
   normalizeDiningMenu,
   resolveDiningSchool,
   todayTimezoneFor,
+  diningStatusOpen,
 } from './dining.js'
 
 const foods = [
@@ -44,6 +46,21 @@ test('accepts Pacific names and aliases while rejecting unsupported schools', ()
   ])
     assert.equal(resolveDiningSchool(name)?.id, 'pacific')
   assert.equal(resolveDiningSchool('Another University'), null)
+})
+
+test('the school cards filter by name, short name or dining hall', () => {
+  const ids = (query) => matchingSchools(query).map((school) => school.id)
+  assert.deepEqual(ids('purdue'), ['purdue'])
+  assert.deepEqual(ids('UPenn'), ['penn'])
+  assert.deepEqual(ids('crossroads'), ['uc-berkeley'])
+  assert.deepEqual(ids('uc berkeley'), ['uc-berkeley'])
+  assert.ok(ids('college').length > 3)
+  assert.deepEqual(ids('no such campus'), [])
+  assert.equal(matchingSchools('  ').length, matchingSchools('').length)
+  for (const school of matchingSchools('')) {
+    assert.equal(resolveDiningSchool(school.name)?.id, school.id)
+    for (const alias of school.aliases) assert.ok(resolveDiningSchool(alias), alias)
+  }
 })
 
 test('keeps the campus date in Pacific Time', () => {
@@ -218,4 +235,17 @@ test('menu date options always include the chosen date, first when it is not pub
     ['2026-12-20', '2026-12-07', '2026-12-08'],
   )
   assert.equal(options[0].label, formatDiningDate('2026-12-20'))
+})
+
+test('the status line counts as open only when the site says it is serving', () => {
+  for (const open of ['Serving Lunch Til 2:00 pm', 'Serving Open Til 2:00 pm', 'Open', 'Open now'])
+    assert.equal(diningStatusOpen(open), true, open)
+  for (const closed of [
+    'Currently Closed',
+    'Opens at 5:00 pm',
+    'Closed for the day',
+    '',
+    undefined,
+  ])
+    assert.equal(diningStatusOpen(closed), false, String(closed))
 })

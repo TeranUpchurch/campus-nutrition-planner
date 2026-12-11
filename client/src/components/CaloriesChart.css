@@ -82,6 +82,13 @@
   text-align: center;
   white-space: nowrap;
 }
+/* The newest day sits at the right edge: end its label there so it stays in the
+   card (text-align cannot move text wider than its column; flex end can). */
+/* Only month views (15+ days) have columns narrower than a date. */
+.calories-chart__axis li:last-child:nth-child(n + 15) {
+  display: flex;
+  justify-content: flex-end;
+}
 .calories-chart__tooltip {
   position: absolute;
   top: -8px;

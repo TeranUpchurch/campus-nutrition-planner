@@ -7,6 +7,7 @@ const {
   parseUcla,
   parseDishDetails,
 } = require('./campusMenuSources')
+const { OPEN_SOURCES } = require('./openMenuSources')
 const ApiError = require('../utils/ApiError')
 
 const CACHE_TTL_MS = 5 * 60 * 1000
@@ -15,9 +16,15 @@ const CACHE_TTL_MS = 5 * 60 * 1000
 const USER_AGENT = 'CampusNutritionPlanner/1.0 (+https://campus-nutrition.netlify.app)'
 const RETRY_DELAY_MS = 60 * 1000
 const MAX_PAGE_BYTES = 4 * 1024 * 1024
-// 5 schools x 16 bookable dates = 80 possible keys; a smaller cache let anyone
-// cycling dates force a fresh scrape on every request (AGENT_NOTES issue 64).
-const MENU_CACHE_SIZE = 128
+// Room for every school x 16 bookable dates (21 x 16 = 336); a smaller cache let
+// anyone cycling dates force a fresh scrape on every request (AGENT_NOTES issue 64).
+const MENU_CACHE_SIZE = 512
+// Hosts whose robots.txt asks for a pause between requests (docs/DATA_SOURCES.md).
+const HOST_SPACING_MS = { 'www.bu.edu': 15000 }
+// The browser gives a menu request 20 s and the fetch itself may take 10 s, so a
+// request waits at most 8 s for its turn; past that it fails (a cached menu is
+// still shown) instead of queueing students behind each other.
+const MAX_HOST_WAIT_MS = 8000
 
 function campusDate(now, timezone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -42,6 +49,31 @@ function dateIsInRange(date, today) {
   return daysAway >= -1 && daysAway <= 14
 }
 
+/**
+ * Some sites publish food and station names all in lower case ("general tso's
+ * chicken", "the flatiron"). Those get a capital first letter; a name with any
+ * capital already (such as "iced latte w/ IPA") is left as the site wrote it.
+ */
+function tidyName(name) {
+  return typeof name === 'string' && name === name.toLowerCase()
+    ? name.charAt(0).toUpperCase() + name.slice(1)
+    : name
+}
+
+function tidyNames(menu) {
+  return {
+    ...menu,
+    meals: menu.meals.map((meal) => ({
+      ...meal,
+      stations: meal.stations.map((station) => ({
+        ...station,
+        name: tidyName(station.name),
+        items: station.items.map((item) => ({ ...item, name: tidyName(item.name) })),
+      })),
+    })),
+  }
+}
+
 function createDiningService({
   fetchImpl = fetch,
   now = () => new Date(),
@@ -49,19 +81,36 @@ function createDiningService({
   // production logs (issues 7, 18). Never log page contents, only the reason.
   log = (message) => console.warn(message),
   menuCacheSize = MENU_CACHE_SIZE,
+  hostSpacing = HOST_SPACING_MS,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
   const cache = new Map()
   const pending = new Map()
   const documents = new Map()
+  const nextSlot = new Map()
+
+  async function waitForHost(url) {
+    const { host } = new URL(url)
+    const gap = Object.hasOwn(hostSpacing, host) ? hostSpacing[host] : 0
+    if (!gap) return
+    const time = now().getTime()
+    const slot = Math.max(time, nextSlot.get(host) ?? 0)
+    if (slot - time > MAX_HOST_WAIT_MS) throw new Error('Dining source asked for a pause')
+    nextSlot.set(host, slot + gap)
+    if (slot > time) await sleep(slot - time)
+  }
 
   async function fetchDocument(url, type = 'text/html') {
+    await waitForHost(url)
     const response = await fetchImpl(url, {
       signal: AbortSignal.timeout(10000),
       redirect: 'error',
       headers: { Accept: type, 'User-Agent': USER_AGENT },
     })
     if (!response.ok || !response.headers.get('content-type')?.includes(type) || !response.body)
-      throw new Error(`Invalid dining source response (${response.status})`)
+      throw Object.assign(new Error(`Invalid dining source response (${response.status})`), {
+        status: response.status,
+      })
     const reader = response.body.getReader()
     const chunks = []
     let size = 0
@@ -97,8 +146,16 @@ function createDiningService({
     return entry.result
   }
 
-  async function loadSchoolMenu(school, date) {
+  async function loadSchoolMenu(school, date, today) {
     const { sourceUrl } = school.cafe
+    const open = school.source && OPEN_SOURCES[school.source.type]
+    if (open)
+      return open.load(school, date, {
+        fetchDocument,
+        // For feeds that carry every day at once: one download serves each date.
+        fetchCached: (url, type, parse) => cachedDocument(url, type, CACHE_TTL_MS, parse),
+        today,
+      })
     switch (school.id) {
       case 'ut-austin': {
         const feedUrl = new URL('data_all_endpoint.php?menu=1', sourceUrl).href
@@ -146,7 +203,7 @@ function createDiningService({
 
     const request = (async () => {
       try {
-        const menu = await loadSchoolMenu(school, date)
+        const menu = tidyNames(await loadSchoolMenu(school, date, today))
         const data = {
           ...menu,
           availableDates: menu.availableDates.filter((option) => dateIsInRange(option.date, today)),
@@ -188,13 +245,16 @@ function createDiningService({
     const food = station?.items.find(({ id }) => id === itemId)
     if (!food) throw new ApiError(404, 'This food is no longer on the selected menu.')
     if (!food.detailUrl) return food
+    const detail = OPEN_SOURCES[DINING_SCHOOLS[schoolId].source?.type]?.detail ?? {
+      type: 'text/html',
+      parse: (html) => parseDishDetails(html, schoolId),
+    }
     try {
-      const details = await cachedDocument(food.detailUrl, 'text/html', CACHE_TTL_MS, (html) =>
-        parseDishDetails(html, schoolId),
-      )
+      const details = await cachedDocument(food.detailUrl, detail.type, CACHE_TTL_MS, detail.parse)
       return {
         ...food,
         ...details,
+        name: details.name ? tidyName(details.name) : food.name,
         labels: [...new Set([...food.labels, ...(details.labels ?? [])])],
         nutrition: details.nutrition.length ? details.nutrition : food.nutrition,
       }

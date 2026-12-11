@@ -22,12 +22,13 @@
 
 .toast--open {
   pointer-events: auto;
-  padding: 4px 4px 4px 18px;
-  border-radius: 16px;
-  background: var(--primary);
-  color: var(--on-primary);
-  box-shadow: 0 8px 30px rgb(32 31 35 / 22%);
-  animation: toast-in 160ms ease-out;
+  padding: 4px 4px 4px 20px;
+  border-radius: 20px;
+  /* A neutral, high-contrast pill like iOS notices, not another green thing. */
+  background: var(--text-heading);
+  color: var(--surface);
+  box-shadow: var(--shadow-float);
+  animation: toast-in 360ms var(--ease-spring);
 }
 
 .toast__message {
@@ -75,7 +76,7 @@
 @keyframes toast-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(14px) scale(0.96);
   }
 }
 

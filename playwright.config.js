@@ -31,6 +31,9 @@ export default defineConfig({
     baseURL,
     timezoneId: 'America/Los_Angeles',
     locale: 'en-US',
+    // Numbers count up and blocks fade in (design refresh); tests read the
+    // settled page, as a student who prefers reduced motion sees it.
+    reducedMotion: 'reduce',
     trace: 'retain-on-failure',
   },
   projects: [

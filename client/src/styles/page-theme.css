@@ -129,11 +129,17 @@
   float: left;
   width: 100%;
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
   padding: 0;
 }
 .app__workspace .profile__radio {
   font-size: 0.75rem;
+}
+/* Group labels (Weight goal, Restrictions) sit straight in the card; without
+   this they took the card's larger text and looked unlike the field labels. */
+.app__workspace .profile__card > .profile__label {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
 }
 .app__workspace .profile__radio--card,
 .app__workspace .profile__check {
@@ -156,11 +162,11 @@
 }
 .app__workspace .profile__preview-title {
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .profile__preview-energy {
   font-size: 1.75rem;
-  font-weight: 500;
+  font-weight: 650;
   letter-spacing: -0.035em;
 }
 .app__workspace .profile__preview-math {
@@ -183,7 +189,7 @@
 }
 .app__workspace .profile__preview-item strong {
   font-size: 1.0625rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--accent);
 }
 .app__workspace .profile__preview-note {
@@ -192,91 +198,6 @@
 .app__workspace .profile__actions,
 .app__workspace .profile__status {
   grid-column: 1 / -1;
-}
-
-/* Schedule: a fixed event editor and a weekly grid of light cards. */
-.app__workspace .schedule__layout {
-  grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
-  gap: 24px;
-}
-.app__workspace .schedule__editor {
-  border: 0;
-  padding: 24px;
-  box-shadow: var(--shadow);
-}
-.app__workspace .schedule h3 {
-  font-size: 1rem;
-  font-weight: 500;
-}
-.app__workspace .schedule__status:empty {
-  min-height: 0;
-  margin: 0;
-}
-.app__workspace .schedule__agenda {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  align-items: start;
-}
-.app__workspace .schedule__day {
-  border: 1px solid transparent;
-  padding: 20px;
-  box-shadow: var(--shadow);
-}
-.app__workspace .schedule__day--today {
-  border-color: var(--border-strong);
-  background: var(--surface-subtle);
-}
-.app__workspace .schedule__day-heading h4 {
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-.app__workspace .schedule__today {
-  font-size: var(--text-xs);
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--accent-bg);
-}
-.app__workspace .schedule__free {
-  font-size: var(--text-xs);
-  margin-top: 16px;
-}
-.app__workspace .schedule__day-option {
-  min-height: 42px;
-  border-radius: var(--control-radius);
-  font-size: var(--text-xs);
-}
-.app__workspace .schedule__days-field legend {
-  font-size: 0.8125rem;
-}
-.app__workspace .schedule__empty {
-  border: 0;
-  background: var(--accent-tint);
-  padding: 20px;
-  font-size: 0.8125rem;
-}
-.app__workspace .schedule__event-title {
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-.app__workspace .schedule__event-time,
-.app__workspace .schedule__event-location,
-.app__workspace .schedule__overlap {
-  font-size: var(--text-xs);
-}
-.app__workspace .schedule__event-type {
-  font-size: var(--text-xs);
-}
-.app__workspace .schedule__event-actions {
-  gap: 5px;
-}
-.app__workspace .schedule__event-actions button {
-  min-height: 36px;
-  font-size: var(--text-xs);
-  padding: 7px 12px;
-}
-.app__workspace .schedule__conflict {
-  border-radius: var(--control-radius);
-  font-size: 0.75rem;
 }
 
 /* Dining: a campus header and browsable menu cards with full source details. */
@@ -290,14 +211,18 @@
   margin-top: 27px;
 }
 .app__workspace .dining__cafe-heading {
-  padding: 24px;
+  padding: 32px;
   border-radius: var(--radius);
-  background: var(--accent-tint);
+  /* Soft layered tints, both light enough for muted text (>= 4.7:1). */
+  background:
+    radial-gradient(120% 140% at 100% 0%, var(--tosca), transparent 60%),
+    linear-gradient(135deg, var(--accent-tint), var(--accent-bg));
+  box-shadow: var(--shadow);
 }
 .app__workspace .dining__cafe-heading h3 {
-  font-size: 1.6875rem;
+  font-size: 2rem;
   letter-spacing: -0.03em;
-  font-weight: 500;
+  font-weight: 700;
 }
 .app__workspace .dining__eyebrow {
   font-size: var(--text-xs);
@@ -324,7 +249,7 @@
 }
 .app__workspace .dining__panel h4 {
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .dining__panel p,
 .app__workspace .dining__panel a,
@@ -336,11 +261,11 @@
 }
 .app__workspace .dining__menu > h4 {
   font-size: 1rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .dining__meal-heading h4 {
   font-size: 1.125rem;
-  font-weight: 500;
+  font-weight: 600;
 }
 .app__workspace .dining__station-heading h5 {
   font-size: 0.875rem;
@@ -416,14 +341,6 @@
   box-shadow: var(--shadow);
 }
 
-@media (max-width: 1100px) {
-  .app__workspace .schedule__agenda {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app__workspace .schedule__layout {
-    grid-template-columns: minmax(0, 320px) minmax(0, 1fr);
-  }
-}
 @media (max-width: 950px) {
   .app__workspace .profile__form {
     grid-template-columns: minmax(0, 1fr);
@@ -436,20 +353,11 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (max-width: 850px) {
-  .app__workspace .schedule__layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .app__workspace .schedule__agenda {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 @media (max-width: 700px) {
   .app__workspace :is(.profile__field, .schedule__field, .dining__field) :is(input, select) {
     font-size: 1rem;
   }
   .app__workspace .profile__card,
-  .app__workspace .schedule__editor,
   .app__workspace .dining__school-form {
     padding: 20px;
   }
@@ -458,9 +366,6 @@
   }
 }
 @media (max-width: 600px) {
-  .app__workspace .schedule__agenda {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .app__workspace .dining__school-form > .dining__primary {
     margin-top: 0;
   }
@@ -497,6 +402,8 @@
 /* A text-style button lines up with the text above it, not 12 px in (U26). */
 .app__workspace .dining .dining__link-button {
   padding-inline: 0;
+  /* ".dining button { font: inherit }" otherwise wins and makes it 16 px. */
+  font-size: 0.8125rem;
 }
 /* The last meal and station end the menu; their separating margins would add
    to the page gap before the hours card (U26). */

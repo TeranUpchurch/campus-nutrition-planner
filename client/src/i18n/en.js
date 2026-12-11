@@ -232,6 +232,7 @@ const en = {
   'count.stationItems': { one: '{count} item', other: '{count} items' },
   'count.matches': { one: '{count} match', other: '{count} matches' },
   'count.foodsAvailable': { one: '{count} food available', other: '{count} foods available' },
+  'count.showAllFoods': { one: 'Show the {count} food', other: 'Show all {count} foods' },
   'count.foods': { one: '{count} food', other: '{count} foods' },
   'count.foodsLogged': { one: '{count} food logged', other: '{count} foods logged' },
   'count.events': { one: '{count} event', other: '{count} events' },

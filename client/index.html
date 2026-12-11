@@ -5,7 +5,7 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#efeee9" />
+    <meta name="theme-color" content="#f5f5f2" />
     <script>
       // Apply the saved theme before the page paints, including on direct route loads.
       ;(() => {
@@ -18,7 +18,7 @@
           (preference !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)
         document.documentElement.dataset.theme = dark ? 'dark' : 'light'
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
-        document.querySelector('meta[name="theme-color"]').content = dark ? '#141b18' : '#efeee9'
+        document.querySelector('meta[name="theme-color"]').content = dark ? '#0b0e0d' : '#f5f5f2'
       })()
     </script>
     <title>Campus Nutrition Planner</title>

@@ -33,7 +33,7 @@
   cursor: pointer;
 }
 .guest-import .guest-import__primary {
-  border-color: var(--text-heading);
-  background: var(--text-heading);
-  color: var(--surface);
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }

@@ -1,5 +1,5 @@
 import AppIcon from '@/components/AppIcon'
-import { formatAmount, formatCalories } from '@/data/foodLog'
+import { formatCalories, servingText } from '@/data/foodLog'
 import { savedItemCalories } from '@/data/savedFoods'
 import { t } from '@/i18n'
 
@@ -32,7 +32,7 @@ export default function SavedFoods({ items, mealName, onLog, onRemove }) {
                 <p>
                   {item.kind === 'meal'
                     ? t('count.foods', { count: item.foods.length })
-                    : `${formatAmount(food.servings)} × ${food.serving}`}
+                    : servingText(food.servings, food.serving)}
                   {calories !== null && ` · ${formatCalories(calories)} kcal`}
                 </p>
               </div>

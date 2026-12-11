@@ -21,7 +21,7 @@ export default function GoalPreview({ form }) {
   if (!complete) return null
   return (
     <section className="profile__preview" aria-label="Your calculated daily goals">
-      <h3 className="profile__preview-title">Your daily targets</h3>
+      <h2 className="profile__preview-title">Your daily targets</h2>
       <p className="profile__preview-energy">
         {formatNumber(energy.calorieGoal)} kcal/day
         <span className="profile__preview-math">
@@ -43,16 +43,33 @@ export default function GoalPreview({ form }) {
                   ? macros.carbs
                   : micros[id]
           if (!Number.isFinite(value)) return null
+          // Protein and carbs also per kg of body weight, as sports-nutrition
+          // guidance states them.
+          const perKg =
+            (id === 'protein' || id === 'carbs') && normalized.weightKg > 0
+              ? value / normalized.weightKg
+              : null
           return (
             <li key={id} className="profile__preview-item">
               <span>{meta.label}</span>
               <strong>
                 {formatNumber(value)} {meta.unit}
+                {perKg !== null && (
+                  <span className="profile__preview-per-kg">
+                    {' '}
+                    · {formatNumber(perKg, { maximumFractionDigits: 1 })} g/kg
+                  </span>
+                )}
               </strong>
             </li>
           )
         })}
       </ul>
+      <p className="profile__preview-note">
+        Based on current sports-nutrition research for healthy adults. These are planning estimates,
+        not medical advice: with a medical condition such as kidney disease, during pregnancy, or
+        with a history of disordered eating, check with a doctor or registered dietitian first.
+      </p>
       <p className="profile__preview-note">
         Full breakdown (all 33 nutrients) updates on the Dashboard after you save.{' '}
         <Link to={ROUTES.HELP}>How these are worked out</Link>

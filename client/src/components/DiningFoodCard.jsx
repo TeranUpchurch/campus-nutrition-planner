@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { useDiningFood } from '@/hooks/useDiningFood'
+import { foodPageUrl } from '@/data/foodLog'
 
 // Calories sit under the name, like a menu line; the three macros follow in one
 // row (docs/REDESIGN_PLAN.md, phase D).
@@ -126,8 +127,13 @@ function DiningFoodCard({ item: preview, location, logTo }) {
           ) : !loading && !error ? (
             <p>Nutrition not published for this item.</p>
           ) : null}
-          {item.detailUrl && (
-            <a href={item.detailUrl} target="_blank" rel="noreferrer">
+          {foodPageUrl(item) && (
+            <a
+              className="dining-food__source"
+              href={foodPageUrl(item)}
+              target="_blank"
+              rel="noreferrer"
+            >
               Official food details ↗
             </a>
           )}
