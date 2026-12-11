@@ -8,6 +8,7 @@ import {
   filterDiningMeals,
   formatDiningDate,
   isValidMenuDate,
+  matchingSchools,
   normalizeDiningMenu,
   resolveDiningSchool,
   todayTimezoneFor,
@@ -44,6 +45,21 @@ test('accepts Pacific names and aliases while rejecting unsupported schools', ()
   ])
     assert.equal(resolveDiningSchool(name)?.id, 'pacific')
   assert.equal(resolveDiningSchool('Another University'), null)
+})
+
+test('the school cards filter by name, short name or dining hall', () => {
+  const ids = (query) => matchingSchools(query).map((school) => school.id)
+  assert.deepEqual(ids('purdue'), ['purdue'])
+  assert.deepEqual(ids('UPenn'), ['penn'])
+  assert.deepEqual(ids('crossroads'), ['uc-berkeley'])
+  assert.deepEqual(ids('uc berkeley'), ['uc-berkeley'])
+  assert.ok(ids('college').length > 3)
+  assert.deepEqual(ids('no such campus'), [])
+  assert.equal(matchingSchools('  ').length, matchingSchools('').length)
+  for (const school of matchingSchools('')) {
+    assert.equal(resolveDiningSchool(school.name)?.id, school.id)
+    for (const alias of school.aliases) assert.ok(resolveDiningSchool(alias), alias)
+  }
 })
 
 test('keeps the campus date in Pacific Time', () => {
