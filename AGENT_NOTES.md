@@ -20,16 +20,16 @@ so a later agent can fix things without re-investigating.
 
 ## Check results (local, Node v26.13.1, npm 11.20.0)
 
-| Command                                 | Result                                                                                    |
-| --------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `npm run lint` (client, server, shared) | pass                                                                                      |
-| `npm run format:check`                  | **FAIL**: `server/src/services/campusMenuSources.js`                                      |
-| `npm run test:food-log`                 | pass (12 client + 1 server)                                                               |
-| `npm run test:schedule`                 | pass (7)                                                                                  |
-| `npm run test:dining`                   | pass (10)                                                                                 |
-| `npm run test:auth`                     | pass (10, 1 skipped: "MongoDB account lifecycle and unique email index" needs a real DB)  |
-| `npm run test:planner`                  | pass (8 server tests; the `shared/planner.test.js` and `savedPlans.test.js` part ran too) |
-| `npm run build`                         | pass (client builds in about 0.25s, JS 460 kB / 142 kB gzip)                              |
+| Command | Result |
+| --- | --- |
+| `npm run lint` (client, server, shared) | pass |
+| `npm run format:check` | **FAIL**: `server/src/services/campusMenuSources.js` |
+| `npm run test:food-log` | pass (12 client + 1 server) |
+| `npm run test:schedule` | pass (7) |
+| `npm run test:dining` | pass (10) |
+| `npm run test:auth` | pass (10, 1 skipped: "MongoDB account lifecycle and unique email index" needs a real DB) |
+| `npm run test:planner` | pass (8 server tests; the `shared/planner.test.js` and `savedPlans.test.js` part ran too) |
+| `npm run build` | pass (client builds in about 0.25s, JS 460 kB / 142 kB gzip) |
 
 ## Status index (generated 2026-12-07 from AGENT_PLAN)
 
@@ -37,108 +37,108 @@ Issue headings below keep the label they were found with. This table is the curr
 
 Totals: 63 fixed (plus 98 and 99, found and fixed), 1 verified OK, 10 partly fixed, 18 open (all need the owner, or are features), 6 reference notes. What the owner needs to do is listed in AGENT_PLAN section 5b.
 
-| Issue | Title                                                                                                 | Status                                                                                                                               | Plan tasks                      |
-| ----- | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| 1     | CI has failed on every recent commit (format check)                                                   | Fixed                                                                                                                                | C1, C2                          |
-| 2     | CI only runs one of the five test suites                                                              | Fixed                                                                                                                                | C2                              |
-| 3     | Node version pin blocks install on this machine                                                       | Fixed                                                                                                                                | C3                              |
-| 4     | Rate limiter likely sees every user as one IP behind the proxies                                      | Fixed                                                                                                                                | S1                              |
-| 5     | Production auth depends on an exact `CLIENT_ORIGIN` env var on Render                                 | Verified OK (live CORS origin is correct)                                                                                            | -                               |
-| 6     | Cold starts and the 10 s client timeout                                                               | Fixed                                                                                                                                | R3, R4                          |
-| 7     | UC Davis dining returns an empty menu                                                                 | Fixed                                                                                                                                | Q13, R5                         |
-| 8     | Middleware order in `server/src/app.js` (low)                                                         | Fixed (unused form parser removed; per-router parsers kept on purpose)                                                               | -                               |
-| 9     | Session lifetime (low)                                                                                | Decided: keep fixed 7-day sessions (simpler, safer on shared computers; 2026-12-09)                                                  | -                               |
-| 10    | Housekeeping (low)                                                                                    | Fixed (README); owner: branches and docs/ binaries                                                                                   | -                               |
-| 11    | Claude planner may authenticate with the wrong header                                                 | Fixed                                                                                                                                | C4                              |
-| 12    | Per-IP limiters share the proxy problem from issue 4                                                  | Fixed                                                                                                                                | S1                              |
-| 13    | No rate limiting on public dining and common-food routes                                              | Fixed                                                                                                                                | S16, S6                         |
-| 14    | Common-food catalog read synchronously at module load                                                 | Fixed (read after the server starts)                                                                                                 | -                               |
-| 15    | Error handler leaks messages and input                                                                | Fixed                                                                                                                                | C5                              |
-| 16    | Public `/api/health` exposes uptime and environment                                                   | Fixed                                                                                                                                | R7                              |
-| 17    | Hard-coded planning time budgets                                                                      | Fixed                                                                                                                                | R6, R7                          |
-| 18    | Dining service details                                                                                | Fixed                                                                                                                                | R5                              |
-| 19    | Header search pill is squished on small phones                                                        | Fixed                                                                                                                                | U1                              |
-| 20    | Account error popover overlaps page content                                                           | Fixed                                                                                                                                | R4, U2                          |
-| 21    | Bottom tab bar is tight on small phones                                                               | Fixed                                                                                                                                | U6                              |
-| 22    | Meal Plan page reports layout overflow                                                                | Fixed                                                                                                                                | U7                              |
-| 23    | Form controls use different font sizes on mobile                                                      | Fixed                                                                                                                                | U7                              |
-| 24    | Whole app is blocked behind the account check                                                         | Parked (owner: R1/R2 not now)                                                                                                        | H5 (open), R1 (open)            |
-| 25    | A failed first account check makes signed-in data look gone                                           | Parked (owner: R1/R2 not now)                                                                                                        | R2 (open)                       |
-| 26    | Extra background requests on every window focus                                                       | Fixed                                                                                                                                | R3                              |
-| 27    | Browser storage growth and multi-tab overwrites                                                       | Mostly fixed (D5 storage-full handling, export, sync); a tiny two-tab race is accepted                                               | D1 (open), D3 (open), D5 (open) |
-| 28    | Stored profile is not re-validated when read                                                          | Fixed (D5: profile normalized on read)                                                                                               | D5 (open)                       |
-| 29    | Very large page components                                                                            | Fixed                                                                                                                                | U11                             |
-| 30    | Client has almost no component or end-to-end tests                                                    | Fixed                                                                                                                                | U10                             |
-| 31    | Missing browser security headers on the live site                                                     | Partly fixed (needs owner)                                                                                                           | S11 (open), S2, S3              |
-| 32    | Account enumeration and weak password rules                                                           | Partly fixed (S8 meter and common-password list); sign-up enumeration waits on S14 email                                             | S14 (open), S8 (open)           |
-| 33    | Login throttling is per IP only, and can lock out everyone                                            | Fixed                                                                                                                                | S1, S15, S4                     |
-| 34    | Session management gaps                                                                               | Fixed (S7); a session list and `__Host-` cookie prefix are not planned                                                               | S7 (open)                       |
-| 35    | CSRF defence is good but depends on a custom header; plan routes unprotected by the same pattern?     | Fixed                                                                                                                                | S3                              |
-| 36    | API caching headers                                                                                   | Fixed (every API router sets Cache-Control)                                                                                          | -                               |
-| 37    | AI planner safety and abuse controls                                                                  | Fixed (S9 notice; no name, email, age or weight sent; output validated); limits reset on restart, accepted                           | S9 (open)                       |
-| 38    | Allergen and diet handling is conservative, but needs clear disclaimers                               | Fixed (dining sidebar note, plus notes at the label filter and profile restrictions, 2026-12-09)                                     | -                               |
-| 39    | Third-party and supply-chain exposure                                                                 | Partly fixed (needs owner)                                                                                                           | C2, S10, S2, S20 (part)         |
-| 40    | Every signed-out page load logs a red 401 console error                                               | Fixed                                                                                                                                | S5                              |
-| 41    | Every route has the same browser tab title; no focus/announcement on navigation                       | Fixed                                                                                                                                | U4                              |
-| 42    | Touch targets below recommended size                                                                  | Fixed                                                                                                                                | U5                              |
-| 43    | Very small text                                                                                       | Fixed                                                                                                                                | Q4, U6                          |
-| 44    | Theme selector has no visible keyboard focus ring                                                     | Fixed                                                                                                                                | U3                              |
-| 45    | Keyboard path is long on every page                                                                   | Fixed                                                                                                                                | U3                              |
-| 46    | Offline and slow-network behaviour                                                                    | Parked (owner: offline/PWA not now)                                                                                                  | -                               |
-| 47    | Plan generation fires automatically and shares the IP limiter                                         | Fixed                                                                                                                                | R6, S1                          |
-| 48    | API robustness results (local fuzzing)                                                                | Fixed                                                                                                                                | C5, S6                          |
-| 49    | Signed-in flow results (mocked session)                                                               | Reference (keep these passing)                                                                                                       | -                               |
-| 50    | Smaller UX papercuts seen while testing                                                               | Fixed                                                                                                                                | H6, U8                          |
-| 51    | "Today" can be an empty dead end late in the day                                                      | Fixed                                                                                                                                | H4                              |
-| 52    | Weekly view is calendar-week based, so late-week users see mostly empty days                          | Fixed                                                                                                                                | H4                              |
-| 53    | Internal/ops wording shown to end users                                                               | Fixed                                                                                                                                | H4                              |
-| 54    | Theme selector takes its own row on phones                                                            | Fixed                                                                                                                                | H9                              |
-| 55    | Choosing a school is three steps and relies on typing                                                 | Fixed                                                                                                                                | H2                              |
-| 56    | Dining list starts with desserts and has no "for you" ordering                                        | Partly fixed (needs owner)                                                                                                           | H3 (part)                       |
-| 57    | Age and sex model gaps                                                                                | Fixed (H8: no Lose weight under 18; Prefer not to say)                                                                               | H8 (open)                       |
-| 58    | Sign-up promise vs reality                                                                            | Fixed (H1 copy; follows the sync switch since 2026-12-09)                                                                            | H1 (open)                       |
-| 59    | Dependencies: `npm audit` reports 17 advisories (3 critical, 9 high, 5 moderate); all have fixes      | Fixed                                                                                                                                | S12                             |
-| 60    | Account pre-hijacking and fake-account risk (no email verification)                                   | Partly fixed (needs owner)                                                                                                           | S13, S14 (open)                 |
-| 61    | Name field accepts control characters, bidi overrides and raw HTML                                    | Fixed                                                                                                                                | S13                             |
-| 62    | Sessions are unbounded                                                                                | Fixed (S7: 10 sessions per account)                                                                                                  | -                               |
-| 63    | Password hashing is correct but CPU/memory heavy                                                      | Fixed                                                                                                                                | S15                             |
-| 64    | Unauthenticated callers can force upstream scraping (cache thrash)                                    | Fixed                                                                                                                                | S16                             |
-| 65    | `trust proxy` pitfalls to avoid when fixing issue 4                                                   | Reference (design warning)                                                                                                           | -                               |
-| 66    | Cookie parsing uses the first `cnp_session` it sees                                                   | Fixed                                                                                                                                | -                               |
-| 67    | SPA fallback returns 200 HTML for every path                                                          | Partly fixed (needs owner: security.txt contact)                                                                                     | Q10 (part), S18 (part)          |
-| 68    | The Render origin is publicly reachable and bypasses Netlify                                          | Accepted: headers, rate limits and CORS live in Express; a secret proxy header is skipped (a shared secret on two hosts to maintain) | S19 (open)                      |
-| 69    | Repository and deploy pipeline hygiene                                                                | Partly fixed (needs owner)                                                                                                           | S20 (part)                      |
-| 70    | Shared and public computers keep the previous user's data                                             | Fixed (S17 sign-out dialog)                                                                                                          | S17 (open)                      |
-| 71    | Missing security logging, alerting and an incident path                                               | Partly fixed (needs owner)                                                                                                           | Q14 (part), S21                 |
-| 72    | AI prompt-injection surface                                                                           | Fixed                                                                                                                                | S22                             |
-| 73    | Security checks that PASSED (keep them passing; turn the probes into tests)                           | Fixed                                                                                                                                | S23                             |
-| 74    | A malformed or empty API response white-screens the whole app                                         | Fixed                                                                                                                                | Q1                              |
-| 75    | Failure messages are missing, misleading or developer-facing                                          | Fixed                                                                                                                                | Q2                              |
-| 76    | Light theme fails WCAG AA text contrast                                                               | Fixed                                                                                                                                | Q3                              |
-| 77    | The browser/OS "text size" setting is mostly ignored                                                  | Fixed                                                                                                                                | Q4                              |
-| 78    | Form error accessibility gaps                                                                         | Fixed                                                                                                                                | Q5                              |
-| 79    | No print stylesheet                                                                                   | Fixed                                                                                                                                | Q6                              |
-| 80    | No forced-colors / high-contrast support                                                              | Fixed                                                                                                                                | Q7                              |
-| 81    | No legal pages, licence or attributions                                                               | Partly: About and attributions (H8), Privacy draft (owner); Terms and a LICENSE need the owner                                       | Q8 (open)                       |
-| 82    | Permission and branding risk for scraped dining data                                                  | Partly fixed (needs owner)                                                                                                           | Q9 (part)                       |
-| 83    | SEO and link previews: nothing is set                                                                 | Partly fixed (needs owner)                                                                                                           | Q10 (part)                      |
-| 84    | Browser support is undefined, and some features will fail on older devices                            | Fixed                                                                                                                                | Q11                             |
-| 85    | Date/time zone behaviour (tested in 4 zones)                                                          | Fixed                                                                                                                                | Q12                             |
-| 86    | UC Davis returns only 2 menu dates                                                                    | Fixed                                                                                                                                | Q13                             |
-| 87    | Operations basics are undocumented or missing                                                         | Partly fixed (needs owner)                                                                                                           | Q14 (part)                      |
-| 88    | No in-product help, feedback or "how this works"                                                      | Partly: About and Help (H8); a feedback/report button waits on an inbox the owner owns                                               | Q15 (open), Q8 (open)           |
-| 89    | Internationalisation and units                                                                        | Fixed                                                                                                                                | Q16 (part)                      |
-| 90    | Resilience and quality checks that PASSED (keep them passing)                                         | Reference (keep these passing)                                                                                                       | -                               |
-| 91    | Writes are refused from any origin except CLIENT_ORIGIN, including `vite preview` and deploy previews | Accepted: previews and `vite preview` cannot write to the production API (safer with a public repo, where fork PRs get previews)     | -                               |
-| 92    | Nutrient rows used invalid description-list markup                                                    | Fixed                                                                                                                                | -                               |
-| 93    | Campus Dining always opened on the first meal                                                         | Fixed                                                                                                                                | -                               |
-| 94    | R1 (show the app before the account check) must ship together with R2                                 | Reference (R1 and R2 ship together)                                                                                                  | -                               |
-| 95    | Profile radio buttons were invisible in Safari                                                        | Fixed                                                                                                                                | -                               |
-| 96    | Testing notes for the next agent                                                                      | Reference                                                                                                                            | -                               |
-| 97    | The favicon is still the Vite starter logo                                                            | Proposed: the app's leaf logo (`agent/q10-prerender-favicon`); owner to approve                                                      | -                               |
-| 98    | Meal Plan's "Official dining menu" link had no address                                                | Fixed                                                                                                                                | -                               |
-| 99    | End-to-end tests needed paid or outside services; accounts and AI plans were untested                 | Fixed                                                                                                                                | -                               |
-| 100   | What R1 and R2 would change, measured before building them                                            | Reference (owner decision: options in the issue)                                                                                     | R1, R2                          |
+| Issue | Title | Status | Plan tasks |
+| --- | --- | --- | --- |
+| 1 | CI has failed on every recent commit (format check) | Fixed | C1, C2 |
+| 2 | CI only runs one of the five test suites | Fixed | C2 |
+| 3 | Node version pin blocks install on this machine | Fixed | C3 |
+| 4 | Rate limiter likely sees every user as one IP behind the proxies | Fixed | S1 |
+| 5 | Production auth depends on an exact `CLIENT_ORIGIN` env var on Render | Verified OK (live CORS origin is correct) | - |
+| 6 | Cold starts and the 10 s client timeout | Fixed | R3, R4 |
+| 7 | UC Davis dining returns an empty menu | Fixed | Q13, R5 |
+| 8 | Middleware order in `server/src/app.js` (low) | Fixed (unused form parser removed; per-router parsers kept on purpose) | - |
+| 9 | Session lifetime (low) | Decided: keep fixed 7-day sessions (simpler, safer on shared computers; 2026-12-09) | - |
+| 10 | Housekeeping (low) | Fixed (README); owner: branches and docs/ binaries | - |
+| 11 | Claude planner may authenticate with the wrong header | Fixed | C4 |
+| 12 | Per-IP limiters share the proxy problem from issue 4 | Fixed | S1 |
+| 13 | No rate limiting on public dining and common-food routes | Fixed | S16, S6 |
+| 14 | Common-food catalog read synchronously at module load | Fixed (read after the server starts) | - |
+| 15 | Error handler leaks messages and input | Fixed | C5 |
+| 16 | Public `/api/health` exposes uptime and environment | Fixed | R7 |
+| 17 | Hard-coded planning time budgets | Fixed | R6, R7 |
+| 18 | Dining service details | Fixed | R5 |
+| 19 | Header search pill is squished on small phones | Fixed | U1 |
+| 20 | Account error popover overlaps page content | Fixed | R4, U2 |
+| 21 | Bottom tab bar is tight on small phones | Fixed | U6 |
+| 22 | Meal Plan page reports layout overflow | Fixed | U7 |
+| 23 | Form controls use different font sizes on mobile | Fixed | U7 |
+| 24 | Whole app is blocked behind the account check | Parked (owner: R1/R2 not now) | H5 (open), R1 (open) |
+| 25 | A failed first account check makes signed-in data look gone | Parked (owner: R1/R2 not now) | R2 (open) |
+| 26 | Extra background requests on every window focus | Fixed | R3 |
+| 27 | Browser storage growth and multi-tab overwrites | Mostly fixed (D5 storage-full handling, export, sync); a tiny two-tab race is accepted | D1 (open), D3 (open), D5 (open) |
+| 28 | Stored profile is not re-validated when read | Fixed (D5: profile normalized on read) | D5 (open) |
+| 29 | Very large page components | Fixed | U11 |
+| 30 | Client has almost no component or end-to-end tests | Fixed | U10 |
+| 31 | Missing browser security headers on the live site | Partly fixed (needs owner) | S11 (open), S2, S3 |
+| 32 | Account enumeration and weak password rules | Partly fixed (S8 meter and common-password list); sign-up enumeration waits on S14 email | S14 (open), S8 (open) |
+| 33 | Login throttling is per IP only, and can lock out everyone | Fixed | S1, S15, S4 |
+| 34 | Session management gaps | Fixed (S7); a session list and `__Host-` cookie prefix are not planned | S7 (open) |
+| 35 | CSRF defence is good but depends on a custom header; plan routes unprotected by the same pattern? | Fixed | S3 |
+| 36 | API caching headers | Fixed (every API router sets Cache-Control) | - |
+| 37 | AI planner safety and abuse controls | Fixed (S9 notice; no name, email, age or weight sent; output validated); limits reset on restart, accepted | S9 (open) |
+| 38 | Allergen and diet handling is conservative, but needs clear disclaimers | Fixed (dining sidebar note, plus notes at the label filter and profile restrictions, 2026-12-09) | - |
+| 39 | Third-party and supply-chain exposure | Partly fixed (needs owner) | C2, S10, S2, S20 (part) |
+| 40 | Every signed-out page load logs a red 401 console error | Fixed | S5 |
+| 41 | Every route has the same browser tab title; no focus/announcement on navigation | Fixed | U4 |
+| 42 | Touch targets below recommended size | Fixed | U5 |
+| 43 | Very small text | Fixed | Q4, U6 |
+| 44 | Theme selector has no visible keyboard focus ring | Fixed | U3 |
+| 45 | Keyboard path is long on every page | Fixed | U3 |
+| 46 | Offline and slow-network behaviour | Parked (owner: offline/PWA not now) | - |
+| 47 | Plan generation fires automatically and shares the IP limiter | Fixed | R6, S1 |
+| 48 | API robustness results (local fuzzing) | Fixed | C5, S6 |
+| 49 | Signed-in flow results (mocked session) | Reference (keep these passing) | - |
+| 50 | Smaller UX papercuts seen while testing | Fixed | H6, U8 |
+| 51 | "Today" can be an empty dead end late in the day | Fixed | H4 |
+| 52 | Weekly view is calendar-week based, so late-week users see mostly empty days | Fixed | H4 |
+| 53 | Internal/ops wording shown to end users | Fixed | H4 |
+| 54 | Theme selector takes its own row on phones | Fixed | H9 |
+| 55 | Choosing a school is three steps and relies on typing | Fixed | H2 |
+| 56 | Dining list starts with desserts and has no "for you" ordering | Partly fixed (needs owner) | H3 (part) |
+| 57 | Age and sex model gaps | Fixed (H8: no Lose weight under 18; Prefer not to say) | H8 (open) |
+| 58 | Sign-up promise vs reality | Fixed (H1 copy; follows the sync switch since 2026-12-09) | H1 (open) |
+| 59 | Dependencies: `npm audit` reports 17 advisories (3 critical, 9 high, 5 moderate); all have fixes | Fixed | S12 |
+| 60 | Account pre-hijacking and fake-account risk (no email verification) | Partly fixed (needs owner) | S13, S14 (open) |
+| 61 | Name field accepts control characters, bidi overrides and raw HTML | Fixed | S13 |
+| 62 | Sessions are unbounded | Fixed (S7: 10 sessions per account) | - |
+| 63 | Password hashing is correct but CPU/memory heavy | Fixed | S15 |
+| 64 | Unauthenticated callers can force upstream scraping (cache thrash) | Fixed | S16 |
+| 65 | `trust proxy` pitfalls to avoid when fixing issue 4 | Reference (design warning) | - |
+| 66 | Cookie parsing uses the first `cnp_session` it sees | Fixed | - |
+| 67 | SPA fallback returns 200 HTML for every path | Partly fixed (needs owner: security.txt contact) | Q10 (part), S18 (part) |
+| 68 | The Render origin is publicly reachable and bypasses Netlify | Accepted: headers, rate limits and CORS live in Express; a secret proxy header is skipped (a shared secret on two hosts to maintain) | S19 (open) |
+| 69 | Repository and deploy pipeline hygiene | Partly fixed (needs owner) | S20 (part) |
+| 70 | Shared and public computers keep the previous user's data | Fixed (S17 sign-out dialog) | S17 (open) |
+| 71 | Missing security logging, alerting and an incident path | Partly fixed (needs owner) | Q14 (part), S21 |
+| 72 | AI prompt-injection surface | Fixed | S22 |
+| 73 | Security checks that PASSED (keep them passing; turn the probes into tests) | Fixed | S23 |
+| 74 | A malformed or empty API response white-screens the whole app | Fixed | Q1 |
+| 75 | Failure messages are missing, misleading or developer-facing | Fixed | Q2 |
+| 76 | Light theme fails WCAG AA text contrast | Fixed | Q3 |
+| 77 | The browser/OS "text size" setting is mostly ignored | Fixed | Q4 |
+| 78 | Form error accessibility gaps | Fixed | Q5 |
+| 79 | No print stylesheet | Fixed | Q6 |
+| 80 | No forced-colors / high-contrast support | Fixed | Q7 |
+| 81 | No legal pages, licence or attributions | Partly: About and attributions (H8), Privacy draft (owner); Terms and a LICENSE need the owner | Q8 (open) |
+| 82 | Permission and branding risk for scraped dining data | Partly fixed (needs owner) | Q9 (part) |
+| 83 | SEO and link previews: nothing is set | Partly fixed (needs owner) | Q10 (part) |
+| 84 | Browser support is undefined, and some features will fail on older devices | Fixed | Q11 |
+| 85 | Date/time zone behaviour (tested in 4 zones) | Fixed | Q12 |
+| 86 | UC Davis returns only 2 menu dates | Fixed | Q13 |
+| 87 | Operations basics are undocumented or missing | Partly fixed (needs owner) | Q14 (part) |
+| 88 | No in-product help, feedback or "how this works" | Partly: About and Help (H8); a feedback/report button waits on an inbox the owner owns | Q15 (open), Q8 (open) |
+| 89 | Internationalisation and units | Fixed | Q16 (part) |
+| 90 | Resilience and quality checks that PASSED (keep them passing) | Reference (keep these passing) | - |
+| 91 | Writes are refused from any origin except CLIENT_ORIGIN, including `vite preview` and deploy previews | Accepted: previews and `vite preview` cannot write to the production API (safer with a public repo, where fork PRs get previews) | - |
+| 92 | Nutrient rows used invalid description-list markup | Fixed | - |
+| 93 | Campus Dining always opened on the first meal | Fixed | - |
+| 94 | R1 (show the app before the account check) must ship together with R2 | Reference (R1 and R2 ship together) | - |
+| 95 | Profile radio buttons were invisible in Safari | Fixed | - |
+| 96 | Testing notes for the next agent | Reference | - |
+| 97 | The favicon is still the Vite starter logo | Proposed: the app's leaf logo (`agent/q10-prerender-favicon`); owner to approve | - |
+| 98 | Meal Plan's "Official dining menu" link had no address | Fixed | - |
+| 99 | End-to-end tests needed paid or outside services; accounts and AI plans were untested | Fixed | - |
+| 100 | What R1 and R2 would change, measured before building them | Reference (owner decision: options in the issue) | R1, R2 |
 
 ## Issues, most important first
 
@@ -590,14 +590,14 @@ Nothing was sent to the live site except the few read-only requests listed earli
 
 ### Who uses it, and when
 
-| Persona                                | Situation                                       | What they want in under 10 seconds                  | Biggest risk if the app gets it wrong                                        |
-| -------------------------------------- | ----------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------- |
-| First-year student, Sunday night       | Lining up for dinner, phone in one hand, hungry | "What should I eat here that is decent?"            | Slow page / blocked loading screen (issue 24), long menu list (56), gives up |
-| Athlete or gym-goer                    | Wants protein and calories hit                  | Remaining protein today and the best matching foods | Targets feel generic; needs a one-tap log                                    |
-| Vegan / allergy student                | Safety first                                    | Foods that are definitely safe                      | One wrong "safe" claim is a health risk (issue 38); trust loss               |
-| Busy commuter / on-campus worker       | Eats between classes                            | Meal that fits a 20-minute window                   | Planner ignores their free time (schedule data is hidden labour)             |
-| Student with disordered-eating history | Vulnerable to numbers and streaks               | A tool that does not push restriction               | Calorie counters, red "over" states, streak guilt can do real harm           |
-| Casual, curious visitor (guest)        | Opens link from a friend                        | See value before signing up                         | Empty zero-filled dashboard, forced profile first                            |
+| Persona | Situation | What they want in under 10 seconds | Biggest risk if the app gets it wrong |
+| --- | --- | --- | --- |
+| First-year student, Sunday night | Lining up for dinner, phone in one hand, hungry | "What should I eat here that is decent?" | Slow page / blocked loading screen (issue 24), long menu list (56), gives up |
+| Athlete or gym-goer | Wants protein and calories hit | Remaining protein today and the best matching foods | Targets feel generic; needs a one-tap log |
+| Vegan / allergy student | Safety first | Foods that are definitely safe | One wrong "safe" claim is a health risk (issue 38); trust loss |
+| Busy commuter / on-campus worker | Eats between classes | Meal that fits a 20-minute window | Planner ignores their free time (schedule data is hidden labour) |
+| Student with disordered-eating history | Vulnerable to numbers and streaks | A tool that does not push restriction | Calorie counters, red "over" states, streak guilt can do real harm |
+| Casual, curious visitor (guest) | Opens link from a friend | See value before signing up | Empty zero-filled dashboard, forced profile first |
 
 ### The moments that decide whether people come back
 
@@ -631,15 +631,15 @@ Nothing was sent to the live site except the few read-only requests listed earli
 
 ### Friction audit by journey (current state)
 
-| Journey                     | Steps today                                                                                                          | Friction found                                                                                                                                                                                                                              | Better                                                                      |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| See what to eat now (guest) | open site -> wait on loading screen -> dashboard (zeros) -> Dining -> type school -> View dining -> scroll long list | blocked loading (24), empty dashboard, 3-step school pick (55), cookies first (56)                                                                                                                                                          | school cards, instant "good now" shelf                                      |
-| Log a usual food            | Dashboard -> + Lunch -> Log page (Recent foods is near the top, good) -> Log again -> review -> Add                  | review step every time, even for an unchanged usual; "Choose a meal" must be picked first (issue 50)                                                                                                                                        | Quick-log chips; 1-tap log with undo; remember meal                         |
-| Set targets                 | Profile: ~15 controls, 4 radio groups, 12 checkboxes, 2 unit toggles                                                 | wall of fields; no preview                                                                                                                                                                                                                  | 3 questions first, live target preview                                      |
-| Plan tomorrow               | Meal Plan -> Today empty at night -> This week -> scroll past 5 empty days                                           | dead ends (51, 52)                                                                                                                                                                                                                          | auto-advance to tomorrow, rolling week                                      |
-| Add class schedule          | Schedule form: name, type, day checkboxes, times, location                                                           | repetitive; mobile keyboard heavy                                                                                                                                                                                                           | templates ("MWF 10:00 class"), tap-to-add on a grid, `.ics` import          |
-| Come back next day          | Same as first visit; nothing remembers context                                                                       | no "welcome back", no what-changed                                                                                                                                                                                                          | resume card: today's menu changes, remaining protein                        |
-| Sign up                     | Auth tabs -> name, email, password, confirm (4 fields)                                                               | Good: the 12-character rule and "a few memorable words work well" hint are shown up front. Problem: the page says "Your account works across devices" but data stays in the browser (confusing promise, and no benefit to signing up today) | Make the copy honest now; add real sync (Phase D) and then sell the benefit |
+| Journey | Steps today | Friction found | Better |
+| --- | --- | --- | --- |
+| See what to eat now (guest) | open site -> wait on loading screen -> dashboard (zeros) -> Dining -> type school -> View dining -> scroll long list | blocked loading (24), empty dashboard, 3-step school pick (55), cookies first (56) | school cards, instant "good now" shelf |
+| Log a usual food | Dashboard -> + Lunch -> Log page (Recent foods is near the top, good) -> Log again -> review -> Add | review step every time, even for an unchanged usual; "Choose a meal" must be picked first (issue 50) | Quick-log chips; 1-tap log with undo; remember meal |
+| Set targets | Profile: ~15 controls, 4 radio groups, 12 checkboxes, 2 unit toggles | wall of fields; no preview | 3 questions first, live target preview |
+| Plan tomorrow | Meal Plan -> Today empty at night -> This week -> scroll past 5 empty days | dead ends (51, 52) | auto-advance to tomorrow, rolling week |
+| Add class schedule | Schedule form: name, type, day checkboxes, times, location | repetitive; mobile keyboard heavy | templates ("MWF 10:00 class"), tap-to-add on a grid, `.ics` import |
+| Come back next day | Same as first visit; nothing remembers context | no "welcome back", no what-changed | resume card: today's menu changes, remaining protein |
+| Sign up | Auth tabs -> name, email, password, confirm (4 fields) | Good: the 12-character rule and "a few memorable words work well" hint are shown up front. Problem: the page says "Your account works across devices" but data stays in the browser (confusing promise, and no benefit to signing up today) | Make the copy honest now; add real sync (Phase D) and then sell the benefit |
 
 ### Experiments and measures to add (privacy-friendly)
 
@@ -655,16 +655,16 @@ a handful of read-only GET/HEAD/OPTIONS requests to the live site and the Render
 
 ### 59. Dependencies: `npm audit` reports 17 advisories (3 critical, 9 high, 5 moderate); all have fixes [confirmed]
 
-| Package                                                   | Severity     | Used where                             | Real exposure here                                                                                                                                                                                                                                                                                                                                                                                                                                            | Action                                        |
-| --------------------------------------------------------- | ------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
-| `mongoose` 9.0-9.12.1 (direct)                            | high         | server runtime                         | 6 advisories: prototype pollution via `Schema.prototype.virtual()`, discriminator-key (`__t`) schema-casting bypass, inherited-property overwrite (DoS), `sanitizeFilter`/`sanitizeProjection` bypasses (could expose `select:false` fields such as `passwordHash` if a query ever passes user-built filters). Current code only queries by a validated email string, so exploitability is low today, but sync routes (Phase D) will add user-shaped queries. | upgrade to the patched 9.x, rerun `test:auth` |
-| `body-parser` 2.0-2.3 (via Express 5)                     | high         | server runtime                         | DoS with trailing bytes after a compressed body; `express.json` is on every route                                                                                                                                                                                                                                                                                                                                                                             | upgrade Express/body-parser                   |
-| `qs` 6.7-6.16                                             | moderate     | server runtime (Express query parsing) | `stringify` DoS (not used on untrusted input)                                                                                                                                                                                                                                                                                                                                                                                                                 | upgrade with Express                          |
-| `undici` 7.x                                              | high         | via `cheerio`                          | many advisories, but the server fetches with Node's built-in `fetch`, not cheerio's undici                                                                                                                                                                                                                                                                                                                                                                    | upgrade cheerio                               |
-| `react-router`, `react-router-dom` 7.x <= 7.18.4 (direct) | high         | client                                 | advisories are for SSR/turbo-stream paths; this is a pure SPA so low exposure                                                                                                                                                                                                                                                                                                                                                                                 | upgrade anyway                                |
-| `follow-redirects` (via axios)                            | high         | client dep tree                        | browsers do not use it                                                                                                                                                                                                                                                                                                                                                                                                                                        | upgrade axios                                 |
-| `source-map-js`                                           | high         | build time (Vite/PostCSS)              | not shipped                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `npm audit fix`                               |
-| `concurrently` -> `cross-spawn`, `shell-quote`            | **critical** | dev only (`npm run dev`)               | command injection needs attacker-controlled args on the developer machine                                                                                                                                                                                                                                                                                                                                                                                     | upgrade; not a production risk                |
+| Package | Severity | Used where | Real exposure here | Action |
+| --- | --- | --- | --- | --- |
+| `mongoose` 9.0-9.12.1 (direct) | high | server runtime | 6 advisories: prototype pollution via `Schema.prototype.virtual()`, discriminator-key (`__t`) schema-casting bypass, inherited-property overwrite (DoS), `sanitizeFilter`/`sanitizeProjection` bypasses (could expose `select:false` fields such as `passwordHash` if a query ever passes user-built filters). Current code only queries by a validated email string, so exploitability is low today, but sync routes (Phase D) will add user-shaped queries. | upgrade to the patched 9.x, rerun `test:auth` |
+| `body-parser` 2.0-2.3 (via Express 5) | high | server runtime | DoS with trailing bytes after a compressed body; `express.json` is on every route | upgrade Express/body-parser |
+| `qs` 6.7-6.16 | moderate | server runtime (Express query parsing) | `stringify` DoS (not used on untrusted input) | upgrade with Express |
+| `undici` 7.x | high | via `cheerio` | many advisories, but the server fetches with Node's built-in `fetch`, not cheerio's undici | upgrade cheerio |
+| `react-router`, `react-router-dom` 7.x <= 7.18.4 (direct) | high | client | advisories are for SSR/turbo-stream paths; this is a pure SPA so low exposure | upgrade anyway |
+| `follow-redirects` (via axios) | high | client dep tree | browsers do not use it | upgrade axios |
+| `source-map-js` | high | build time (Vite/PostCSS) | not shipped | `npm audit fix` |
+| `concurrently` -> `cross-spawn`, `shell-quote` | **critical** | dev only (`npm run dev`) | command injection needs attacker-controlled args on the developer machine | upgrade; not a production risk |
 
 - Fix: one PR "deps: security updates" with `npm audit fix` (review the diff), run all suites + build + smoke test. Add `npm audit --omit=dev --audit-level=high` to CI and Dependabot (plan task S12, S10).
 
@@ -759,13 +759,13 @@ colour-contrast maths in both themes, page structure/landmarks/ARIA, browser tex
 
 ### 75. Failure messages are missing, misleading or developer-facing [confirmed by failure injection]
 
-| Failure injected     | Dining page                                                                                | Meal Plan (with profile)                                                                                 | Log Food search                             |
-| -------------------- | ------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| HTTP 500 JSON        | "Dining information is unavailable"                                                        | raw server text (`boom`)                                                                                 | "Common foods are temporarily unavailable." |
-| Network refused      | same                                                                                       | **"Network error — is the API running on port 5000?"** (developer text, `client/src/services/api.js:30`) | same                                        |
-| 429 rate limited     | same generic text (does not say "wait a minute")                                           | server text shown (good)                                                                                 | same generic text                           |
-| HTML with status 200 | **crash (issue 74)**                                                                       | **no message at all**                                                                                    | no message                                  |
-| Request hangs        | **no indicator and no error even after 13 s** (axios timeout is 10 s but nothing is shown) | "Updating this day... Stop" forever, no timeout message                                                  | error text eventually                       |
+| Failure injected | Dining page | Meal Plan (with profile) | Log Food search |
+| --- | --- | --- | --- |
+| HTTP 500 JSON | "Dining information is unavailable" | raw server text (`boom`) | "Common foods are temporarily unavailable." |
+| Network refused | same | **"Network error — is the API running on port 5000?"** (developer text, `client/src/services/api.js:30`) | same |
+| 429 rate limited | same generic text (does not say "wait a minute") | server text shown (good) | same generic text |
+| HTML with status 200 | **crash (issue 74)** | **no message at all** | no message |
+| Request hangs | **no indicator and no error even after 13 s** (axios timeout is 10 s but nothing is shown) | "Updating this day... Stop" forever, no timeout message | error text eventually |
 
 - Fix: one shared error-state component with plain-language messages by class (offline, server busy, slow, rate limited with the wait time, unexpected), always with a **Try again** button and a link to dining sites; never show port numbers or raw server text; convert 10 s timeouts into a visible "This is taking longer than usual" state; treat non-JSON 200 as an error (check `content-type`).
 
@@ -947,13 +947,13 @@ The owner asked to hold R1 (show the app while the account check runs) and R2 (k
 
 **What R1 would unlock, measured.** A throwaway probe answered the account check at once (as R1 would for a guest) and held every other API call for 25 s, like a cold start, then looked at each page after 3 s at phone size:
 
-| Page                                                  | Usable at once?                              | Waits on              |
-| ----------------------------------------------------- | -------------------------------------------- | --------------------- |
-| Dashboard, Schedule, Profile                          | Yes, fully (local data)                      | only the status dot   |
-| Log Food: recent foods, manual entry, editing the log | Yes                                          | -                     |
-| Log Food: common-food search                          | No                                           | `/api/common-foods`   |
-| Campus Dining                                         | No (17 skeleton cards)                       | `/api/dining/pacific` |
-| Meal Plan                                             | No ("Updating this day…", 14 skeleton cards) | `/api/plans/generate` |
+| Page | Usable at once? | Waits on |
+| --- | --- | --- |
+| Dashboard, Schedule, Profile | Yes, fully (local data) | only the status dot |
+| Log Food: recent foods, manual entry, editing the log | Yes | - |
+| Log Food: common-food search | No | `/api/common-foods` |
+| Campus Dining | No (17 skeleton cards) | `/api/dining/pacific` |
+| Meal Plan | No ("Updating this day…", 14 skeleton cards) | `/api/plans/generate` |
 
 So R1 makes half the app instant. The other half (menus, plans and food search) needs the same sleeping server either way.
 

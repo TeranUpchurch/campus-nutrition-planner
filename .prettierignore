@@ -2,3 +2,9 @@
 .nvmrc
 .npmrc
 package-lock.json
+
+# Agent docs: tables are kept unpadded. Prettier pads every row to the widest
+# cell, which more than doubled AGENT_PLAN.md (read by every agent session) and
+# turned each new log row into a whole-table diff.
+AGENT_PLAN.md
+AGENT_NOTES.md
