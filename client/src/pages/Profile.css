@@ -383,3 +383,11 @@
   font-weight: 500;
   color: var(--text-heading);
 }
+
+/* "· 1.6 g/kg" beside protein and carbs: quieter than the grams. */
+.profile__preview-per-kg {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--muted);
+  white-space: nowrap;
+}

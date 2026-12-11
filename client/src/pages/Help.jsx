@@ -7,8 +7,9 @@ import './InfoPage.css'
 /**
  * Help (plan task Q15): how targets are worked out and where the numbers come
  * from. Long-form copy lives here rather than in i18n keys, like a document.
- * Approved by the owner with H8 (2026-12-08); numbers checked against
- * shared/requirements.js on 2026-12-09. Keep the two in step.
+ * Approved by the owner with H8 (2026-12-08); targets moved to current
+ * sports-nutrition evidence at the owner's request (2026-12-11). Numbers
+ * checked against shared/requirements.js on 2026-12-11. Keep the two in step.
  */
 export default function Help() {
   const syncOn = useSyncAvailable()
@@ -25,20 +26,37 @@ export default function Help() {
           <dd>
             Your resting energy (the Mifflin-St Jeor equation, from age, sex, height and weight),
             times your activity level (1.2 for mostly sitting up to 1.9 for very hard training).
-            Then about 500 kcal less for a weight-loss goal or 300 kcal more for a gain goal. The
-            target never goes below 1,200 kcal (female), 1,500 kcal (male) or 1,350 kcal (prefer not
-            to say). Under 18, weight-loss targets are not offered.
+            Then about 15% less for a weight-loss goal (at most 500 kcal) or about 10% more for a
+            gain goal (200 to 400 kcal): slower changes keep more muscle. The target never goes
+            below 1,200 kcal (female), 1,500 kcal (male) or 1,350 kcal (prefer not to say). Under
+            18, weight-loss targets are not offered.
           </dd>
           <dt>Protein</dt>
           <dd>
-            0.8 g per kg of body weight, more for very active days, vegetarian or vegan eating, and
-            the high-protein focus (up to 1.6 g per kg). It is capped at 35% of your calories (25%
-            for keto or the lower-carb focus).
+            Set per kg of body weight from current research rather than the 0.8 g/kg minimum: 1.0
+            g/kg when mostly sitting, rising to 1.6 g/kg for very active days. Strength and
+            team-sport training use at least 1.6 g/kg, where muscle gains level off in studies, and
+            endurance training at least 1.4. A weight-loss goal raises it (1.4, or 1.8 to 2.0 when
+            training) to protect muscle; the high-protein focus uses 2.0, age 65 and over at least
+            1.2, and keto at most 1.6. It is capped at 35% of your calories (40% when losing weight,
+            25% for keto or the lower-carb focus).
           </dd>
           <dt>Fat and carbs</dt>
           <dd>
-            About 30% of calories from fat (20% to 35%, depending on your focus; the lower-carb
-            focus and the keto pattern are higher), and the rest from carbohydrates.
+            For endurance and team-sport training, carbohydrate comes first, set per kg of body
+            weight by how hard you train (3 to 8 g/kg, the lower end of sports-nutrition ranges),
+            and fat takes the rest. Otherwise about 30% of calories come from fat (20% to 35%,
+            depending on your focus; the lower-carb focus and the keto pattern are higher), and the
+            rest from carbohydrates. Fat stays at 20% of calories or more.
+          </dd>
+          <dt>Research behind these</dt>
+          <dd>
+            International Society of Sports Nutrition position stand on protein (2017); the joint
+            position of the American College of Sports Medicine, the Academy of Nutrition and
+            Dietetics and Dietitians of Canada (2016); Morton and others, British Journal of Sports
+            Medicine (2018); the PROT-AGE study group (2013). Targets are for healthy people. With a
+            medical condition such as kidney disease, during pregnancy, or with a history of
+            disordered eating, check with a doctor or registered dietitian before following them.
           </dd>
           <dt>Vitamins and minerals</dt>
           <dd>

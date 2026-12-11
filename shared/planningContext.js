@@ -4,6 +4,7 @@ import {
   FOCUS_OPTIONS,
   GOAL_OPTIONS,
   RESTRICTION_OPTIONS,
+  TRAINING_OPTIONS,
   normalizeProfile,
   validateProfile,
 } from './profile.js'
@@ -42,6 +43,7 @@ export function normalizePlanningContext(raw, today) {
     dietPreference: DIET_PREFERENCES,
     focus: FOCUS_OPTIONS,
     goal: GOAL_OPTIONS,
+    training: TRAINING_OPTIONS,
   })) {
     if (!choices.some((choice) => choice.value === profile[key]))
       invalid('Check your profile preferences.')

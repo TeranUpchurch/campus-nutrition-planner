@@ -1,7 +1,7 @@
-import { ACTIVITY_LEVELS, goalOptionsFor, isMinor } from '@/data/profile'
+import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@/data/profile'
 import { t } from '@/i18n'
 
-/** Activity level and weight goal. `set(key)` returns a change handler for that field. */
+/** Activity level, training and weight goal. `set(key)` returns a change handler for that field. */
 export default function LifestyleFields({ form, set }) {
   // No weight-loss target under 18 (plan task H8); an older "lose" choice shows,
   // and is saved, as "maintain".
@@ -16,6 +16,16 @@ export default function LifestyleFields({ form, set }) {
           {ACTIVITY_LEVELS.map((a) => (
             <option key={a.value} value={a.value}>
               {a.label} - {a.description}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="profile__field">
+        Training
+        <select value={form.training ?? 'general'} onChange={set('training')}>
+          {TRAINING_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label} - {option.description}
             </option>
           ))}
         </select>

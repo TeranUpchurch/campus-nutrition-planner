@@ -9,6 +9,7 @@ test('a saved profile reads back as the same form state', () => {
     heightCm: '165',
     weightKg: '60',
     activityLevel: 'light',
+    training: 'strength',
     goal: 'gain',
     dietPreference: 'vegan',
     restrictions: ['nuts', 'soy'],
@@ -48,4 +49,10 @@ test('corrupted or hand-edited profiles fall back field by field', () => {
       .restrictions,
     ['nuts'],
   )
+})
+
+test('a profile saved before the training option reads as no specific training', () => {
+  const old = JSON.stringify({ age: 20, sex: 'male', heightCm: 180, weightKg: 75 })
+  assert.equal(readStoredProfile(old).training, 'general')
+  assert.equal(readStoredProfile(JSON.stringify({ training: 'yoga' })).training, 'general')
 })
