@@ -8,7 +8,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "lint": "eslint .",
-    "test:dining": "node --test tests/dining.test.js",
+    "test:dining": "node --test tests/dining.test.js tests/openMenuSources.test.js",
     "test:auth": "node --test tests/auth.test.js",
     "test:planner": "node --test tests/planning.test.js",
     "test:food-log": "node --test tests/commonFoods.test.js",

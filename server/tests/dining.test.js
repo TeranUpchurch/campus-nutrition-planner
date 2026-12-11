@@ -276,7 +276,7 @@ test('routes list schools, forward dates, and reject repeated date parameters', 
   const base = `http://127.0.0.1:${server.address().port}/api/dining`
   assert.deepEqual(
     (await (await fetch(`${base}/schools`)).json()).schools.map(({ id }) => id),
-    ['pacific', 'ut-austin', 'uc-davis', 'ucla', 'harvard'],
+    Object.keys(DINING_SCHOOLS),
   )
   const result = await fetch(`${base}/pacific?date=${date}`)
   assert.equal(result.headers.get('cache-control'), 'no-store')

@@ -1,0 +1,436 @@
+// Menu sources that publish structured data: Purdue's menu API, UC Berkeley's
+// daily XML exports, UMass Amherst's menu feed and Princeton's FoodPro pages.
+// Each was checked before it was added (docs/DATA_SOURCES.md): robots.txt allows
+// the paths used, and none needs a key or a browser.
+const { load } = require('cheerio')
+const {
+  item,
+  menu,
+  period,
+  nutritionRow,
+  nutritionRows,
+  text,
+  isoDate,
+  sourceDate,
+} = require('./campusMenuSources')
+
+// Published nutrient names, lower case and without a unit, mapped to the names
+// nutritionRow knows. Anything else (water, ash, carbon footprint, "calories
+// from fat") is left out: it is not nutrition a student tracks here.
+const NUTRIENT_NAMES = {
+  'serving size': 'serving size',
+  calories: 'calories',
+  'total fat': 'total fat',
+  'total lipid/fat': 'total fat',
+  fat: 'total fat',
+  'saturated fat': 'fat-s',
+  'saturated fatty acid': 'fat-s',
+  'trans fat': 'tfa',
+  cholesterol: 'chol',
+  sodium: 'sod',
+  carbohydrate: 'total carbohydrate',
+  carbohydrates: 'total carbohydrate',
+  'total carbohydrate': 'total carbohydrate',
+  'total carbohydrates': 'total carbohydrate',
+  'dietary fiber': 'fiber',
+  'total dietary fiber': 'fiber',
+  sugar: 'sugar',
+  sugars: 'sugar',
+  'total sugars': 'sugar',
+  'added sugar': 'sugadd',
+  'added sugars': 'sugadd',
+  protein: 'protein',
+  calcium: 'calc',
+  potassium: 'potas',
+  iron: 'Iron',
+  'vitamin c': 'Vitamin C',
+  'vitamin d': 'd-mcg',
+}
+
+/**
+ * One published nutrient as a row, or null. Accepts "Sodium (mg)" + "85.1",
+ * "Total Fat" + "16.4g (21% RDV)" or "Calories" + 193. Calories are whole
+ * numbers and the rest keep one decimal place, as nutrition labels show them.
+ */
+function publishedRow(label, amount) {
+  const [, rawName, labelUnit = ''] = text(label).match(/^(.*?)\s*(?:\(([^)]*)\))?:?$/) ?? []
+  const name = NUTRIENT_NAMES[text(rawName).toLowerCase()]
+  if (!name) return null
+  const value = text(amount).replace(/\s*\(.*\)$/, '')
+  const match = value.match(/^([<>]?\s*)(\d+(?:\.\d+)?)\s*([a-zµ]*)$/i)
+  if (!match)
+    // "1/2 cup" or "Each": keep the published words rather than misread a number.
+    return name === 'serving size' && value
+      ? { id: 'servingSize', label: 'Serving Size', value, unit: '' }
+      : null
+  const [, sign, number, unit] = match
+  const unitText = unit || (labelUnit.toLowerCase() === 'kcal' ? '' : labelUnit)
+  // Vitamin D in IU is not a mass; keep it out rather than mislabel it as mcg.
+  if (name === 'd-mcg' && !/^(mcg|µg)$/i.test(unitText)) return null
+  // Calories are whole numbers on a nutrition label; the rest keep one decimal.
+  const places = name === 'calories' ? 1 : 10
+  const rounded = String(Math.round(Number(number) * places) / places)
+  return nutritionRow(name, `${sign}${rounded} ${unitText}`.trim())
+}
+
+/** Dates from today for the next `count` days, for sources that take any date. */
+function nextDays(today, count) {
+  const start = Date.parse(`${today}T12:00:00Z`)
+  return Array.from({ length: count }, (_, index) =>
+    new Date(start + index * 86400000).toISOString().slice(0, 10),
+  )
+}
+
+/** "07:00" or "16:30:00" as "7:00 am" or "4:30 pm", the way Bon Appétit shows hours. */
+function clockTime(value) {
+  const [, hours, minutes] = String(value ?? '').match(/^(\d{1,2}):(\d{2})/) ?? []
+  if (!hours || Number(hours) > 23 || Number(minutes) > 59) return ''
+  const hour = Number(hours) % 12 || 12
+  return `${hour}:${minutes} ${Number(hours) < 12 ? 'am' : 'pm'}`
+}
+const hoursText = (start, end) =>
+  clockTime(start) && clockTime(end) ? `${clockTime(start)} - ${clockTime(end)}` : ''
+const contains = (name) => `Contains ${text(name)}`
+
+// ---------------------------------------------------------------- Purdue ----
+
+const PURDUE_API = 'https://api.hfs.purdue.edu/menus/v2/'
+
+function purdueLabels(food) {
+  const labels = []
+  if (food.IsVegetarian) labels.push('Vegetarian')
+  for (const { Name, Value } of Array.isArray(food.Allergens) ? food.Allergens : []) {
+    if (Value !== true || !text(Name)) continue
+    labels.push(['Vegetarian', 'Vegan'].includes(text(Name)) ? text(Name) : contains(Name))
+  }
+  return [...new Set(labels)]
+}
+
+function parsePurdue(data, school, date, today) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.Meals ?? []))
+    throw new Error('Purdue menu format changed')
+  // The API answers with MM/DD/YYYY.
+  if (data.Date && (isoDate(data.Date) ?? String(data.Date).slice(0, 10)) !== date)
+    throw new Error('Purdue returned a different menu date')
+  const meals = (data.Meals ?? []).map((meal) => {
+    const stations = (Array.isArray(meal.Stations) ? meal.Stations : []).map((station, index) => ({
+      id: String(index),
+      name: text(station.Name),
+      items: (Array.isArray(station.Items) ? station.Items : [])
+        .filter((food) => text(food.ID) && text(food.Name))
+        .map((food) =>
+          item(text(food.ID), text(food.Name), {
+            labels: purdueLabels(food),
+            detailUrl: food.NutritionReady
+              ? `${PURDUE_API}items/${encodeURIComponent(text(food.ID))}`
+              : null,
+          }),
+        ),
+    }))
+    return period(text(meal.Name), stations, hoursText(meal.Hours?.StartTime, meal.Hours?.EndTime))
+  })
+  return menu(
+    school,
+    date,
+    school.cafe.sourceUrl,
+    nextDays(today, 8),
+    meals.filter((meal) => meal.name && meal.stations.length),
+  )
+}
+
+async function loadPurdue(school, date, { fetchDocument, today }) {
+  const url = `${PURDUE_API}locations/${encodeURIComponent(school.source.location)}/${date}`
+  return parsePurdue(JSON.parse(await fetchDocument(url, 'application/json')), school, date, today)
+}
+
+/** Ingredients, allergens and nutrition of one Purdue food (opened on demand). */
+function parsePurdueItem(data) {
+  if (!data || typeof data !== 'object' || !Array.isArray(data.Nutrition))
+    throw new Error('Purdue food format changed')
+  return {
+    ingredients: text(data.Ingredients),
+    labels: purdueLabels(data),
+    nutrition: nutritionRows(
+      data.Nutrition.map(({ Name, LabelValue, Value }) =>
+        publishedRow(Name, LabelValue ?? (Value === undefined ? '' : String(Value))),
+      ),
+    ),
+  }
+}
+
+// -------------------------------------------------------------- Berkeley ----
+
+const BERKELEY_FILES = 'https://dining.berkeley.edu/wp-content/uploads/menus-exportimport/'
+const BERKELEY_DIETS = { 'Vegan Option': 'Vegan', 'Vegetarian Option': 'Vegetarian' }
+
+/** One day of one dining commons; `xml` is null when that day has no file yet. */
+function parseBerkeley(xml, school, date, today) {
+  const days = nextDays(today, 7)
+  if (xml === null) return menu(school, date, school.cafe.sourceUrl, days, [])
+  const $ = load(xml, { xmlMode: true })
+  if (!$('EatecExchange').length) throw new Error('Berkeley menu format changed')
+  const byMeal = new Map()
+  $('EatecExchange > menu').each((_, element) => {
+    const source = $(element)
+    if (source.attr('servedate') !== date.replaceAll('-', '')) return
+    const name = text(source.attr('mealperiodname')).replace(/^.*\s-\s/, '')
+    if (!name) return
+    const columns = text(source.children('nutrients').text()).split('|').map(text)
+    if (!byMeal.has(name))
+      byMeal.set(name, {
+        hours: hoursText(source.attr('mealstarttime'), source.attr('mealendtime')),
+        stations: new Map(),
+      })
+    const { stations } = byMeal.get(name)
+    source.find('recipes > recipe').each((_, recipe) => {
+      const row = $(recipe)
+      const category = text(row.attr('category')) || 'Menu'
+      if (!stations.has(category)) stations.set(category, [])
+      const labels = [
+        ...row
+          .find('allergens > allergen')
+          .filter((_, el) => text($(el).text()) === 'Yes')
+          .map((_, el) => contains($(el).attr('id')))
+          .get(),
+        ...row
+          .find('dietaryChoices > dietaryChoice')
+          .filter((_, el) => text($(el).text()) === 'Yes')
+          .map((_, el) => BERKELEY_DIETS[text($(el).attr('id'))] ?? text($(el).attr('id')))
+          .get(),
+      ]
+      const values = String(row.attr('nutrients') ?? '').split('|')
+      const approved = row.attr('approvedNutrition') === 'Yes'
+      stations.get(category).push(
+        item(text(row.attr('id')), text(row.attr('shortName') || row.attr('description')), {
+          ingredients: text(row.children('ingredients').text())
+            .replace(/\s*;\s*/g, ', ')
+            .replace(/,\s*$/, ''),
+          labels: [...new Set(labels.filter(Boolean))],
+          nutrition: nutritionRows([
+            nutritionRow(
+              'Serving Size',
+              `${text(row.attr('servingSize'))} ${text(row.attr('servingSizeUnit'))}`,
+            ),
+            ...(approved
+              ? columns.map((label, index) => label && publishedRow(label, values[index]))
+              : []),
+          ]),
+        }),
+      )
+    })
+  })
+  const meals = [...byMeal].map(([name, { hours, stations }]) =>
+    period(
+      name,
+      [...stations].map(([stationName, items], index) => ({
+        id: String(index),
+        name: stationName,
+        items: items.filter((food) => food.id && food.name),
+      })),
+      hours,
+    ),
+  )
+  return menu(
+    school,
+    date,
+    school.cafe.sourceUrl,
+    days,
+    meals.filter((meal) => meal.stations.length),
+  )
+}
+
+async function loadBerkeley(school, date, { fetchDocument, today }) {
+  const url = `${BERKELEY_FILES}${encodeURIComponent(school.source.file)}_${date.replaceAll('-', '')}.xml`
+  try {
+    return parseBerkeley(await fetchDocument(url, 'text/xml'), school, date, today)
+  } catch (error) {
+    // Files appear a few days ahead; a missing one is an unpublished day.
+    if (error.status === 404) return parseBerkeley(null, school, date, today)
+    throw error
+  }
+}
+
+// ----------------------------------------------------------------- UMass ----
+
+const UMASS_FEED = 'https://www.umassdining.com/foodpro-menu-ajax'
+const UMASS_FIELDS = [
+  ['Serving Size', 'serving-size'],
+  ['Calories', 'calories'],
+  ['Total Fat', 'total-fat'],
+  ['Saturated Fat', 'sat-fat'],
+  ['Trans Fat', 'trans-fat'],
+  ['Cholesterol', 'cholesterol'],
+  ['Sodium', 'sodium'],
+  ['Total Carbohydrate', 'total-carb'],
+  ['Dietary Fiber', 'dietary-fiber'],
+  ['Sugars', 'sugars'],
+  ['Protein', 'protein'],
+]
+const UMASS_MEALS = { grabngo: "Grab 'n' Go", 'late night': 'Late Night' }
+
+function parseUmass(data, school, date, today) {
+  if (!data || typeof data !== 'object' || Array.isArray(data))
+    throw new Error('UMass menu format changed')
+  const meals = Object.entries(data).map(([key, categories]) => {
+    const name = UMASS_MEALS[key] ?? text(key).replace(/^\w/, (c) => c.toUpperCase())
+    const stations = Object.entries(categories && typeof categories === 'object' ? categories : {})
+      .filter(([, html]) => typeof html === 'string')
+      .map(([category, html], stationIndex) => {
+        const $ = load(html)
+        const items = $('li.lightbox-nutrition > a[data-dish-name]')
+          .map((itemIndex, element) => {
+            const dish = $(element)
+            const field = (name) => text(dish.attr(`data-${name}`))
+            const diets = field('clean-diet-str')
+              .split(',')
+              .map(text)
+              .filter((label) => label && label !== 'None' && !/^\d+$/.test(label))
+            const allergens = field('allergens').split(',').map(text).filter(Boolean)
+            return item(`${stationIndex}-${itemIndex}`, field('dish-name'), {
+              ingredients: field('ingredient-list'),
+              labels: [...new Set([...diets, ...allergens.map(contains)])],
+              nutrition: nutritionRows(
+                UMASS_FIELDS.map(([label, attribute]) => publishedRow(label, field(attribute))),
+              ),
+            })
+          })
+          .get()
+          .filter((food) => food.name)
+        return { id: String(stationIndex), name: text(category), items }
+      })
+    return period(name, stations)
+  })
+  return menu(
+    school,
+    date,
+    school.cafe.sourceUrl,
+    nextDays(today, 14),
+    meals.filter((meal) => meal.name && meal.stations.length),
+  )
+}
+
+async function loadUmass(school, date, { fetchDocument, today }) {
+  const url = `${UMASS_FEED}?tid=${encodeURIComponent(school.source.tid)}&date=${encodeURIComponent(sourceDate(date))}`
+  return parseUmass(JSON.parse(await fetchDocument(url, 'application/json')), school, date, today)
+}
+
+// ------------------------------------------------------------- Princeton ----
+
+const PRINCETON_MENU = 'https://menus.princeton.edu/dining/_Foodpro/online-menu/menuDetails.asp'
+const dayHeading = (date) =>
+  new Intl.DateTimeFormat('en-US', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T12:00:00Z`))
+
+/** The "Label: value" pairs in one FoodPro nutrition block. */
+function princetonFacts($, block) {
+  const html = $(block).html() ?? ''
+  return html
+    .split(/<br\s*\/?>/i)
+    .map((part) => {
+      const row = load(`<div>${part}</div>`)('div')
+      const label = text(row.find('strong').first().text()).replace(/:$/, '')
+      return label
+        ? [label, text(row.text()).slice(text(row.find('strong').first().text()).length)]
+        : null
+    })
+    .filter(Boolean)
+    .map(([label, value]) => [label, text(value)])
+}
+
+function parsePrinceton(html, school, date, url) {
+  const $ = load(html)
+  const heading = $('#menuInfoHeader')
+  if (!heading.length) throw new Error('Princeton menu format changed')
+  const dates = [
+    ...new Set(
+      $('a.menuDates[href]')
+        .map((_, link) => isoDate(new URL($(link).attr('href'), url).searchParams.get('dtdate')))
+        .get()
+        .filter(Boolean),
+    ),
+  ]
+  // The page names the day it shows; anything else is not the requested menu.
+  const meals = !text(heading.text()).includes(dayHeading(date))
+    ? []
+    : $('.mealCard')
+        .map((_, card) => {
+          const header = $(card).find('.card-header').first().clone()
+          header.children().remove()
+          const stations = [{ id: '0', name: 'Menu', items: [] }]
+          $(card)
+            .find('.mealStation, .accordion-item')
+            .each((index, element) => {
+              const row = $(element)
+              if (row.hasClass('mealStation')) {
+                stations.push({ id: String(stations.length), name: text(row.text()), items: [] })
+                return
+              }
+              const name = text(row.find('.title').first().text())
+              if (!name) return
+              const facts = princetonFacts($, row.find('.nutritionFact').first())
+              const fact = (label) => facts.find(([key]) => key === label)?.[1] ?? ''
+              stations.at(-1).items.push(
+                item(
+                  text(row.find('[data-recipeid]').attr('data-recipeid')) || String(index),
+                  name,
+                  {
+                    ingredients: fact('Ingredients'),
+                    labels: fact('Allergens')
+                      .split(/,\s*/)
+                      .map(text)
+                      .filter(Boolean)
+                      .map((allergen) =>
+                        /^ingredients include/i.test(allergen) ? allergen : contains(allergen),
+                      ),
+                    nutrition: nutritionRows(
+                      facts
+                        .filter(([label]) => !['Ingredients', 'Allergens'].includes(label))
+                        .map(([label, value]) => publishedRow(label, value)),
+                    ),
+                  },
+                ),
+              )
+            })
+          return period(text(header.text()), stations)
+        })
+        .get()
+        .filter((meal) => meal.name && meal.stations.length)
+  return menu(school, date, url, dates.includes(date) ? dates : [...dates, date].sort(), meals)
+}
+
+async function loadPrinceton(school, date, { fetchDocument }) {
+  const params = new URLSearchParams({
+    myaction: 'read',
+    sName: 'Princeton University Campus Dining',
+    dtdate: sourceDate(date),
+    locationNum: school.source.locationNum,
+    locationName: school.source.locationName,
+    naFlag: '1',
+  })
+  const url = `${PRINCETON_MENU}?${params}`
+  return parsePrinceton(await fetchDocument(url), school, date, url)
+}
+
+const OPEN_SOURCES = {
+  purdue: {
+    load: loadPurdue,
+    detail: { type: 'application/json', parse: (body) => parsePurdueItem(JSON.parse(body)) },
+  },
+  berkeley: { load: loadBerkeley },
+  umass: { load: loadUmass },
+  princeton: { load: loadPrinceton },
+}
+
+module.exports = {
+  OPEN_SOURCES,
+  parseBerkeley,
+  parsePrinceton,
+  parsePurdue,
+  parsePurdueItem,
+  parseUmass,
+  publishedRow,
+}

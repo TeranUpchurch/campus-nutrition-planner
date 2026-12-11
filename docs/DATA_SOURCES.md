@@ -24,6 +24,42 @@ Where the menus and nutrition come from, what each site allows, and what is stil
 
 `robots.txt` is not permission. It only says which paths automated clients are asked to avoid, and none of these sites asks us to avoid the menu pages.
 
+### Added 2026-12-11
+
+`robots.txt` was checked on 2026-12-10 and 2026-12-11 with one request per host, and each source was read once to confirm it works with the server's own client (Node `fetch` and the User-Agent above).
+
+| School                                                                                            | Dining hall                                        | What is fetched                                                                                                              | Format           | `robots.txt`                                                                        |
+| ------------------------------------------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------------------------------------------------------------------------- |
+| MIT                                                                                               | Maseeh Hall                                        | `mit.cafebonappetit.com/cafe/the-howard-dining-hall-at-maseeh/<date>/`                                                       | Bon Appétit HTML | WordPress default (only `/wp-admin/`, `/wp-json/` and similar). Menu pages allowed. |
+| University of Pennsylvania                                                                        | 1920 Commons                                       | `university-of-pennsylvania.cafebonappetit.com/cafe/1920-commons/<date>/`                                                    | Bon Appétit HTML | Same as MIT.                                                                        |
+| Vassar, Wesleyan, Reed, Macalester, St. Olaf, Pitzer, Scripps, Whitman, Lewis & Clark, Willamette | One main hall each (see `shared/diningSchools.js`) | `<school>.cafebonappetit.com/cafe/<hall>/<date>/`                                                                            | Bon Appétit HTML | Same as MIT on every host.                                                          |
+| Purdue University                                                                                 | Ford Dining Court                                  | `api.hfs.purdue.edu/menus/v2/locations/Ford/<date>`; a food's nutrition from `/menus/v2/items/<id>` when opened              | JSON API         | `User-agent: *` with an empty `Allow:`, so no rules.                                |
+| Princeton University                                                                              | Whitman & Butler Colleges                          | `menus.princeton.edu/dining/_Foodpro/online-menu/menuDetails.asp` for the hall and date                                      | FoodPro HTML     | None (404), so no rules.                                                            |
+| UC Berkeley                                                                                       | Crossroads                                         | `dining.berkeley.edu/wp-content/uploads/menus-exportimport/Crossroads_<yyyymmdd>.xml` (the file the menus page itself reads) | XML export       | Empty file, so no rules.                                                            |
+| UMass Amherst                                                                                     | Worcester Dining Commons                           | `www.umassdining.com/foodpro-menu-ajax?tid=1&date=<mm/dd/yyyy>` (the feed the menu page itself reads)                        | JSON             | Drupal default (only `/core/`, `/profiles/`, README files and similar).             |
+
+How labels are read for these (wording for the owner to check, AGENT_PLAN rule on health copy):
+
+- Allergens become "Contains …", as for the first five schools. Princeton's "Ingredients include alcohol" is kept as written.
+- UC Berkeley's "Vegan Option" and "Vegetarian Option" become "Vegan" and "Vegetarian", so the dietary filter finds them (UT Austin's "Halal Friendly" is already shown as "Halal").
+- UMass's "Plant Based" is kept as written and is **not** treated as Vegan; the Vegan filter does not show those foods. If the owner confirms with UMass that "Plant Based" means vegan, map it in `parseUmass`.
+- Nutrition is shown only where the school published it. Berkeley rows marked `approvedNutrition="No"` show the serving size only. Water, ash, carbon footprint, "calories from fat" and vitamin D in IU are left out. Calories are rounded to whole numbers and other values to one decimal place.
+
+### Checked and not used
+
+| Source                                                                                                                                       | Why it is not used                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Nutrislice (CU Boulder, Wisconsin, Michigan State, Georgia Tech, Tufts, UNH, UBC, Richmond and others)                                       | The menu API host `<school>.api.nutrislice.com` has `Disallow: /` for every client, and the menu pages are built from that API.                                                                              |
+| Dine On Campus (Texas A&M, Florida, NYU, Northwestern, UChicago, CMU, Northeastern, LSU, Minnesota, Pitt and ~230 more)                      | `robots.txt` allows general clients, but Cloudflare answers the server's requests with 403 while it serves a browser-like client. We do not work around bot protection; ask the operator for access instead. |
+| Cornell (`now.dining.cornell.edu/api/`)                                                                                                      | `Disallow: /api/`.                                                                                                                                                                                           |
+| Penn State (`www.absecom.psu.edu`), Stanford (`rdeapps.stanford.edu`), CBORD-hosted NetNutrition (`netnutrition.cbord.com`, e.g. Vanderbilt) | `Disallow: /` for every client.                                                                                                                                                                              |
+| UNC (`dining.unc.edu`)                                                                                                                       | `Disallow: /*?date=*`, which is how menus are chosen by day.                                                                                                                                                 |
+| Michigan (`dining.umich.edu`), Columbia (`dining.columbia.edu`)                                                                              | A Cloudflare "Just a moment" browser check.                                                                                                                                                                  |
+| Rutgers (`menuportal23.dining.rutgers.edu`)                                                                                                  | 403 Forbidden.                                                                                                                                                                                               |
+| UC Santa Cruz (`nutrition.sa.ucsc.edu`)                                                                                                      | Its HTTPS certificate chain is incomplete; we will not turn off certificate checks.                                                                                                                          |
+| Virginia Tech (`foodpro.students.vt.edu`)                                                                                                    | Did not answer (timeout).                                                                                                                                                                                    |
+| Bon Appétit at Carleton, Trinity (TX), Georgetown                                                                                            | The café pages use a layout the parser does not read; left for later.                                                                                                                                        |
+
 ## Still to do (owner)
 
 | Item                                                                                                                                       | Status                         |
@@ -42,13 +78,14 @@ These touch legal and health messaging, so they wait for the owner (AGENT_PLAN r
 
 ## If a school asks us to stop
 
-1. Remove the school from `shared/diningSchools.js` and its parser from `server/src/services/campusMenuSources.js` in one pull request. Students who saved it are asked to choose a school again on Campus Dining (Log Food starts on the first school); food they logged is kept.
+1. Remove the school from `shared/diningSchools.js` (and, if no other school uses it, its parser from `server/src/services/campusMenuSources.js` or `openMenuSources.js`) in one pull request. Students who saved it are asked to choose a school again on Campus Dining (Log Food starts on the first school); food they logged is kept.
 2. Release it as a hotfix (see [OPERATIONS.md](OPERATIONS.md)).
 3. Record the request and the date in this file.
 
 ## Adding a school
 
 1. Check its `robots.txt` and terms, and record them in the table above **before** writing a parser.
-2. Prefer an official JSON feed to HTML.
-3. Add a synthetic fixture under `server/tests/fixtures/` (no copied content) and parser tests, like `davis-week.html`.
-4. Keep the 5-minute cache and the User-Agent.
+2. Prefer an official JSON feed to HTML. Confirm the source answers the server's own client (Node `fetch`); never work around bot protection.
+3. A Bon Appétit café needs only an entry in `shared/diningSchools.js`. Other sources set `source: { type }` and add a loader to `OPEN_SOURCES` in `server/src/services/openMenuSources.js`.
+4. Add a synthetic fixture with no copied content (in `server/tests/fixtures/` or the test file) and parser tests, like `davis-week.html` or `openMenuSources.test.js`.
+5. Keep the 5-minute cache and the User-Agent.

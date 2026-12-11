@@ -7,6 +7,7 @@ const {
   parseUcla,
   parseDishDetails,
 } = require('./campusMenuSources')
+const { OPEN_SOURCES } = require('./openMenuSources')
 const ApiError = require('../utils/ApiError')
 
 const CACHE_TTL_MS = 5 * 60 * 1000
@@ -15,9 +16,9 @@ const CACHE_TTL_MS = 5 * 60 * 1000
 const USER_AGENT = 'CampusNutritionPlanner/1.0 (+https://campus-nutrition.netlify.app)'
 const RETRY_DELAY_MS = 60 * 1000
 const MAX_PAGE_BYTES = 4 * 1024 * 1024
-// 5 schools x 16 bookable dates = 80 possible keys; a smaller cache let anyone
-// cycling dates force a fresh scrape on every request (AGENT_NOTES issue 64).
-const MENU_CACHE_SIZE = 128
+// Room for every school x 16 bookable dates (21 x 16 = 336); a smaller cache let
+// anyone cycling dates force a fresh scrape on every request (AGENT_NOTES issue 64).
+const MENU_CACHE_SIZE = 512
 
 function campusDate(now, timezone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -61,7 +62,9 @@ function createDiningService({
       headers: { Accept: type, 'User-Agent': USER_AGENT },
     })
     if (!response.ok || !response.headers.get('content-type')?.includes(type) || !response.body)
-      throw new Error(`Invalid dining source response (${response.status})`)
+      throw Object.assign(new Error(`Invalid dining source response (${response.status})`), {
+        status: response.status,
+      })
     const reader = response.body.getReader()
     const chunks = []
     let size = 0
@@ -97,8 +100,10 @@ function createDiningService({
     return entry.result
   }
 
-  async function loadSchoolMenu(school, date) {
+  async function loadSchoolMenu(school, date, today) {
     const { sourceUrl } = school.cafe
+    const open = school.source && OPEN_SOURCES[school.source.type]
+    if (open) return open.load(school, date, { fetchDocument, today })
     switch (school.id) {
       case 'ut-austin': {
         const feedUrl = new URL('data_all_endpoint.php?menu=1', sourceUrl).href
@@ -146,7 +151,7 @@ function createDiningService({
 
     const request = (async () => {
       try {
-        const menu = await loadSchoolMenu(school, date)
+        const menu = await loadSchoolMenu(school, date, today)
         const data = {
           ...menu,
           availableDates: menu.availableDates.filter((option) => dateIsInRange(option.date, today)),
@@ -188,10 +193,12 @@ function createDiningService({
     const food = station?.items.find(({ id }) => id === itemId)
     if (!food) throw new ApiError(404, 'This food is no longer on the selected menu.')
     if (!food.detailUrl) return food
+    const detail = OPEN_SOURCES[DINING_SCHOOLS[schoolId].source?.type]?.detail ?? {
+      type: 'text/html',
+      parse: (html) => parseDishDetails(html, schoolId),
+    }
     try {
-      const details = await cachedDocument(food.detailUrl, 'text/html', CACHE_TTL_MS, (html) =>
-        parseDishDetails(html, schoolId),
-      )
+      const details = await cachedDocument(food.detailUrl, detail.type, CACHE_TTL_MS, detail.parse)
       return {
         ...food,
         ...details,

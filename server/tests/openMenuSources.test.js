@@ -1,0 +1,355 @@
+// Purdue, UC Berkeley, UMass Amherst and Princeton (docs/DATA_SOURCES.md).
+// Fixtures are synthetic: they copy each source's structure, not its menus.
+const assert = require('node:assert/strict')
+const test = require('node:test')
+const { DINING_SCHOOLS } = require('../src/data/diningSchools')
+const { createDiningService } = require('../src/services/diningService')
+const {
+  parseBerkeley,
+  parsePrinceton,
+  parsePurdue,
+  parsePurdueItem,
+  parseUmass,
+  publishedRow,
+} = require('../src/services/openMenuSources')
+
+const today = '2026-12-11'
+const json = (value) =>
+  new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } })
+const xmlReply = (body) => new Response(body, { headers: { 'Content-Type': 'text/xml' } })
+const htmlReply = (body) =>
+  new Response(body, { headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+const missing = () =>
+  new Response('Not found', { status: 404, headers: { 'Content-Type': 'text/html' } })
+const row = (food, id) => food.nutrition.find((entry) => entry.id === id)
+// 2026-12-11 08:00 UTC is still 2026-12-11 on every campus here.
+const service = (fetchImpl) =>
+  createDiningService({ now: () => new Date('2026-12-11T17:00:00Z'), fetchImpl, log: () => {} })
+
+test('published nutrient names and units become the shared rows', () => {
+  assert.deepEqual(publishedRow('Sodium (mg)', '85.14'), {
+    id: 'sodium',
+    label: 'Sodium',
+    value: '85.1',
+    unit: 'mg',
+  })
+  assert.equal(publishedRow('Total Fat', '16.4g (21% RDV)').value, '16.4')
+  assert.equal(publishedRow('Calories', '253.3').value, '253')
+  assert.equal(publishedRow('Total Lipid/Fat (g)', '12.88').id, 'fatContent')
+  assert.equal(publishedRow('Calories (kcal)', '184.98').value, '185')
+  assert.equal(publishedRow('Calories (kcal)', '184.98').unit, 'kcal')
+  assert.equal(publishedRow('Protein (g)', '< 1').value, '< 1')
+  // Not tracked here, or not a mass: left out instead of mislabelled.
+  for (const [label, value] of [
+    ['Water (g)', '10'],
+    ['Carbon Footprint (kg CO2)', '0.4'],
+    ['Calories from fat', '81'],
+    ['Vitamin D(iu)', '40'],
+    ['Protein', 'less than 1 gram'],
+  ])
+    assert.equal(publishedRow(label, value), null, label)
+  assert.deepEqual(publishedRow('Serving Size', '1/2 Cup'), {
+    id: 'servingSize',
+    label: 'Serving Size',
+    value: '1/2 Cup',
+    unit: '',
+  })
+})
+
+const purdueDay = {
+  Location: 'Ford',
+  Date: '12/11/2026',
+  IsPublished: true,
+  Meals: [
+    {
+      Name: 'Lunch',
+      Status: 'Open',
+      Hours: { StartTime: '11:00:00', EndTime: '14:00:00' },
+      Stations: [
+        {
+          Name: 'Test Grill',
+          Items: [
+            {
+              ID: 'a1',
+              Name: 'Test bean bowl',
+              IsVegetarian: true,
+              NutritionReady: true,
+              Allergens: [
+                { Name: 'Soy', Value: true },
+                { Name: 'Milk', Value: false },
+                { Name: 'Vegan', Value: true },
+              ],
+            },
+            { ID: 'a2', Name: 'Test roll', NutritionReady: false, Allergens: [] },
+          ],
+        },
+        { Name: 'Empty station', Items: [] },
+      ],
+    },
+    { Name: 'Dinner', Status: 'Closed', Stations: [] },
+  ],
+}
+
+test('Purdue: meals, hours, labels and a detail link only where nutrition is ready', () => {
+  const menu = parsePurdue(purdueDay, DINING_SCHOOLS.purdue, today, today)
+  assert.deepEqual(
+    menu.meals.map((meal) => [meal.name, meal.hours]),
+    [['Lunch', '11:00 am - 2:00 pm']],
+  )
+  const [bowl, roll] = menu.meals[0].stations[0].items
+  assert.deepEqual(bowl.labels, ['Vegetarian', 'Contains Soy', 'Vegan'])
+  assert.equal(bowl.detailUrl, 'https://api.hfs.purdue.edu/menus/v2/items/a1')
+  assert.equal(roll.detailUrl, null)
+  assert.equal(menu.meals[0].stations.length, 1)
+  assert.equal(menu.availableDates[0].date, today)
+  assert.equal(menu.availableDates.length, 8)
+  assert.throws(
+    () => parsePurdue({ ...purdueDay, Date: '12/12/2026' }, DINING_SCHOOLS.purdue, today, today),
+    /different menu date/,
+  )
+  assert.throws(() => parsePurdue('nope', DINING_SCHOOLS.purdue, today, today), /format changed/)
+})
+
+test('Purdue: a food opens with its published nutrition, through the JSON detail', async () => {
+  const urls = []
+  const dining = service(async (url, options) => {
+    urls.push([url, options.headers.Accept])
+    if (url.includes('/items/'))
+      return json({
+        ID: 'a1',
+        Name: 'Test bean bowl',
+        Ingredients: 'beans, rice',
+        Allergens: [{ Name: 'Soy', Value: true }],
+        Nutrition: [
+          { Name: 'Serving Size', LabelValue: '1/2 Cup' },
+          { Name: 'Calories', Value: 149.5, LabelValue: '150' },
+          { Name: 'Total fat', Value: 9.1, LabelValue: '9g' },
+          { Name: 'Protein', Value: 8.1, LabelValue: '8g' },
+          { Name: 'Calcium', Value: 0 },
+        ],
+      })
+    return json(purdueDay)
+  })
+  const food = await dining.getDiningFood('purdue', today, 'lunch', '0', 'a1')
+  assert.deepEqual(urls, [
+    ['https://api.hfs.purdue.edu/menus/v2/locations/Ford/2026-12-11', 'application/json'],
+    ['https://api.hfs.purdue.edu/menus/v2/items/a1', 'application/json'],
+  ])
+  assert.equal(food.ingredients, 'beans, rice')
+  assert.equal(row(food, 'calories').value, '150')
+  assert.equal(row(food, 'proteinContent').value, '8')
+  assert.equal(row(food, 'servingSize').value, '1/2 Cup')
+  assert.throws(() => parsePurdueItem({}), /format changed/)
+})
+
+const berkeleyDay = (servedate = '20261211') => `<EatecExchange>
+  <menu servedate="${servedate}" location="Test Hall" mealperiodname="Fall - Breakfast" mealstarttime="07:00" mealendtime="10:00">
+    <nutrients>Calories (kcal)|Total Lipid/Fat (g)|Sodium (mg)|Protein (g)|Water (g)|</nutrients>
+    <recipes>
+      <recipe id="11" category="Center Plate" shortName="Test eggs" servingSize="3.9" servingSizeUnit="oz" approvedNutrition="Yes" nutrients="184.98|12.88|405.61|13.92|50|">
+        <allergens><allergen id="Egg">Yes</allergen><allergen id="Milk">No</allergen></allergens>
+        <dietaryChoices><dietaryChoice id="Vegetarian Option">Yes</dietaryChoice><dietaryChoice id="Vegan Option">No</dietaryChoice></dietaryChoices>
+        <ingredients><![CDATA[ Eggs (Whole Eggs);Salt; ]]></ingredients>
+      </recipe>
+      <recipe id="12" category="Bakery" shortName="Test muffin" servingSize="1" servingSizeUnit="each" approvedNutrition="No" nutrients="300|10|200|4|20|">
+        <dietaryChoices><dietaryChoice id="Halal">Yes</dietaryChoice></dietaryChoices>
+      </recipe>
+    </recipes>
+  </menu>
+  <menu servedate="${servedate}" location="Test Hall" mealperiodname="Fall - Dinner" mealstarttime="16:30" mealendtime="21:00">
+    <nutrients>Calories (kcal)|</nutrients>
+    <recipes><recipe id="21" category="Grill" shortName="Test tofu" servingSize="4" servingSizeUnit="oz" approvedNutrition="Yes" nutrients="150|">
+      <dietaryChoices><dietaryChoice id="Vegan Option">Yes</dietaryChoice></dietaryChoices>
+    </recipe></recipes>
+  </menu>
+</EatecExchange>`
+
+test('UC Berkeley: meal periods, hours, stations, labels and approved nutrition', () => {
+  const menu = parseBerkeley(berkeleyDay(), DINING_SCHOOLS['uc-berkeley'], today, today)
+  assert.deepEqual(
+    menu.meals.map((meal) => [meal.name, meal.hours]),
+    [
+      ['Breakfast', '7:00 am - 10:00 am'],
+      ['Dinner', '4:30 pm - 9:00 pm'],
+    ],
+  )
+  const [plate, bakery] = menu.meals[0].stations
+  assert.deepEqual([plate.name, bakery.name], ['Center Plate', 'Bakery'])
+  const eggs = plate.items[0]
+  assert.deepEqual(eggs.labels, ['Contains Egg', 'Vegetarian'])
+  assert.equal(eggs.ingredients, 'Eggs (Whole Eggs), Salt')
+  assert.equal(row(eggs, 'calories').value, '185')
+  assert.equal(row(eggs, 'fatContent').value, '12.9')
+  assert.equal(row(eggs, 'sodium').unit, 'mg')
+  assert.equal(row(eggs, 'servingSize').value, '3.9')
+  assert.equal(
+    eggs.nutrition.some((entry) => /water/i.test(entry.label)),
+    false,
+  )
+  // Nutrition the school has not approved is not shown; the serving is.
+  assert.deepEqual(
+    bakery.items[0].nutrition.map((entry) => entry.id),
+    ['servingSize'],
+  )
+  assert.deepEqual(bakery.items[0].labels, ['Halal'])
+  assert.deepEqual(menu.meals[1].stations[0].items[0].labels, ['Vegan'])
+  // Another day's file is not this day's menu.
+  assert.deepEqual(
+    parseBerkeley(berkeleyDay('20261212'), DINING_SCHOOLS['uc-berkeley'], today, today).meals,
+    [],
+  )
+  assert.throws(
+    () => parseBerkeley('<html></html>', DINING_SCHOOLS['uc-berkeley'], today, today),
+    /format changed/,
+  )
+})
+
+test('UC Berkeley: a day without a file is an empty menu, not an error', async () => {
+  const urls = []
+  const dining = service(async (url) => {
+    urls.push(url)
+    return url.endsWith('_20261211.xml') ? xmlReply(berkeleyDay()) : missing()
+  })
+  assert.equal((await dining.getDiningMenu('uc-berkeley')).meals.length, 2)
+  const later = await dining.getDiningMenu('uc-berkeley', '2026-12-16')
+  assert.deepEqual(later.meals, [])
+  assert.equal(later.availableDates.length, 7)
+  assert.deepEqual(urls, [
+    'https://dining.berkeley.edu/wp-content/uploads/menus-exportimport/Crossroads_20261211.xml',
+    'https://dining.berkeley.edu/wp-content/uploads/menus-exportimport/Crossroads_20261216.xml',
+  ])
+})
+
+const umassDish = (attributes) =>
+  `<li class="lightbox-nutrition"><a ${Object.entries(attributes)
+    .map(([name, value]) => `data-${name}="${value}"`)
+    .join(' ')} href="#inline">${attributes['dish-name']}</a></li>`
+const umassDay = {
+  breakfast: {
+    'Test  Entrees': `<h2 class='menu_category_name'>Test Entrees</h2></ul>${umassDish({
+      'dish-name': 'Test black beans',
+      'serving-size': '3 OZ',
+      calories: '72',
+      'total-fat': '0g',
+      sodium: '85.1mg',
+      'total-carb': '13.1g',
+      protein: '4.6g',
+      'ingredient-list': 'black beans, water',
+      allergens: 'Corn  , Soy',
+      'clean-diet-str': 'Halal, Plant Based, Halal, 4',
+    })}${umassDish({ 'dish-name': 'Test toast', calories: '90', 'clean-diet-str': 'None' })}`,
+  },
+  grabngo: { Snacks: umassDish({ 'dish-name': 'Test apple', calories: '80' }) },
+  'late night': {},
+}
+
+test('UMass Amherst: meals, diets as published, allergens and nutrition', async () => {
+  const menu = parseUmass(umassDay, DINING_SCHOOLS['umass-amherst'], today, today)
+  assert.deepEqual(
+    menu.meals.map((meal) => meal.name),
+    ['Breakfast', "Grab 'n' Go"],
+  )
+  const [beans, toast] = menu.meals[0].stations[0].items
+  assert.equal(menu.meals[0].stations[0].name, 'Test Entrees')
+  // "Plant Based" stays the school's own words; it is not relabelled as Vegan.
+  assert.deepEqual(beans.labels, ['Halal', 'Plant Based', 'Contains Corn', 'Contains Soy'])
+  assert.equal(beans.ingredients, 'black beans, water')
+  assert.equal(row(beans, 'calories').value, '72')
+  assert.equal(row(beans, 'carbohydrateContent').value, '13.1')
+  assert.equal(row(beans, 'servingSize').unit, 'oz')
+  assert.deepEqual(toast.labels, [])
+  assert.equal(menu.availableDates.length, 14)
+  assert.throws(
+    () => parseUmass([], DINING_SCHOOLS['umass-amherst'], today, today),
+    /format changed/,
+  )
+
+  let asked
+  await service(async (url) => {
+    asked = url
+    return json(umassDay)
+  }).getDiningMenu('umass-amherst', '2026-12-12')
+  assert.equal(asked, 'https://www.umassdining.com/foodpro-menu-ajax?tid=1&date=12%2F12%2F2026')
+})
+
+const princetonFact = (facts) =>
+  `<div class="nutritionFact">${facts.map(([label, value]) => `<strong>${label}:</strong>&nbsp;${value}<br/>`).join('')}</div>`
+const princetonPage = (heading = 'Friday, December 11') => `<html><body>
+  <ul><li><a class='menuDates' href='menuDetails.asp?myaction=read&dtdate=12%2F11%2F2026&locationNum=08'>Friday</a></li>
+  <li><a class='menuDates' href='menuDetails.asp?myaction=read&dtdate=12%2F12%2F2026&locationNum=08'>Saturday</a></li></ul>
+  <div id="menuInfoHeader">Showing the menu for ${heading}. Click an item name to see or hide nutritional information.</div>
+  <div class="card mealCard"><div class="card-header">Lunch <div class="float-end"><a href="#">Nutrition</a></div></div>
+    <div class="card-body"><div class="accordion">
+      <div class="mealStation">Test Entree</div>
+      <div class="accordion-item"><h2><button><div class="btn-text" data-recipeid="501"><span class="title">Test French toast</span></div></button></h2>
+        <div class="accordion-body">${princetonFact([
+          ['Serving Size', '1 slice'],
+          ['Calories', '232'],
+          ['Total Fat', '4.9g (6% RDV)'],
+          ['&nbsp;&nbsp;Saturated Fat', '1.7g (8% RDV)'],
+          ['Protein', '7.4g (13% RDV)'],
+          ['Ingredients', 'Bread, Milk, Eggs'],
+          ['Allergens', 'Milk, Eggs, Ingredients include alcohol'],
+        ])}</div></div>
+      <div class="mealStation">Test Soup</div>
+      <div class="accordion-item"><h2><button><div class="btn-text" data-recipeid="502"><span class="title">Test soup</span></div></button></h2>
+        <div class="accordion-body">${princetonFact([['Calories', '90']])}</div></div>
+    </div></div></div>
+</body></html>`
+
+test('Princeton: stations in order, nutrition, ingredients, allergens and dates', () => {
+  const school = DINING_SCHOOLS.princeton
+  const menu = parsePrinceton(princetonPage(), school, today, 'https://menus.princeton.edu/x')
+  assert.deepEqual(
+    menu.availableDates.map((option) => option.date),
+    ['2026-12-11', '2026-12-12'],
+  )
+  assert.equal(menu.meals[0].name, 'Lunch')
+  assert.deepEqual(
+    menu.meals[0].stations.map((station) => station.name),
+    ['Test Entree', 'Test Soup'],
+  )
+  const toast = menu.meals[0].stations[0].items[0]
+  assert.equal(toast.id, '501')
+  assert.equal(toast.ingredients, 'Bread, Milk, Eggs')
+  assert.deepEqual(toast.labels, ['Contains Milk', 'Contains Eggs', 'Ingredients include alcohol'])
+  assert.equal(row(toast, 'servingSize').value, '1')
+  assert.equal(row(toast, 'servingSize').unit, 'slice')
+  assert.equal(row(toast, 'fatContent').value, '4.9')
+  assert.equal(row(toast, 'saturatedFat').value, '1.7')
+  // A page for another day is not shown as this day's menu.
+  assert.deepEqual(
+    parsePrinceton(princetonPage('Saturday, December 12'), school, today, 'https://x/').meals,
+    [],
+  )
+  assert.throws(
+    () => parsePrinceton('<html></html>', school, today, 'https://x/'),
+    /format changed/,
+  )
+})
+
+test('Princeton: the request names the hall and the date', async () => {
+  let asked
+  await service(async (url) => {
+    asked = new URL(url)
+    return htmlReply(princetonPage())
+  }).getDiningMenu('princeton')
+  assert.equal(
+    asked.origin + asked.pathname,
+    'https://menus.princeton.edu/dining/_Foodpro/online-menu/menuDetails.asp',
+  )
+  assert.equal(asked.searchParams.get('dtdate'), '12/11/2026')
+  assert.equal(asked.searchParams.get('locationNum'), '08')
+  assert.equal(asked.searchParams.get('locationName'), 'Whitman College & Butler College')
+})
+
+test('every school has a time zone, a dining hall and a known source', () => {
+  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton'])
+  for (const school of Object.values(DINING_SCHOOLS)) {
+    assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: school.timezone }))
+    assert.match(school.cafe.sourceUrl, /^https:\/\//)
+    assert.ok(school.cafe.name)
+    if (school.source) assert.ok(sources.has(school.source.type), school.id)
+    for (const alias of school.aliases) assert.equal(alias, alias.toLowerCase(), school.id)
+  }
+})

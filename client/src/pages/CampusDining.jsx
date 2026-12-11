@@ -3,7 +3,6 @@ import { useDiningMenu } from '@/hooks/useDiningMenu'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
 import {
   DINING_SCHOOLS,
-  DINING_SCHOOL_OPTIONS,
   SCHOOL_STORAGE_KEY,
   campusToday,
   defaultMealId,
@@ -14,6 +13,7 @@ import {
   resolveDiningSchool,
 } from '@/data/dining'
 import SchoolPicker from '@/components/campusDining/SchoolPicker'
+import SchoolCards from '@/components/campusDining/SchoolCards'
 import MenuFilters from '@/components/campusDining/MenuFilters'
 import DiningMenuResults from '@/components/campusDining/DiningMenuResults'
 import DiningSidebar from '@/components/campusDining/DiningSidebar'
@@ -166,23 +166,12 @@ function CampusDining() {
         <section className="dining__welcome" aria-labelledby="dining-welcome-title">
           <h3 id="dining-welcome-title">Choose your school</h3>
           <p>Tap your campus to see today's menu. We'll remember it for next time.</p>
-          {/* One tap to a menu on a first visit (AGENT_NOTES issue 55, plan task H2). */}
-          <ul className="dining__school-cards">
-            {DINING_SCHOOL_OPTIONS.map((option) => (
-              <li key={option.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    focusCafe.current = true
-                    selectSchool(option)
-                  }}
-                >
-                  <strong>{option.name}</strong>
-                  <span>{option.cafe.name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <SchoolCards
+            onSelect={(option) => {
+              focusCafe.current = true
+              selectSchool(option)
+            }}
+          />
         </section>
       ) : (
         <>

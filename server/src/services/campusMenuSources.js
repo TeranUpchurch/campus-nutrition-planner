@@ -461,4 +461,19 @@ function parseDishDetails(html, schoolId) {
   }
 }
 
-module.exports = { loadHarvard, parseDavis, parseTexas, parseUcla, parseDishDetails }
+module.exports = {
+  loadHarvard,
+  parseDavis,
+  parseTexas,
+  parseUcla,
+  parseDishDetails,
+  // Shared with the other source modules (openMenuSources.js).
+  item,
+  menu,
+  period,
+  nutritionRow,
+  nutritionRows,
+  text,
+  isoDate,
+  sourceDate,
+}
