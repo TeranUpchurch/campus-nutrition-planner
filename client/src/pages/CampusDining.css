@@ -476,10 +476,6 @@
   font-size: 0.95rem;
   color: var(--text-heading);
 }
-/* Some sites publish station names all in lower case ("the flatiron"). */
-.dining__station-heading h5::first-letter {
-  text-transform: uppercase;
-}
 .dining__foods {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -129,6 +129,26 @@ test('uses Pacific Time and rejects impossible dates, unknown schools, and dista
     await assert.rejects(service.getDiningMenu('pacific', value), { statusCode: 400 })
 })
 
+test('names published all in lower case get a capital first letter; others are kept', async () => {
+  const lower = {
+    rice: { ...items.rice, label: "general tso's chicken" },
+    sandwich: { ...items.sandwich, label: 'iced latte w/ IPA' },
+  }
+  const service = createDiningService({
+    now: () => new Date(startTime),
+    fetchImpl: async () =>
+      response(
+        page(lower, [{ ...meal, stations: [{ ...meal.stations[0], label: 'the flatiron' }] }]),
+      ),
+  })
+  const [station] = (await service.getDiningMenu('pacific')).meals[0].stations
+  assert.equal(station.name, 'The flatiron')
+  assert.deepEqual(
+    station.items.map((item) => item.name),
+    ["General tso's chicken", 'iced latte w/ IPA'],
+  )
+})
+
 test('coalesces requests, caches menus, and fetches requested dates separately', async () => {
   let calls = 0
   let release
