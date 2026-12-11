@@ -9,6 +9,23 @@ const CAMPUS_TIMEZONE = 'America/Los_Angeles'
 export const DINING_SCHOOL_OPTIONS = [...DINING_SCHOOLS].sort((a, b) =>
   a.name.localeCompare(b.name, 'en'),
 )
+// Words a school can be found by: its name, short names and dining hall.
+const searchText = (school) =>
+  [school.name, school.id.replaceAll('-', ' '), ...school.aliases, school.cafe.name]
+    .join(' ')
+    .toLowerCase()
+
+/** Schools whose name, short name or dining hall contains every typed word. */
+export function matchingSchools(query, schools = DINING_SCHOOL_OPTIONS) {
+  const words = query
+    .toLowerCase()
+    .split(/[\s,]+/)
+    .filter(Boolean)
+  return words.length
+    ? schools.filter((school) => words.every((word) => searchText(school).includes(word)))
+    : schools
+}
+
 export const DIETARY_LABELS = ['Vegetarian', 'Vegan', 'Halal']
 
 export function resolveDiningSchool(value) {
