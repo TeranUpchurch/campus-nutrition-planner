@@ -53,9 +53,14 @@ function Navbar() {
             // of the two spans per breakpoint, so the accessible name always matches
             // the text on screen (WCAG 2.5.3 label in name).
             <NavLink key={to} to={to} end={end} className={linkClass} viewTransition>
-              <AppIcon name={icon} size={21} />
-              <span className="navbar__label">{label}</span>
-              <span className="navbar__mobile-label">{shortLabel}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && <span className="navbar__indicator" aria-hidden="true" />}
+                  <AppIcon name={icon} size={21} />
+                  <span className="navbar__label">{label}</span>
+                  <span className="navbar__mobile-label">{shortLabel}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -66,8 +71,13 @@ function Navbar() {
           </p>
           {MORE_LINKS.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} className={linkClass} viewTransition>
-              <AppIcon name={icon} size={20} />
-              <span className="navbar__label">{label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && <span className="navbar__indicator" aria-hidden="true" />}
+                  <AppIcon name={icon} size={20} />
+                  <span className="navbar__label">{label}</span>
+                </>
+              )}
             </NavLink>
           ))}
         </nav>

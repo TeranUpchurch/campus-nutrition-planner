@@ -118,7 +118,10 @@ What changed:
   a "kcal left" number that counts to its value; protein, carbs and fat in
   vivid colours (indigo, amber, teal); an app-icon style mark.
 - **Motion:** each page's blocks settle in one after another (opacity and
-  translate only); springy toasts; nav icons ease. All off under reduced motion.
+  translate only); springy toasts; nav icons ease. Page changes cross-fade and
+  the active tab's highlight slides to the new tab (View Transitions, which
+  needed the data router in `main.jsx`; `<BrowserRouter>` ignored them). All off
+  under reduced motion.
 - **Quick actions** (Ctrl+K / ⌘K, "/", or the side bar's Search): pages, log a
   meal, log yesterday, food search on Log Food (`/log?q=`), theme.
 - **This week** on Today: calories Monday to Sunday with the target as a dashed

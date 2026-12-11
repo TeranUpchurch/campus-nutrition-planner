@@ -135,6 +135,12 @@
 .app__workspace .profile__radio {
   font-size: 0.75rem;
 }
+/* Group labels (Weight goal, Restrictions) sit straight in the card; without
+   this they took the card's larger text and looked unlike the field labels. */
+.app__workspace .profile__card > .profile__label {
+  margin-top: var(--space-1);
+  font-size: 0.875rem;
+}
 .app__workspace .profile__radio--card,
 .app__workspace .profile__check {
   border-radius: var(--control-radius);
@@ -160,7 +166,7 @@
 }
 .app__workspace .profile__preview-energy {
   font-size: 1.75rem;
-  font-weight: 500;
+  font-weight: 650;
   letter-spacing: -0.035em;
 }
 .app__workspace .profile__preview-math {
@@ -183,7 +189,7 @@
 }
 .app__workspace .profile__preview-item strong {
   font-size: 1.0625rem;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--accent);
 }
 .app__workspace .profile__preview-note {

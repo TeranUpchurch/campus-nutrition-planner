@@ -140,3 +140,18 @@ test('phone fields use 16 px text, so iPhone Safari does not zoom in', async ({ 
     expect(small, path).toEqual([])
   }
 })
+
+test('one tab highlight, and it moves to the page that opens', async ({ page }) => {
+  await page.goto('/')
+  const main = page.getByRole('navigation', { name: 'Main' })
+  await expect(page.locator('.navbar__indicator')).toHaveCount(1)
+  await expect(main.locator('.navbar__link--active .navbar__indicator')).toHaveCount(1)
+  await main.getByRole('link', { name: 'Log Food' }).click()
+  await expect(page).toHaveURL(/\/log$/)
+  await expect(page.locator('.navbar__indicator')).toHaveCount(1)
+  await expect(
+    main.getByRole('link', { name: 'Log Food' }).locator('.navbar__indicator'),
+  ).toHaveCount(1)
+  // The highlight is decoration: the link's name is still only its label.
+  await expect(main.getByRole('link', { name: 'Log Food', exact: true })).toHaveCount(1)
+})

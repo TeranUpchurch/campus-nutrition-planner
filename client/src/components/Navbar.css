@@ -82,7 +82,24 @@
 .navbar__link--active,
 .navbar__link--active:hover {
   color: var(--on-primary);
+  background: transparent;
+}
+/* The active tab's background is its own element with its own transition name,
+   so on a page change it slides to the new tab instead of blinking across. */
+.navbar__link {
+  isolation: isolate;
+}
+.navbar__indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--primary);
+  view-transition-name: nav-indicator;
+}
+::view-transition-group(nav-indicator) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-spring);
 }
 .navbar__link .app-icon {
   transition: transform var(--motion) var(--ease-spring);
@@ -190,8 +207,10 @@
   .navbar__link--active,
   .navbar__link--active:hover {
     color: var(--accent-strong);
-    background: var(--accent-bg);
     font-weight: 600;
+  }
+  .navbar__indicator {
+    background: var(--accent-bg);
   }
   .navbar__link--active .app-icon {
     color: var(--accent);
@@ -251,6 +270,8 @@
   .navbar__link--active,
   .navbar__link--active:hover {
     color: var(--accent-strong);
+  }
+  .navbar__indicator {
     background: var(--accent-bg);
   }
   .navbar__link--active .navbar__mobile-label {
