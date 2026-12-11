@@ -91,8 +91,19 @@ function normalizeMenuItem(raw, id) {
 function parseBonAppetitMenu(html, { school, date }) {
   const $ = load(html)
   const itemsAssignment = /Bamco\.menu_items\s*=\s*/.exec(html)
-  if (!itemsAssignment || !$('#cafe-hours').length) throw new Error('Dining website format changed')
-  const rawItems = readJsonValue(html, itemsAssignment.index + itemsAssignment[0].length)
+  // A café with nothing published that day (a break, a closed day) still has its
+  // café menu and hours, but no meal panels and no menu data. Anything else
+  // without menu data is a page we do not understand.
+  const closedDay =
+    !itemsAssignment &&
+    !/Bamco\.dayparts/.test(html) &&
+    $('.site-panel--cafenav').length > 0 &&
+    $('.site-panel--daypart').length === 0
+  if ((!itemsAssignment && !closedDay) || !$('#cafe-hours').length)
+    throw new Error('Dining website format changed')
+  const rawItems = itemsAssignment
+    ? readJsonValue(html, itemsAssignment.index + itemsAssignment[0].length)
+    : {}
   const items = new Map(
     Object.entries(rawItems).map(([id, item]) => [String(id), normalizeMenuItem(item, id)]),
   )

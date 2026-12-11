@@ -90,6 +90,29 @@ test('accepts unpublished menus and rejects changed or incomplete source data', 
   )
 })
 
+test('a café closed for the day (no menu data, no meal panels) is an empty day, not an error', () => {
+  const closed = `<section class="site-panel site-panel--cafenav"><div id="site-panel__cafenav-popup--days"><a href="${school.cafe.sourceUrl}${date}/">Today</a></div></section><section id="cafe-hours" class="site-panel site-panel--cafeinfo"><ul class="site-panel__cafeinfo-hours"></ul></section>`
+  const menu = parseBonAppetitMenu(closed, { school, date })
+  assert.deepEqual(menu.meals, [])
+  assert.deepEqual(
+    menu.availableDates.map((option) => option.date),
+    [date],
+  )
+  // Meal panels without menu data, or a page without the café menu, are changes.
+  assert.throws(
+    () =>
+      parseBonAppetitMenu(closed + '<section class="site-panel site-panel--daypart"></section>', {
+        school,
+        date,
+      }),
+    /format changed/,
+  )
+  assert.throws(
+    () => parseBonAppetitMenu(closed.replace('site-panel--cafenav', 'other'), { school, date }),
+    /format changed/,
+  )
+})
+
 test('uses Pacific Time and rejects impossible dates, unknown schools, and distant dates', async () => {
   assert.equal(campusDate(new Date(startTime), school.timezone), date)
   for (const value of ['2026-02-29', '2026-10-32', '', ['2026-10-11']])
