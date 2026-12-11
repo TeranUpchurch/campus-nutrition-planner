@@ -1,6 +1,6 @@
 // Menu sources that publish structured data: Purdue's menu API, UC Berkeley's
-// daily XML exports, UMass Amherst's menu feed, UC San Diego's menu pages, and
-// the FoodPro pages of Princeton and Maryland.
+// daily XML exports, UMass Amherst's menu feed, the menu pages of UC San Diego
+// and Boston University, and the FoodPro pages of Princeton and Maryland.
 // Each was checked before it was added (docs/DATA_SOURCES.md): robots.txt allows
 // the paths used, and none needs a key or a browser.
 const { load } = require('cheerio')
@@ -648,6 +648,103 @@ function parseUcsdItem(html) {
   return { ingredients: text(ingredients.text()), nutrition: nutritionRows(rows) }
 }
 
+// ------------------------------------------------------- Boston University ----
+
+// Badges that are not about what is in the food.
+const BU_SKIP_DIETS = new Set(['cool-food'])
+
+/**
+ * One day of one BU dining hall. `?menu_day=` answers with that day's meal
+ * periods, whose ids start with the date, so another day is never shown.
+ */
+function parseBu(html, school, date, url, today) {
+  const $ = load(html)
+  if (!$('.menu-meal-period, .js-menu-bydate, .menu-nodata').length)
+    throw new Error('Boston University menu format changed')
+  const meals = $('li.menu-meal-period[id]')
+    .filter((_, element) => $(element).attr('id').startsWith(`${date}-`))
+    .map((_, element) => {
+      const meal = $(element)
+      const title = meal.find('.menu-meal-period-title').first().clone()
+      const hours = text(title.find('.js-meal-period-times').text())
+      title.find('.js-meal-period-times').remove()
+      const stations = new Map()
+      meal.find('li.menu-item').each((index, element) => {
+        const dish = $(element)
+        const wrapper = dish.find('.menu-item-wrapper').first()
+        const station = text(wrapper.find('.js-sortby-station').first().text()) || 'Menu'
+        const facts = dish.find('section.nutrition-facts').first()
+        if (!stations.has(station)) stations.set(station, [])
+        stations.get(station).push(
+          item(
+            `${meal.attr('id')}-${index}`,
+            text(wrapper.find('.menu-item-title').first().text()),
+            {
+              description: text(wrapper.find('.menu-description').first().text()),
+              ingredients: text(facts.find('.nutrition-facts-ingredients').first().text()).replace(
+                /^Ingredients:\s*/,
+                '',
+              ),
+              labels: [
+                ...new Set([
+                  ...wrapper
+                    .find('.menu-item-dietary-restriction li')
+                    .filter((_, li) => !BU_SKIP_DIETS.has($(li).attr('class')))
+                    .map((_, li) => text($(li).text()))
+                    .get(),
+                  ...facts
+                    .find('.nutrition-facts-allergens li')
+                    .map((_, li) => contains($(li).text()))
+                    .get(),
+                ]),
+              ].filter(Boolean),
+              nutrition: nutritionRows([
+                publishedRow(
+                  'Serving Size',
+                  text(facts.find('.nutrition-serving-size').first().text()).replace(
+                    /^Serving size\s*/i,
+                    '',
+                  ),
+                ),
+                ...facts
+                  .find('table.nutrition-label tr')
+                  .map((_, tr) =>
+                    publishedRow(
+                      $(tr).find('.nutrition-label-nutrient').text(),
+                      $(tr).find('.nutrition-label-amount').text(),
+                    ),
+                  )
+                  .get(),
+              ]),
+            },
+          ),
+        )
+      })
+      return period(
+        text(title.text()),
+        [...stations].map(([name, items], index) => ({
+          id: String(index),
+          name,
+          items: items.filter((food) => food.name),
+        })),
+        hours,
+      )
+    })
+    .get()
+  return menu(
+    school,
+    date,
+    url,
+    nextDays(today, 7),
+    meals.filter((meal) => meal.name && meal.stations.length),
+  )
+}
+
+async function loadBu(school, date, { fetchDocument, today }) {
+  const url = `https://www.bu.edu/dining/location/${encodeURIComponent(school.source.location)}/?menu_day=${date}`
+  return parseBu(await fetchDocument(url), school, date, url, today)
+}
+
 const OPEN_SOURCES = {
   purdue: {
     load: loadPurdue,
@@ -658,12 +755,14 @@ const OPEN_SOURCES = {
   princeton: { load: loadPrinceton },
   // Food details use the FoodPro label parser (parseDishDetails), like Harvard.
   maryland: { load: loadMaryland },
+  bu: { load: loadBu },
   ucsd: { load: loadUcsd, detail: { type: 'text/html', parse: parseUcsdItem } },
 }
 
 module.exports = {
   OPEN_SOURCES,
   parseBerkeley,
+  parseBu,
   parseMaryland,
   parsePrinceton,
   parsePurdue,

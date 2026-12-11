@@ -6,6 +6,7 @@ const { DINING_SCHOOLS } = require('../src/data/diningSchools')
 const { createDiningService } = require('../src/services/diningService')
 const {
   parseBerkeley,
+  parseBu,
   parseMaryland,
   parsePrinceton,
   parsePurdue,
@@ -347,7 +348,7 @@ test('Princeton: the request names the hall and the date', async () => {
 })
 
 test('every school has a time zone, a dining hall and a known source', () => {
-  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton', 'maryland', 'ucsd'])
+  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton', 'maryland', 'ucsd', 'bu'])
   for (const school of Object.values(DINING_SCHOOLS)) {
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: school.timezone }))
     assert.match(school.cafe.sourceUrl, /^https:\/\//)
@@ -486,4 +487,81 @@ test('UC San Diego: a food opens with serving, nutrition and ingredients', () =>
     ],
   )
   assert.throws(() => parseUcsdItem('<html></html>'), /format changed/)
+})
+
+const buDish = (title, station, diets, allergens, calories) => `<li class="menu-item">
+  <div class="menu-item-wrapper"><h4 class="menu-item-title">${title}</h4>
+    <span class="menu-station">at the <strong class="js-sortby-station">${station}</strong>
+      <ul class="menu-item-dietary-restriction">${diets.map(([cls, name]) => `<li class="${cls}">${name}</li>`).join('')}</ul></span>
+    <p class="menu-description"> Test description </p></div>
+  <section class="nutrition-facts"><h4 class="nutrition-serving-size">Serving size 1/2 cup</h4>
+    <table class="nutrition-label"><tr><td class="nutrition-label-nutrient">Calories</td><td class="nutrition-label-amount">${calories}</td></tr>
+      <tr><td class="nutrition-label-nutrient">Protein</td><td class="nutrition-label-amount">12g</td></tr></table>
+    <aside class="nutrition-facts-ingredients"><strong>Ingredients:</strong> eggs, salt</aside>
+    <ul class="menu-item-dietary-restriction"><li class="vegetarian">Vegetarian</li></ul>
+    <ul class="nutrition-facts-allergens">${allergens.map((name) => `<li>${name}</li>`).join('')}</ul></section></li>`
+const buPage = (day = today) => `<ol class="js-menu-bydate" data-menudate="${day}">
+  <li id="${day}-breakfast" class="menu-meal-period"><h4 class="menu-meal-period-title"><span>Breakfast</span><span class="js-meal-period-times"> 7:00 AM - 11:00 AM </span></h4>
+    <ol class="menu-dishes">${buDish(
+      'Test eggs',
+      'Grill',
+      [
+        ['vegetarian', 'Vegetarian'],
+        ['cool-food', 'Cool Food'],
+      ],
+      ['Egg'],
+      140,
+    )}
+      ${buDish('Test toast', 'Bakery', [], [], 90)}${buDish('Test hash', 'Grill', [['vegan', 'Vegan']], [], 160)}</ol></li></ol>`
+
+test('Boston University: the day asked for, stations grouped, labels and full nutrition', () => {
+  const school = DINING_SCHOOLS['boston-university']
+  const url = 'https://www.bu.edu/dining/location/warren/?menu_day=2026-12-11'
+  const menu = parseBu(buPage(), school, today, url, today)
+  const [breakfast] = menu.meals
+  assert.deepEqual([breakfast.name, breakfast.hours], ['Breakfast', '7:00 AM - 11:00 AM'])
+  assert.deepEqual(
+    breakfast.stations.map((station) => [station.name, station.items.length]),
+    [
+      ['Grill', 2],
+      ['Bakery', 1],
+    ],
+  )
+  const eggs = breakfast.stations[0].items[0]
+  assert.deepEqual(eggs.labels, ['Vegetarian', 'Contains Egg'])
+  assert.equal(eggs.ingredients, 'eggs, salt')
+  assert.equal(row(eggs, 'servingSize').value, '1/2 cup')
+  assert.equal(row(eggs, 'calories').value, '140')
+  assert.equal(row(eggs, 'proteinContent').value, '12')
+  // A page for another day is not this day's menu.
+  assert.deepEqual(parseBu(buPage('2026-12-12'), school, today, url, today).meals, [])
+  assert.throws(() => parseBu('<html></html>', school, today, url, today), /format changed/)
+})
+
+test('a host that asks for a pause gets one; a request that would wait too long fails', async () => {
+  let clock = Date.parse('2026-12-11T17:00:00Z')
+  const asked = []
+  const waits = []
+  const dining = createDiningService({
+    now: () => new Date(clock),
+    log: () => {},
+    sleep: async (ms) => {
+      waits.push(ms)
+      clock += ms
+    },
+    fetchImpl: async (url) => {
+      asked.push(new URL(url).searchParams.get('menu_day'))
+      return htmlReply(buPage(new URL(url).searchParams.get('menu_day')))
+    },
+  })
+  await dining.getDiningMenu('boston-university', '2026-12-11')
+  clock += 10000
+  // 5 s left of the 15 s pause: this one waits.
+  await dining.getDiningMenu('boston-university', '2026-12-12')
+  assert.deepEqual(waits, [5000])
+  // The next turn is 15 s away, longer than a student should wait: no request.
+  await assert.rejects(dining.getDiningMenu('boston-university', '2026-12-13'), { statusCode: 502 })
+  assert.deepEqual(asked, ['2026-12-11', '2026-12-12'])
+  // Other schools are not slowed down.
+  await service(async () => htmlReply(princetonPage())).getDiningMenu('princeton')
 })

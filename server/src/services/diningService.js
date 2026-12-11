@@ -19,6 +19,12 @@ const MAX_PAGE_BYTES = 4 * 1024 * 1024
 // Room for every school x 16 bookable dates (21 x 16 = 336); a smaller cache let
 // anyone cycling dates force a fresh scrape on every request (AGENT_NOTES issue 64).
 const MENU_CACHE_SIZE = 512
+// Hosts whose robots.txt asks for a pause between requests (docs/DATA_SOURCES.md).
+const HOST_SPACING_MS = { 'www.bu.edu': 15000 }
+// The browser gives a menu request 20 s and the fetch itself may take 10 s, so a
+// request waits at most 8 s for its turn; past that it fails (a cached menu is
+// still shown) instead of queueing students behind each other.
+const MAX_HOST_WAIT_MS = 8000
 
 function campusDate(now, timezone) {
   const parts = new Intl.DateTimeFormat('en-US', {
@@ -50,12 +56,27 @@ function createDiningService({
   // production logs (issues 7, 18). Never log page contents, only the reason.
   log = (message) => console.warn(message),
   menuCacheSize = MENU_CACHE_SIZE,
+  hostSpacing = HOST_SPACING_MS,
+  sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
   const cache = new Map()
   const pending = new Map()
   const documents = new Map()
+  const nextSlot = new Map()
+
+  async function waitForHost(url) {
+    const { host } = new URL(url)
+    const gap = Object.hasOwn(hostSpacing, host) ? hostSpacing[host] : 0
+    if (!gap) return
+    const time = now().getTime()
+    const slot = Math.max(time, nextSlot.get(host) ?? 0)
+    if (slot - time > MAX_HOST_WAIT_MS) throw new Error('Dining source asked for a pause')
+    nextSlot.set(host, slot + gap)
+    if (slot > time) await sleep(slot - time)
+  }
 
   async function fetchDocument(url, type = 'text/html') {
+    await waitForHost(url)
     const response = await fetchImpl(url, {
       signal: AbortSignal.timeout(10000),
       redirect: 'error',

@@ -129,6 +129,17 @@ export const DINING_SCHOOLS = [
     source: { type: 'ucsd', locId: '2', locDetID: '37' },
   },
   {
+    id: 'boston-university',
+    name: 'Boston University',
+    aliases: ['bu', 'boston u'],
+    timezone: 'America/New_York',
+    cafe: {
+      name: 'Warren Towers',
+      sourceUrl: 'https://www.bu.edu/dining/location/warren/',
+    },
+    source: { type: 'bu', location: 'warren' },
+  },
+  {
     id: 'vassar',
     name: 'Vassar College',
     aliases: ['vassar'],
