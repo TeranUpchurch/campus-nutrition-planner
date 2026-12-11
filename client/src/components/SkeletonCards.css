@@ -39,6 +39,23 @@
   width: 40%;
 }
 
+.log-food__skeleton {
+  grid-template-columns: 1fr;
+}
+.log-food__skeleton .skeleton__card {
+  background: var(--surface-inset);
+  box-shadow: none;
+}
+.log-food__skeleton .skeleton__line {
+  background: linear-gradient(
+    90deg,
+    var(--border) 25%,
+    var(--surface-hover) 50%,
+    var(--border) 75%
+  );
+  background-size: 200% 100%;
+}
+
 @keyframes skeleton-shimmer {
   from {
     background-position: 100% 0;

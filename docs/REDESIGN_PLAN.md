@@ -98,11 +98,42 @@ Each phase is a PR into `dev`, stacked on the one before, so they merge in order
   no exposure. The only offered fix downgrades cheerio to 0.22 (breaking), so
   it waits for an upstream release, which Dependabot will propose.
 
+### Design refresh (2026-12-10, `agent/design-refresh`)
+
+The owner asked for the site to be "10x nicer to look at and use", with ideas from
+the best food trackers and from Apple's sites. Values read from apple.com's
+computed styles (2026-12-10): headlines 56/60 px, weight 600, slightly negative
+tracking; subheads 28/32 px regular; body 17 px with -0.022em tracking; pill
+buttons (980 px radius, 11 x 21 px padding) in one accent colour; the global nav
+is 80% white with `saturate(180%) blur(20px)`. Food trackers praised for design
+(Lifesum, MacroFactor) lead with one vivid summary, few colours and calm cards.
+
+What changed:
+
+- **Foundation:** near-neutral canvas (`#f5f5f2` / `#0b0e0d`), crisper body text,
+  one vivid green as the primary colour (selected days, meal chips, buttons);
+  every text pair checked for AA. Titles 32-44 px, weight 700, tight tracking;
+  headings 600. Card radius 24 px, more padding on laptops.
+- **Signature visuals:** a gradient calorie ring that fills when Today opens and
+  a "kcal left" number that counts to its value; protein, carbs and fat in
+  vivid colours (indigo, amber, teal); an app-icon style mark.
+- **Motion:** each page's blocks settle in one after another (opacity and
+  translate only); springy toasts; nav icons ease. Page changes cross-fade and
+  the active tab's highlight slides to the new tab (View Transitions, which
+  needed the data router in `main.jsx`; `<BrowserRouter>` ignored them). All off
+  under reduced motion.
+- **Quick actions** (Ctrl+K / ⌘K, "/", or the side bar's Search): pages, log a
+  meal, log yesterday, food search on Log Food (`/log?q=`), theme.
+- **This week** on Today: calories Monday to Sunday with the target as a dashed
+  line and the average over days with food.
+- **Fixes:** page changes open at the top instead of gliding up from the old
+  scroll position; Dining search no longer re-renders the menu on every
+  keystroke; phone fields are 16 px so iPhone Safari does not zoom in.
+
 ### Left for later
 
 - Showing the calorie summary above Water on phones without breaking focus order.
 - A section index on Help and Privacy for laptops (the pages are short enough today).
-- Number count-up animations (decorative; skipped to keep the code small).
 
 ## Sources
 

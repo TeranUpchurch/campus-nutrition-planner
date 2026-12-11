@@ -18,6 +18,7 @@ import FoodLogProvider from '@/components/FoodLogProvider'
 import SyncProvider from '@/components/SyncProvider'
 import GuestImportCard from '@/components/GuestImportCard'
 import ToastProvider from '@/components/ToastProvider'
+import CommandPalette from '@/components/CommandPalette'
 import WelcomeToast from '@/components/WelcomeToast'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import OfflineNotice from '@/components/OfflineNotice'
@@ -45,7 +46,10 @@ function ScrollToTop() {
   const previousPath = useRef(pathname)
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    // `instant`: the page sets `scroll-behavior: smooth` for in-page links, and a
+    // plain scrollTo would inherit it, so every page change used to glide up from
+    // the old position instead of simply opening at the top.
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     // After in-app navigation, move focus to the new page heading so screen readers
     // announce it (issue 41). Not on first load: the browser handles that itself.
     if (previousPath.current === pathname) return
@@ -146,6 +150,7 @@ function App() {
         <ToastProvider>
           <WelcomeToast />
           <StorageSpaceNotice />
+          <CommandPalette />
           <div className="app">
             <a className="skip-link" href="#main-content">
               Skip to content

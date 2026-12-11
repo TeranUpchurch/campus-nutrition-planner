@@ -99,6 +99,12 @@
   text-align: center;
   white-space: nowrap;
 }
+/* The newest date sits at the right edge; ending it there keeps it inside the card. */
+.weight-chart__axis li:last-child {
+  /* text-align cannot move text wider than its column; flex end overflows leftwards. */
+  display: flex;
+  justify-content: flex-end;
+}
 .weight-chart__tooltip {
   position: absolute;
   top: -8px;

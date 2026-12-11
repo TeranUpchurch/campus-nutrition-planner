@@ -11,6 +11,7 @@ import { foodFromDining, formatCalories, validLogDate } from '@/data/foodLog'
 import { useDiningMenu } from '@/hooks/useDiningMenu'
 import { ROUTES } from '@/utils/navigation'
 import AppIcon from '@/components/AppIcon'
+import SkeletonCards from '@/components/SkeletonCards'
 import FoodReview from './FoodReview'
 import { t } from '@/i18n'
 
@@ -162,9 +163,12 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
         </div>
       </div>
       {loading && (
-        <p role="status" className="log-food__notice">
-          Loading dining foods…
-        </p>
+        <>
+          <p role="status" className="log-food__loading">
+            Loading dining foods…
+          </p>
+          <SkeletonCards count={2} className="log-food__skeleton" />
+        </>
       )}
       {error && (
         <div className="log-food__notice" role="alert">
