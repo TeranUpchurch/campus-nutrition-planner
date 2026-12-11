@@ -117,6 +117,18 @@ export const DINING_SCHOOLS = [
     source: { type: 'maryland', locationNum: '19' },
   },
   {
+    id: 'uc-san-diego',
+    name: 'UC San Diego',
+    aliases: ['ucsd', 'university of california san diego', 'san diego'],
+    timezone: 'America/Los_Angeles',
+    cafe: {
+      name: '64 Degrees',
+      sourceUrl:
+        'https://hdh-web.ucsd.edu/dining/apps/diningservices/Restaurants/Venue_V3?locId=2&locDetID=37&dayNum=0',
+    },
+    source: { type: 'ucsd', locId: '2', locDetID: '37' },
+  },
+  {
     id: 'vassar',
     name: 'Vassar College',
     aliases: ['vassar'],

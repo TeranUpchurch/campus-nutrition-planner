@@ -1,6 +1,6 @@
 // Menu sources that publish structured data: Purdue's menu API, UC Berkeley's
-// daily XML exports, UMass Amherst's menu feed, and the FoodPro pages of
-// Princeton and Maryland.
+// daily XML exports, UMass Amherst's menu feed, UC San Diego's menu pages, and
+// the FoodPro pages of Princeton and Maryland.
 // Each was checked before it was added (docs/DATA_SOURCES.md): robots.txt allows
 // the paths used, and none needs a key or a browser.
 const { load } = require('cheerio')
@@ -27,6 +27,7 @@ const NUTRIENT_NAMES = {
   fat: 'total fat',
   'saturated fat': 'fat-s',
   'saturated fatty acid': 'fat-s',
+  'sat. fat': 'fat-s',
   'trans fat': 'tfa',
   cholesterol: 'chol',
   sodium: 'sod',
@@ -34,6 +35,7 @@ const NUTRIENT_NAMES = {
   carbohydrates: 'total carbohydrate',
   'total carbohydrate': 'total carbohydrate',
   'total carbohydrates': 'total carbohydrate',
+  'tot. carb.': 'total carbohydrate',
   'dietary fiber': 'fiber',
   'total dietary fiber': 'fiber',
   sugar: 'sugar',
@@ -493,6 +495,159 @@ async function loadMaryland(school, date, { fetchDocument, today }) {
   return parseMaryland(await fetchDocument(url), school, date, url, today)
 }
 
+// ------------------------------------------------------------- UC San Diego ----
+
+const UCSD_BASE = 'https://hdh-web.ucsd.edu/dining/apps/diningservices/'
+const UCSD_DETAIL_PATH = '/dining/apps/diningservices/Nutrition/Nutritionfacts2'
+// Icons that are not about what is in the food.
+const UCSD_SKIP_ICONS = new Set(['Sustainability', 'Wellness'])
+const MONTHS =
+  'January February March April May June July August September October November December'.split(' ')
+
+/** "Friday, December 11, 2026" as 2026-12-11, or null. */
+function longDateIso(value) {
+  const [, month, day, year] = text(value).match(/([A-Z][a-z]+)\s+(\d{1,2}),\s+(\d{4})$/) ?? []
+  const index = MONTHS.indexOf(month)
+  return index < 0 ? null : `${year}-${String(index + 1).padStart(2, '0')}-${day.padStart(2, '0')}`
+}
+
+function ucsdLabel(title) {
+  const label = text(title)
+  if (!label || UCSD_SKIP_ICONS.has(label)) return ''
+  const allergen = label.match(/^Contains\s*(.+)$/)?.[1]
+  return allergen ? contains(allergen.replace(/([a-z])([A-Z])/g, '$1 $2')) : label
+}
+
+/**
+ * One day of one restaurant. The page lists its days as links with a day
+ * number; the requested date must be the one the page lists for `dayNum`,
+ * otherwise (the campus day changed between our clock and theirs) it is not shown.
+ */
+function parseUcsd(html, school, date, url, dayNum) {
+  const $ = load(html)
+  const dayLinks = $('a[href*="dayNum="][data-value]')
+  if (!dayLinks.length || !$('.meal-category').length)
+    throw new Error('UC San Diego menu format changed')
+  const days = new Map(
+    dayLinks
+      .map((_, link) => [[String($(link).attr('data-value')), longDateIso($(link).text())]])
+      .get(),
+  )
+  const dates = [...new Set([...days.values()].filter(Boolean))].sort()
+  const meals =
+    days.get(String(dayNum)) !== date
+      ? []
+      : $('.meal-category[id]')
+          .map((_, category) => {
+            const name = text($(category).attr('id').replace(/_/g, ' '))
+            const stations = $(category)
+              .find('.menu-category-section')
+              .map((index, section) => {
+                const items = []
+                let subStation = ''
+                // Items are listed twice (large and small screens); read the large list.
+                $(section)
+                  .find('.panel-heading, .d-lg-block .menU-item-row')
+                  .each((itemIndex, element) => {
+                    const row = $(element)
+                    if (row.hasClass('panel-heading')) {
+                      subStation = text(row.text())
+                      return
+                    }
+                    const link = row.find('a.sublocsitem').first()
+                    const detailUrl = safeDetailLink(link.attr('href'), url, UCSD_DETAIL_PATH)
+                    const params = detailUrl ? new URL(detailUrl).searchParams : null
+                    const calories = text(row.find('.cals').text()).match(
+                      /^(\d+(?:\.\d+)?)\s*Cals?$/i,
+                    )
+                    items.push(
+                      item(
+                        params
+                          ? `${params.get('id')}-${params.get('recId')}`
+                          : `${index}-${itemIndex}`,
+                        text(link.text()),
+                        {
+                          description: text(row.find('.proI').text()),
+                          detailUrl,
+                          labels: [
+                            ...new Set(
+                              row
+                                .find('img[title]')
+                                .map((_, image) => ucsdLabel($(image).attr('title')))
+                                .get()
+                                .filter(Boolean),
+                            ),
+                          ],
+                          nutrition: calories
+                            ? nutritionRows([publishedRow('Calories', calories[1])])
+                            : [],
+                          price: text(row.find('.item-price').text()),
+                          subStation,
+                        },
+                      ),
+                    )
+                  })
+                return {
+                  id: String(index),
+                  name: text($(section).find('h3').first().text()),
+                  items: items.filter((food) => food.name),
+                }
+              })
+              .get()
+            return period(name, stations)
+          })
+          .get()
+          .filter((meal) => meal.name && meal.stations.length)
+  return menu(school, date, url, dates.includes(date) ? dates : [...dates, date].sort(), meals)
+}
+
+async function loadUcsd(school, date, { fetchDocument, today }) {
+  const dayNum = Math.round((Date.parse(date) - Date.parse(today)) / 86400000)
+  const params = new URLSearchParams({
+    locId: school.source.locId,
+    locDetID: school.source.locDetID,
+    dayNum: String(dayNum),
+  })
+  const url = `${UCSD_BASE}Restaurants/Venue_V3?${params}`
+  // The site offers today and the next six days only; other days have no menu.
+  if (dayNum < 0 || dayNum > 6) return menu(school, date, url, nextDays(today, 7), [])
+  return parseUcsd(await fetchDocument(url), school, date, url, dayNum)
+}
+
+/** Serving, nutrition and ingredients of one UC San Diego food. */
+function parseUcsdItem(html) {
+  const $ = load(html)
+  const facts = $('table[summary="Nutrition Values per serving size"]')
+  if (!facts.length) throw new Error('UC San Diego food format changed')
+  const rows = [
+    nutritionRow(
+      'Serving Size',
+      text(
+        $('p')
+          .filter((_, el) => /^Serving Size\b/.test(text($(el).text())))
+          .first()
+          .text(),
+      ).replace(/^Serving Size\s*/, ''),
+    ),
+    ...$('table[summary="Amount per serving"] tr')
+      .map((_, tr) => publishedRow($(tr).find('th').text(), $(tr).find('td').text()))
+      .get(),
+    ...facts
+      .find('td')
+      .map((_, td) => {
+        const [, label, amount] =
+          text($(td).text()).match(/^(.*?)\s+([<>]?\s*\d+(?:\.\d+)?\s*[a-zµ]*)$/i) ?? []
+        return label ? publishedRow(label, amount) : null
+      })
+      .get(),
+  ]
+  const ingredients = $('h2')
+    .filter((_, el) => text($(el).text()) === 'Ingredients')
+    .first()
+    .next('p')
+  return { ingredients: text(ingredients.text()), nutrition: nutritionRows(rows) }
+}
+
 const OPEN_SOURCES = {
   purdue: {
     load: loadPurdue,
@@ -503,6 +658,7 @@ const OPEN_SOURCES = {
   princeton: { load: loadPrinceton },
   // Food details use the FoodPro label parser (parseDishDetails), like Harvard.
   maryland: { load: loadMaryland },
+  ucsd: { load: loadUcsd, detail: { type: 'text/html', parse: parseUcsdItem } },
 }
 
 module.exports = {
@@ -512,6 +668,8 @@ module.exports = {
   parsePrinceton,
   parsePurdue,
   parsePurdueItem,
+  parseUcsd,
+  parseUcsdItem,
   parseUmass,
   publishedRow,
 }

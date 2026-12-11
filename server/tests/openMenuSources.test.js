@@ -10,6 +10,8 @@ const {
   parsePrinceton,
   parsePurdue,
   parsePurdueItem,
+  parseUcsd,
+  parseUcsdItem,
   parseUmass,
   publishedRow,
 } = require('../src/services/openMenuSources')
@@ -345,7 +347,7 @@ test('Princeton: the request names the hall and the date', async () => {
 })
 
 test('every school has a time zone, a dining hall and a known source', () => {
-  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton', 'maryland'])
+  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton', 'maryland', 'ucsd'])
   for (const school of Object.values(DINING_SCHOOLS)) {
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: school.timezone }))
     assert.match(school.cafe.sourceUrl, /^https:\/\//)
@@ -402,4 +404,86 @@ test('Maryland: tabs become meals; icons become labels; only same-site label lin
   assert.equal(row(food, 'calories').value, '150')
   assert.equal(row(food, 'proteinContent').value, '5')
   assert.equal(food.ingredients, 'oats, water')
+})
+
+const ucsdRow = (id, name, calories, icons = []) =>
+  `<div class="menU-item-row row"><div><a class="sublocsitem" href="/dining/apps/diningservices/Nutrition/Nutritionfacts2?id=${id}&recId=9${id}">${name}</a></div>
+   <div class="proI"><span>Test description</span></div>
+   <div>${icons.map((title) => `<img src='x.png' title='${title}' alt='Legend'/>`).join('')}<span class="cals">${calories} Cals</span></div>
+   <div><span class="item-price"> $4.00 </span></div></div>`
+const ucsdPage = (firstDay = 'Friday, December 11, 2026') => `<html><body>
+  <a class="dropB" href="../Restaurants/Venue_V3?locId=2&locDetID=37&dayNum=0" data-value="0">${firstDay}</a>
+  <a class="dropB" href="../Restaurants/Venue_V3?locId=2&locDetID=37&dayNum=1" data-value="1">Saturday, December 12, 2026</a>
+  <div id="Late_Night" class="meal-category">
+    <div class="menu-category-section"><div class="accordion-header"><h3> Test Grill</h3></div>
+      <div class="panel-heading"><h4><a class="sublocs" href="#">A La Carte</a></h4></div>
+      <div class="d-none d-lg-block">${ucsdRow(1, 'Test fries', 313, ['Vegan', 'Contains TreeNuts', 'Sustainability'])}</div>
+      <div class="d-lg-none">${ucsdRow(1, 'Test fries', 313)}</div>
+    </div>
+  </div></body></html>`
+
+test('UC San Diego: meals, stations, sub-stations, calories, prices and labels for the listed day', () => {
+  const school = DINING_SCHOOLS['uc-san-diego']
+  const url =
+    'https://hdh-web.ucsd.edu/dining/apps/diningservices/Restaurants/Venue_V3?locId=2&locDetID=37&dayNum=0'
+  const menu = parseUcsd(ucsdPage(), school, today, url, 0)
+  assert.deepEqual(
+    menu.availableDates.map((option) => option.date),
+    ['2026-12-11', '2026-12-12'],
+  )
+  assert.equal(menu.meals[0].name, 'Late Night')
+  const [station] = menu.meals[0].stations
+  assert.equal(station.name, 'Test Grill')
+  // The small-screen copy of the list is not counted twice.
+  assert.equal(station.items.length, 1)
+  const [fries] = station.items
+  assert.equal(fries.id, '1-91')
+  assert.equal(fries.subStation, 'A La Carte')
+  assert.equal(fries.price, '$4.00')
+  assert.deepEqual(fries.labels, ['Vegan', 'Contains Tree Nuts'])
+  assert.equal(row(fries, 'calories').value, '313')
+  assert.match(
+    fries.detailUrl,
+    /^https:\/\/hdh-web\.ucsd\.edu\/dining\/apps\/diningservices\/Nutrition\/Nutritionfacts2\?/,
+  )
+  // Day 0 on the page is another date: not shown as this day's menu.
+  assert.deepEqual(
+    parseUcsd(ucsdPage('Thursday, December 10, 2026'), school, today, url, 0).meals,
+    [],
+  )
+  assert.throws(() => parseUcsd('<html></html>', school, today, url, 0), /format changed/)
+})
+
+test('UC San Diego: the day number comes from the date; days the site does not offer are empty', async () => {
+  const asked = []
+  const dining = service(async (url) => {
+    asked.push(new URL(url).searchParams.get('dayNum'))
+    return htmlReply(ucsdPage())
+  })
+  assert.equal((await dining.getDiningMenu('uc-san-diego', '2026-12-12')).date, '2026-12-12')
+  assert.deepEqual((await dining.getDiningMenu('uc-san-diego', '2026-12-20')).meals, [])
+  assert.deepEqual((await dining.getDiningMenu('uc-san-diego', '2026-12-10')).meals, [])
+  assert.deepEqual(asked, ['1'])
+})
+
+test('UC San Diego: a food opens with serving, nutrition and ingredients', () => {
+  const food = parseUcsdItem(`<h1>Test fries</h1><p>Serving Size 1.1 oz</p>
+    <table summary="Amount per serving"><tr><th>Calories</th><td>313</td></tr><tr><th>Calories from Fat</th><td>235</td></tr></table>
+    <table summary="Nutrition Values per serving size"><tr><td>Total Fat&nbsp;26.1 g</td><td>34%</td><td>Tot. Carb. 0.0 g</td><td>0%</td></tr>
+    <tr><td>Sat. Fat 10.5 g</td><td>52%</td><td>Protein 20.9 g</td><td>42%</td></tr><tr><td>Sodium 1280.4 mg</td><td>56%</td><td>&nbsp;</td><td>&nbsp;</td></tr></table>
+    <h2>Ingredients</h2><p>Potatoes, oil</p>`)
+  assert.equal(food.ingredients, 'Potatoes, oil')
+  assert.deepEqual(
+    food.nutrition.map((entry) => [entry.id, entry.value, entry.unit]),
+    [
+      ['servingSize', '1.1', 'oz'],
+      ['calories', '313', 'kcal'],
+      ['fatContent', '26.1', 'g'],
+      ['carbohydrateContent', '0', 'g'],
+      ['saturatedFat', '10.5', 'g'],
+      ['proteinContent', '20.9', 'g'],
+      ['sodium', '1280.4', 'mg'],
+    ],
+  )
+  assert.throws(() => parseUcsdItem('<html></html>'), /format changed/)
 })
