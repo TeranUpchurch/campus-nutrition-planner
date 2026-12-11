@@ -6,7 +6,7 @@ Where the menus and nutrition come from, what each site allows, and what is stil
 
 - Only the API server fetches the school sites (`server/src/services/diningService.js`). Browsers never contact them.
 - Every request sends `User-Agent: CampusNutritionPlanner/1.0 (+https://campus-nutrition.netlify.app)`, so a dining office can see what is asking and where to find us.
-- Pages and feeds are cached for 5 minutes, and hosts that set a `Crawl-delay` get that pause between requests, and a menu is fetched only when a student opens that school and date. There is no background crawling or pre-fetching.
+- Pages and feeds are cached for 5 minutes, and a menu is fetched only when a student opens that school and date. Hosts whose `robots.txt` sets a `Crawl-delay` get that pause between requests. There is no background crawling or pre-fetching.
 - Only menus, hours and nutrition are kept. Nothing is stored after the cache expires, and no personal data is sent to the schools.
 - Detail links found on a page are followed only if they stay on the same site and path (`safeDetailLink`), so a changed page cannot point the server elsewhere.
 
