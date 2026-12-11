@@ -183,6 +183,25 @@ export const FOCUS_OPTIONS = [
   },
 ]
 
+/**
+ * Targets a student sets themselves, for example from a coach, doctor or
+ * dietitian. Blank means "use the calculated target". Calories never go under
+ * the same 1,200 kcal floor the calculator uses.
+ */
+export const CUSTOM_TARGETS = [
+  {
+    key: 'customCalories',
+    nutrient: 'calories',
+    label: 'Calories',
+    unit: 'kcal',
+    min: 1200,
+    max: 6000,
+  },
+  { key: 'customProtein', nutrient: 'protein', label: 'Protein', unit: 'g', min: 20, max: 400 },
+  { key: 'customCarbs', nutrient: 'carbs', label: 'Carbs', unit: 'g', min: 20, max: 1000 },
+  { key: 'customFat', nutrient: 'fat', label: 'Fat', unit: 'g', min: 20, max: 400 },
+]
+
 /** Height input modes offered by the form. */
 export const HEIGHT_UNITS = ['cm', 'ftin']
 
@@ -204,6 +223,10 @@ export const PROFILE_EMPTY = {
   dietPreference: 'omnivore',
   restrictions: [],
   focus: 'balanced',
+  customCalories: '',
+  customProtein: '',
+  customCarbs: '',
+  customFat: '',
 }
 
 /** LocalStorage key (bump the suffix to invalidate old saved shapes). */
@@ -257,6 +280,7 @@ export function normalizeProfile(raw = {}) {
     dietPreference: raw.dietPreference ?? 'omnivore',
     restrictions: Array.isArray(raw.restrictions) ? raw.restrictions : [],
     focus: raw.focus ?? 'balanced',
+    ...Object.fromEntries(CUSTOM_TARGETS.map(({ key }) => [key, toNumberOrNull(raw[key])])),
   }
 }
 
@@ -284,6 +308,18 @@ export function validateProfile(raw = {}) {
     errors.weightKg = 'Enter your weight.'
   } else if (Number(raw.weightKg) < 30 || Number(raw.weightKg) > 300) {
     errors.weightKg = 'Weight looks off — expected 30-300 kg.'
+  }
+  for (const { key, unit, min, max } of CUSTOM_TARGETS) {
+    const value = raw[key]
+    if (value === '' || value === null || value === undefined) continue
+    const n = Number(value)
+    if (!Number.isFinite(n) || n < min || n > max) {
+      const range = `${min.toLocaleString('en-US')} to ${max.toLocaleString('en-US')} ${unit}`
+      errors[key] =
+        key === 'customCalories'
+          ? `Enter ${range}, or leave it blank to use the calculated target. For less than 1,200 kcal, plan with a doctor or registered dietitian.`
+          : `Enter ${range}, or leave it blank to use the calculated target.`
+    }
   }
   return errors
 }
@@ -329,5 +365,6 @@ export function readStoredProfile(raw) {
       ? [...new Set(parsed.restrictions.filter((value) => known.has(value)))]
       : [],
     focus: pick('focus', FOCUS_OPTIONS),
+    ...Object.fromEntries(CUSTOM_TARGETS.map(({ key }) => [key, number(key)])),
   }
 }

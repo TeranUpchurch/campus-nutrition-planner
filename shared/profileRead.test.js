@@ -14,6 +14,10 @@ test('a saved profile reads back as the same form state', () => {
     dietPreference: 'vegan',
     restrictions: ['nuts', 'soy'],
     focus: 'balanced',
+    customCalories: '2400',
+    customProtein: '',
+    customCarbs: '',
+    customFat: '70',
   }
   const stored = JSON.stringify(normalizeProfile(form))
   assert.deepEqual(readStoredProfile(stored), {
@@ -21,6 +25,8 @@ test('a saved profile reads back as the same form state', () => {
     age: 20,
     heightCm: 165,
     weightKg: 60,
+    customCalories: 2400,
+    customFat: 70,
   })
 })
 
