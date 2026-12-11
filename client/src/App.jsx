@@ -33,7 +33,7 @@ import './styles/page-theme.css'
 import './styles/tap-targets.css'
 import './styles/contrast.css'
 import './styles/print.css'
-import { reloadForNewBuild } from '@/utils/staleBuild'
+import { loadWithRetry, reloadForNewBuild } from '@/utils/staleBuild'
 
 /**
  * Resets scroll to the top whenever the route changes.
@@ -81,7 +81,8 @@ const PAGES = {
   auth: () => import('@/pages/Auth'),
 }
 /** A page component that loads on first use. */
-const lazyPage = (load) => lazy(() => load().catch((error) => reloadForNewBuild(error)))
+const lazyPage = (load) =>
+  lazy(() => loadWithRetry(load).catch((error) => reloadForNewBuild(error)))
 const MealPlanLayout = lazyPage(() =>
   PAGES.mealPlan().then((module) => ({ default: module.MealPlanLayout })),
 )

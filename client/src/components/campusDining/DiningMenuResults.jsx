@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useState } from 'react'
 import DiningFoodCard from '@/components/DiningFoodCard'
 import { foodLogLink } from '@/data/foodLog'
 import { t } from '@/i18n'
@@ -49,38 +49,71 @@ function DiningMenuResults({
           </div>
           {meal.message && <p className="dining__muted">{meal.message}</p>}
           {meal.stations.map((station) => (
-            // Stations collapse to a name and count so a long menu can be
-            // scanned (issue 56, plan task H3). They open when there are only
-            // a few, or when a search or label filter is narrowing the list.
-            <details key={station.id} className="dining__station" open={summary.stationsOpen}>
-              <summary className="dining__station-heading">
-                <h5>{station.name}</h5>
-                <span className="dining__station-count">
-                  {t('count.stationItems', { count: station.items.length })}
-                  {station.price ? ` · ${station.price}` : ''}
-                </span>
-              </summary>
-              {station.note && <p className="dining__muted">{station.note}</p>}
-              <div className="dining__foods">
-                {station.items.map((item, index) => (
-                  <DiningFoodCard
-                    key={`${item.id}-${index}`}
-                    item={item}
-                    location={{
-                      schoolId: school.id,
-                      date,
-                      mealId: meal.id,
-                      stationId: station.id,
-                    }}
-                    logTo={foodLogLink({ item, menu, meal, station })}
-                  />
-                ))}
-              </div>
-            </details>
+            <DiningStation
+              key={station.id}
+              station={station}
+              open={summary.stationsOpen}
+              menu={menu}
+              meal={meal}
+              school={school}
+              date={date}
+            />
           ))}
         </section>
       ))}
     </>
+  )
+}
+
+/**
+ * One station. Stations collapse to a name and count so a long menu can be
+ * scanned (issue 56, plan task H3); they open when there are only a few, or when
+ * a search or label filter is narrowing the list.
+ *
+ * A closed station's food cards are not built until it is opened: a big hall's
+ * day has 700+ foods, and building every card inside closed stations made "All
+ * meals" take seconds on a phone. Pressing the heading builds them before the
+ * click opens it, so the station opens with its foods; they then stay built.
+ */
+function DiningStation({ station, open, menu, meal, school, date }) {
+  const [built, setBuilt] = useState(open)
+  const build = () => setBuilt(true)
+  return (
+    <details
+      className="dining__station"
+      open={open}
+      onToggle={(event) => event.currentTarget.open && build()}
+    >
+      <summary
+        className="dining__station-heading"
+        onPointerDown={build}
+        onKeyDown={(event) => (event.key === 'Enter' || event.key === ' ') && build()}
+      >
+        <h5>{station.name}</h5>
+        <span className="dining__station-count">
+          {t('count.stationItems', { count: station.items.length })}
+          {station.price ? ` · ${station.price}` : ''}
+        </span>
+      </summary>
+      {station.note && <p className="dining__muted">{station.note}</p>}
+      {(built || open) && (
+        <div className="dining__foods">
+          {station.items.map((item, index) => (
+            <DiningFoodCard
+              key={`${item.id}-${index}`}
+              item={item}
+              location={{
+                schoolId: school.id,
+                date,
+                mealId: meal.id,
+                stationId: station.id,
+              }}
+              logTo={foodLogLink({ item, menu, meal, station })}
+            />
+          ))}
+        </div>
+      )}
+    </details>
   )
 }
 

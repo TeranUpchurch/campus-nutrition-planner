@@ -2,11 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   MEALS,
+  servingText,
   copyFoodEntries,
   mealForMinute,
   quickAddEntry,
   validateFoodEntry,
   formatTotal,
+  foodPageUrl,
 } from './foodLog.js'
 
 const at = (hours, minutes = 0) => hours * 60 + minutes
@@ -109,4 +111,26 @@ test('totals show whole calories and only meaningful decimals (U30)', () => {
   assert.equal(formatTotal(20, 'g'), '20')
   assert.equal(formatTotal(0.9324, 'g'), '0.93')
   assert.equal(formatTotal(1.5, 'mg'), '1.5')
+})
+
+test('the readable page for a dining food: its own page, none, or the details page', () => {
+  const details = 'https://menu.example.edu/label?id=1'
+  assert.equal(foodPageUrl({ detailUrl: details }), details)
+  assert.equal(foodPageUrl({ detailUrl: 'https://api.example.edu/item/1', pageUrl: null }), null)
+  assert.equal(
+    foodPageUrl({
+      detailUrl: 'https://api.example.edu/item/1',
+      pageUrl: 'https://menu.example.edu/1',
+    }),
+    'https://menu.example.edu/1',
+  )
+  assert.equal(foodPageUrl({}), null)
+})
+
+test('servingText reads naturally for one serving and for several', () => {
+  assert.equal(servingText(1, '1 medium'), '1 medium')
+  assert.equal(servingText(2, '1 cup'), '2 × 1 cup')
+  assert.equal(servingText(1.5, '1 bowl'), '1.5 × 1 bowl')
+  assert.equal(servingText(1, '1'), '1 serving')
+  assert.equal(servingText(3, ''), '3 servings')
 })

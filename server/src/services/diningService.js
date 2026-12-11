@@ -49,6 +49,31 @@ function dateIsInRange(date, today) {
   return daysAway >= -1 && daysAway <= 14
 }
 
+/**
+ * Some sites publish food and station names all in lower case ("general tso's
+ * chicken", "the flatiron"). Those get a capital first letter; a name with any
+ * capital already (such as "iced latte w/ IPA") is left as the site wrote it.
+ */
+function tidyName(name) {
+  return typeof name === 'string' && name === name.toLowerCase()
+    ? name.charAt(0).toUpperCase() + name.slice(1)
+    : name
+}
+
+function tidyNames(menu) {
+  return {
+    ...menu,
+    meals: menu.meals.map((meal) => ({
+      ...meal,
+      stations: meal.stations.map((station) => ({
+        ...station,
+        name: tidyName(station.name),
+        items: station.items.map((item) => ({ ...item, name: tidyName(item.name) })),
+      })),
+    })),
+  }
+}
+
 function createDiningService({
   fetchImpl = fetch,
   now = () => new Date(),
@@ -178,7 +203,7 @@ function createDiningService({
 
     const request = (async () => {
       try {
-        const menu = await loadSchoolMenu(school, date, today)
+        const menu = tidyNames(await loadSchoolMenu(school, date, today))
         const data = {
           ...menu,
           availableDates: menu.availableDates.filter((option) => dateIsInRange(option.date, today)),
@@ -229,6 +254,7 @@ function createDiningService({
       return {
         ...food,
         ...details,
+        name: details.name ? tidyName(details.name) : food.name,
         labels: [...new Set([...food.labels, ...(details.labels ?? [])])],
         nutrition: details.nutrition.length ? details.nutrition : food.nutrition,
       }

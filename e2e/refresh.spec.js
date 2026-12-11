@@ -1,7 +1,7 @@
 // Design refresh (2026-12-10): quick actions (Ctrl+K), the week at a glance on
 // Today, and the phone font size that stops iPhone Safari zooming into fields.
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, addDays, campusToday } from './fixtures.js'
+import { test, expect, addDays, campusToday, testMenu } from './fixtures.js'
 
 test.describe('Quick actions', () => {
   test('Ctrl+K opens it; typing and Enter start logging lunch', async ({ page, errors }) => {
@@ -154,4 +154,60 @@ test('one tab highlight, and it moves to the page that opens', async ({ page }) 
   ).toHaveCount(1)
   // The highlight is decoration: the link's name is still only its label.
   await expect(main.getByRole('link', { name: 'Log Food', exact: true })).toHaveCount(1)
+})
+
+test('a closed dining station builds its foods only when opened', async ({ page, errors }) => {
+  const menu = testMenu()
+  const [breakfast] = menu.meals
+  const [griddle] = breakfast.stations
+  breakfast.stations = [1, 2, 3, 4, 5].map((n) => ({
+    ...griddle,
+    id: `s1-${n}`,
+    name: `Station ${n}`,
+  }))
+  menu.meals = [breakfast]
+  await page.route('**/api/dining/pacific*', (route) => route.fulfill({ json: menu }))
+  await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+  await page.goto('/dining')
+  const stations = page.locator('details.dining__station')
+  await expect(stations).toHaveCount(5)
+  // More than three stations: all closed, and no food cards built yet.
+  await expect(page.locator('.dining-food')).toHaveCount(0)
+  await stations.nth(2).locator('summary').click()
+  const cards = stations.nth(2).locator('.dining-food')
+  await expect(cards).toHaveCount(griddle.items.length)
+  await expect(cards.first().getByRole('link', { name: /^Log / })).toBeVisible()
+  // Searching opens every station that matches, with its foods.
+  await page.getByLabel('Search foods or ingredients').fill(griddle.items[0].name)
+  await expect(page.locator('.dining-food')).toHaveCount(5)
+  expect(errors).toEqual([])
+})
+
+test('Log Food lists the first 40 dining foods, then all of them on request', async ({
+  page,
+  errors,
+}) => {
+  const menu = testMenu()
+  const [breakfast] = menu.meals
+  const [griddle] = breakfast.stations
+  const items = Array.from({ length: 50 }, (_, n) => ({
+    ...griddle.items[0],
+    id: `food-${n}`,
+    name: `Test food ${n + 1}`,
+  }))
+  breakfast.stations = [{ ...griddle, items }]
+  menu.meals = [breakfast]
+  await page.route('**/api/dining/pacific*', (route) => route.fulfill({ json: menu }))
+  await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+  await page.goto('/log')
+  await page.getByRole('button', { name: 'Dining hall' }).click()
+  const rows = page.locator('.log-food__menu-item')
+  await expect(rows).toHaveCount(40)
+  await page.getByRole('button', { name: 'Show all 50 foods' }).click()
+  await expect(rows).toHaveCount(50)
+  // Searching starts again from the top, and the source is the school's own menu.
+  await page.getByLabel('Search foods or ingredients').fill('Test food 5')
+  await expect(rows).toHaveCount(2)
+  await expect(page.getByText('come from University of the Pacific’s published menu')).toBeVisible()
+  expect(errors).toEqual([])
 })

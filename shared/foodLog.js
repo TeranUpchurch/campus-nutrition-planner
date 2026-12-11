@@ -81,6 +81,15 @@ export function diningNutrients(item) {
   return result
 }
 
+/**
+ * The page a person can open for one dining food. `detailUrl` is what the server
+ * reads for details; for some schools that is a data feed, so the server sends
+ * `pageUrl` (a readable page, or null when there is none) alongside it.
+ */
+export function foodPageUrl(item) {
+  return (item.pageUrl === undefined ? item.detailUrl : item.pageUrl) || null
+}
+
 export function foodFromDining(item, menu, meal, station) {
   const serving = item.nutrition.find((row) => row.id === 'servingSize')
   return {
@@ -97,7 +106,7 @@ export function foodFromDining(item, menu, meal, station) {
       menuDate: menu.date,
       mealPeriod: meal.name,
       station: station.name,
-      sourceUrl: item.detailUrl || menu.cafe.sourceUrl,
+      sourceUrl: foodPageUrl(item) || menu.cafe.sourceUrl,
       labels: [...item.labels],
       publishedNutrition: item.nutrition.map((row) => ({ ...row })),
     },
@@ -345,6 +354,18 @@ export function summarizeFoodLog(entries) {
 
 export function formatAmount(value) {
   return formatNumber(value, { maximumFractionDigits: 2 })
+}
+
+/**
+ * How much was eaten, in words: "1 medium" for one serving rather than
+ * "1 × 1 medium", "2 × 1 cup" for more, and "1 serving" when the serving
+ * has no unit of its own.
+ */
+export function servingText(servings, serving = '') {
+  const size = String(serving ?? '').trim()
+  const unitless = size === '' || size === '1'
+  if (Number(servings) === 1) return unitless ? '1 serving' : size
+  return unitless ? `${formatAmount(servings)} servings` : `${formatAmount(servings)} × ${size}`
 }
 
 /** Calories as whole numbers: the estimates are not precise to the decimal. */

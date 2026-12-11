@@ -1,5 +1,5 @@
 import AppIcon from '@/components/AppIcon'
-import { formatAmount } from '@/data/foodLog'
+import { servingText } from '@/data/foodLog'
 import StarToggle from './StarToggle'
 
 /**
@@ -32,7 +32,7 @@ export default function RecentFoods({
               <div>
                 <h3>{entry.name}</h3>
                 <p>
-                  {formatAmount(entry.servings)} × {entry.serving}
+                  {servingText(entry.servings, entry.serving)}
                   {' · '}
                   {entry.source === 'common'
                     ? 'USDA estimate'

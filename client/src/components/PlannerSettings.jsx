@@ -26,7 +26,9 @@ export default function PlannerSettings({ planner }) {
             </p>
           </>
         ) : (
-          <Link to={ROUTES.LOGIN}>Sign in for AI meal plans</Link>
+          <Link className="planner__signin" to={ROUTES.LOGIN}>
+            Sign in for AI meal plans
+          </Link>
         )}
       </div>
       {/* Its own column, anchored right: opening it widens the column to the
