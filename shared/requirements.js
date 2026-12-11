@@ -11,21 +11,46 @@
  * - TDEE = BMR x activity multiplier (1.2 / 1.375 / 1.55 / 1.725 / 1.9),
  *   cross-checked against the IOM EER equations (reported as `eer` in
  *   `energyBreakdown`).
- * - Goal adjustment: maintain +0, lose -500, gain +300, with a 1200/1500
- *   kcal safety floor.
- * - Protein: RDA 0.8 g/kg, 1.2 g/kg when very/extra active, 1.6 g/kg on
- *   high-protein focus, vegetarian 1.0 / vegan 0.9 floors, keto capped at
- *   1.2 g/kg; capped at 35% of calories (AMDR, keto/low-carb exempt).
- * - Carbs/fat: protein calories first, then the focus sets the fat share
- *   (balanced 30%, lower-carb 40%, lower-fat 20%, keto 70%,
- *   Mediterranean 35%); clamped to AMDR (keto/low-carb exempt).
+ * - Goal adjustment, scaled to the person rather than a fixed 500 kcal: lose
+ *   15% of TDEE (at most 500 kcal), gain 10% (200-400 kcal); 1200/1500 kcal
+ *   safety floor. Slower changes keep more lean mass (Helms 2014; Iraki 2019).
+ * - Protein in g/kg, from current evidence rather than the 0.8 g/kg RDA, which
+ *   is a minimum to avoid deficiency:
+ *   - by activity 1.0 / 1.2 / 1.4 / 1.6 / 1.6 (ISSN 2017: 1.4-2.0 g/kg for
+ *     people who exercise; ACSM/AND/DC 2016: 1.2-2.0 for athletes);
+ *   - strength or team-sport training at least 1.6 (Morton 2018 meta-analysis:
+ *     gains plateau around 1.6 g/kg), endurance at least 1.4;
+ *   - a weight-loss goal at least 1.4, or 1.8-2.0 when training hard, to keep
+ *     muscle in a deficit (Helms 2014; ISSN 2017);
+ *   - the high-protein focus 2.0; age 65+ at least 1.2 (PROT-AGE 2013);
+ *   - keto at most 1.6; capped at 35% of calories (40% when losing weight,
+ *     25% for keto or the lower-carb focus).
+ * - Carbs/fat: protein calories first. Endurance and team-sport training set
+ *   carbohydrate in g/kg by training load (ACSM/AND/DC 2016: 3-5 light,
+ *   5-7 moderate, 6-10 high, 8-12 very high; lower ends used here). Otherwise
+ *   the focus sets the fat share (balanced 30%, lower-carb 40%, lower-fat 20%,
+ *   keto 70%, Mediterranean 35%). Fat stays within 20-35% (keto/low-carb exempt).
  * - Micros: NIH ODS / IOM DRI tables by age + sex bands with vegan /
  *   vegetarian / flexitarian iron (1.8x veg, 1.4x flex) + zinc (1.5x veg)
  *   bumps and a low-sodium 1500 mg cap.
  */
 import { ACTIVITY_LEVELS, normalizeProfile } from './profile.js'
 
-const GOAL_ADJUSTMENT = { maintain: 0, lose: -500, gain: 300 }
+/** Calories added to (or taken from) maintenance for the weight goal. */
+export function goalAdjustment(goal, tdee) {
+  const roundTen = (value) => Math.round(value / 10) * 10
+  if (!Number.isFinite(tdee)) return 0
+  if (goal === 'lose') return -roundTen(Math.min(tdee * 0.15, 500))
+  if (goal === 'gain') return roundTen(Math.min(Math.max(tdee * 0.1, 200), 400))
+  return 0
+}
+
+const PROTEIN_BY_ACTIVITY = { sedentary: 1.0, light: 1.2, moderate: 1.4, very: 1.6, extra: 1.6 }
+// Carbohydrate g/kg/day for endurance and team-sport training, by training load.
+const CARBS_BY_ACTIVITY = {
+  endurance: { sedentary: 3, light: 4, moderate: 5, very: 7, extra: 8 },
+  sport: { sedentary: 3, light: 4, moderate: 5, very: 6, extra: 7 },
+}
 
 /** Pick the DRI age band. College users land in 19-30. */
 export function ageBand(age) {
@@ -106,26 +131,41 @@ export function estimateTDEE(profile) {
   const bmr = estimateBMR(p)
   if (bmr === null) return null
   const tdee = bmr * activityFactor(p.activityLevel)
-  const adjusted = tdee + (GOAL_ADJUSTMENT[p.goal] ?? 0)
+  const adjusted = tdee + goalAdjustment(p.goal, tdee)
   const floor = p.sex === 'female' ? 1200 : p.sex === 'male' ? 1500 : 1350
   return Math.round(Math.max(adjusted, floor))
 }
 
-/** Protein g/day from weight, activity, diet pattern, and focus. */
+/** Protein in g per kg of body weight per day (see the notes at the top). */
+export function proteinPerKg(profile) {
+  const p = normalizeProfile(profile)
+  const hard = p.activityLevel === 'very' || p.activityLevel === 'extra'
+  let rate = PROTEIN_BY_ACTIVITY[p.activityLevel] ?? 1.4
+  if (p.training === 'strength' || p.training === 'sport') rate = Math.max(rate, 1.6)
+  if (p.training === 'endurance') rate = Math.max(rate, 1.4)
+  if (p.goal === 'lose') {
+    const floor =
+      p.training === 'strength' || p.training === 'sport'
+        ? 2.0
+        : hard || p.training === 'endurance'
+          ? 1.8
+          : 1.4
+    rate = Math.max(rate, floor)
+  }
+  if (p.focus === 'highProtein') rate = Math.max(rate, 2.0)
+  if (Number(p.age) >= 65) rate = Math.max(rate, 1.2)
+  if (p.dietPreference === 'keto') rate = Math.min(rate, 1.6)
+  return rate
+}
+
+/** Protein g/day from weight and proteinPerKg, capped by share of calories. */
 export function proteinTargetG(profile, calorieGoal) {
   const p = normalizeProfile(profile)
   const w = Number(p.weightKg)
   if (!Number.isFinite(w) || w <= 0) return null
-  let rate = 0.8
-  if (p.activityLevel === 'very' || p.activityLevel === 'extra') rate = 1.2
-  if (p.dietPreference === 'vegetarian' || p.dietPreference === 'mediterranean') {
-    rate = Math.max(rate, 1.0)
-  }
-  if (p.dietPreference === 'vegan') rate = Math.max(rate, 0.9)
-  if (p.dietPreference === 'keto') rate = Math.min(Math.max(rate, 1.0), 1.2)
-  if (p.focus === 'highProtein') rate = Math.max(rate, 1.6)
-  let grams = rate * w
-  const capShare = p.dietPreference === 'keto' || p.focus === 'lowCarb' ? 0.25 : 0.35
+  let grams = proteinPerKg(p) * w
+  const capShare =
+    p.dietPreference === 'keto' || p.focus === 'lowCarb' ? 0.25 : p.goal === 'lose' ? 0.4 : 0.35
   if (Number.isFinite(calorieGoal) && calorieGoal > 0) {
     grams = Math.min(grams, (calorieGoal * capShare) / 4)
   }
@@ -145,11 +185,19 @@ export function macroTargetsG(profile, calorieGoal) {
   const isKeto = profile?.dietPreference === 'keto' || profile?.focus === 'lowCarb'
   const isLowFat = profile?.focus === 'lowFat'
   const isMed = profile?.dietPreference === 'mediterranean'
+  const proteinKcal = protein * 4
   let fatShare = 0.3
   if (isKeto) fatShare = profile?.dietPreference === 'keto' ? 0.7 : 0.4
   else if (isLowFat) fatShare = 0.2
   else if (isMed) fatShare = 0.35
-  const proteinKcal = protein * 4
+  const carbsPerKg = CARBS_BY_ACTIVITY[profile?.training]?.[profile?.activityLevel]
+  const weight = Number(profile?.weightKg)
+  if (!isKeto && carbsPerKg && weight > 0) {
+    // Carbohydrate first for endurance and team sports; fat takes the rest
+    // (kept within 20-35% below), never more than the lower-fat focus allows.
+    const share = (calorieGoal - proteinKcal - carbsPerKg * weight * 4) / calorieGoal
+    fatShare = isLowFat ? Math.min(share, 0.2) : share
+  }
   let fatKcal = calorieGoal * fatShare
   if (!isKeto) {
     fatKcal = Math.min(Math.max(fatKcal, calorieGoal * 0.2), calorieGoal * 0.35)
@@ -298,7 +346,7 @@ export function energyBreakdown(profile) {
       bmr: null,
       tdee: null,
       eer: null,
-      adjustment: GOAL_ADJUSTMENT[p.goal] ?? 0,
+      adjustment: 0,
       calorieGoal: null,
     }
   }
@@ -307,7 +355,7 @@ export function energyBreakdown(profile) {
     bmr: Math.round(bmr),
     tdee,
     eer: estimateEER(p),
-    adjustment: GOAL_ADJUSTMENT[p.goal] ?? 0,
+    adjustment: goalAdjustment(p.goal, bmr * activityFactor(p.activityLevel)),
     calorieGoal: estimateTDEE(p),
   }
 }

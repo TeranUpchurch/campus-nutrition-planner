@@ -1,7 +1,7 @@
 // Design refresh (2026-12-10): quick actions (Ctrl+K), the week at a glance on
 // Today, and the phone font size that stops iPhone Safari zooming into fields.
 import AxeBuilder from '@axe-core/playwright'
-import { test, expect, addDays, campusToday, testMenu } from './fixtures.js'
+import { test, expect, addDays, campusToday, testMenu, VALID_PROFILE } from './fixtures.js'
 
 test.describe('Quick actions', () => {
   test('Ctrl+K opens it; typing and Enter start logging lunch', async ({ page, errors }) => {
@@ -209,5 +209,32 @@ test('Log Food lists the first 40 dining foods, then all of them on request', as
   await page.getByLabel('Search foods or ingredients').fill('Test food 5')
   await expect(rows).toHaveCount(2)
   await expect(page.getByText('come from University of the Pacific’s published menu')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
+test('Profile: a training choice sets protein per kg, saves, and the preview says so', async ({
+  page,
+  errors,
+}) => {
+  await page.addInitScript(
+    (profile) => localStorage.setItem('cnp.profile.v1', JSON.stringify(profile)),
+    VALID_PROFILE,
+  )
+  await page.goto('/profile')
+  const preview = page.getByRole('region', { name: 'Your calculated daily goals' })
+  // Moderately active, no specific training: 1.4 g/kg (60 kg -> 84 g).
+  await expect(preview).toContainText('84 g · 1.4 g/kg')
+  await page
+    .locator('label.profile__field', { hasText: /^Training/ })
+    .locator('select')
+    .selectOption('strength')
+  await expect(preview).toContainText('96 g · 1.6 g/kg')
+  await expect(preview).toContainText('not medical advice')
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect
+    .poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('cnp.profile.v1')).training))
+    .toBe('strength')
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
   expect(errors).toEqual([])
 })

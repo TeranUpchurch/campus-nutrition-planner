@@ -69,11 +69,46 @@ export const ACTIVITY_LEVELS = [
   },
 ]
 
+/**
+ * What the student trains for, if anything. Sets protein (and, for endurance and
+ * team sports, carbohydrate) per kg of body weight; see requirements.js.
+ */
+export const TRAINING_OPTIONS = [
+  {
+    value: 'general',
+    label: 'No specific training',
+    description: 'Targets for everyday health.',
+  },
+  {
+    value: 'strength',
+    label: 'Build muscle and strength',
+    description: 'Lifting or resistance training most weeks.',
+  },
+  {
+    value: 'endurance',
+    label: 'Endurance',
+    description: 'Running, cycling, swimming or rowing most weeks.',
+  },
+  {
+    value: 'sport',
+    label: 'Team or court sport',
+    description: 'Practices and games, such as soccer, basketball or tennis.',
+  },
+]
+
 /** Weight goal adjusts the TDEE up or down (see requirements.js). */
 export const GOAL_OPTIONS = [
-  { value: 'maintain', label: 'Maintain weight', description: 'Eat at TDEE.' },
-  { value: 'lose', label: 'Lose weight', description: 'Gentle deficit (~500 kcal/day).' },
-  { value: 'gain', label: 'Gain weight', description: 'Lean surplus (~300 kcal/day).' },
+  { value: 'maintain', label: 'Maintain weight', description: 'Eat at maintenance.' },
+  {
+    value: 'lose',
+    label: 'Lose weight',
+    description: 'Gentle deficit (about 15% below maintenance, at most 500 kcal/day).',
+  },
+  {
+    value: 'gain',
+    label: 'Gain weight',
+    description: 'Lean surplus (about 10% above maintenance).',
+  },
 ]
 
 /** Eating pattern. Affects protein/iron/zinc guidance, never blocks saving. */
@@ -119,7 +154,7 @@ export const FOCUS_OPTIONS = [
   {
     value: 'highProtein',
     label: 'High-protein',
-    description: 'More protein for training / muscle (up to ~35% of calories).',
+    description: 'Protein at 2.0 g per kg, the top of the range studied for muscle.',
   },
   {
     value: 'lowCarb',
@@ -164,6 +199,7 @@ export const PROFILE_EMPTY = {
   heightCm: '',
   weightKg: '',
   activityLevel: 'moderate',
+  training: 'general',
   goal: 'maintain',
   dietPreference: 'omnivore',
   restrictions: [],
@@ -215,6 +251,7 @@ export function normalizeProfile(raw = {}) {
     heightCm: toNumberOrNull(raw.heightCm),
     weightKg: toNumberOrNull(raw.weightKg),
     activityLevel: raw.activityLevel ?? 'moderate',
+    training: raw.training ?? 'general',
     // No weight-loss target under 18, even from an older saved profile (H8).
     goal: raw.goal === 'lose' && isMinor(raw.age) ? 'maintain' : (raw.goal ?? 'maintain'),
     dietPreference: raw.dietPreference ?? 'omnivore',
@@ -285,6 +322,7 @@ export function readStoredProfile(raw) {
     heightCm: number('heightCm'),
     weightKg: number('weightKg'),
     activityLevel: pick('activityLevel', ACTIVITY_LEVELS),
+    training: pick('training', TRAINING_OPTIONS),
     goal: pick('goal', GOAL_OPTIONS),
     dietPreference: pick('dietPreference', DIET_PREFERENCES),
     restrictions: Array.isArray(parsed.restrictions)
