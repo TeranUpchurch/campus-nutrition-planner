@@ -397,7 +397,9 @@
   cursor: pointer;
   font-weight: 650;
   color: var(--text-heading);
-  min-height: 24px;
+  /* A 44 px tall tap area, like the page's other controls, without extra space. */
+  padding-block: 10px;
+  margin-block: -10px;
 }
 .profile__custom-optional {
   font-weight: 400;
