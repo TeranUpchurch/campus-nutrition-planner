@@ -1,9 +1,14 @@
+import { memo } from 'react'
 import DiningFoodCard from '@/components/DiningFoodCard'
 import { foodLogLink } from '@/data/foodLog'
 import { t } from '@/i18n'
 
-/** The result count, an empty state, and each meal's stations and foods. */
-export default function DiningMenuResults({
+/**
+ * The result count, an empty state, and each meal's stations and foods.
+ * Memoized: a long menu is the slowest thing on the page to render, so it only
+ * re-renders when its inputs change, not on every keystroke in the search box.
+ */
+function DiningMenuResults({
   menu,
   school,
   date,
@@ -78,3 +83,5 @@ export default function DiningMenuResults({
     </>
   )
 }
+
+export default memo(DiningMenuResults)

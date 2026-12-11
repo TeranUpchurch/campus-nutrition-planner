@@ -1,34 +1,46 @@
 :root {
-  --bg: #efeee9;
+  /* Design refresh (2026-12-10): a near-neutral canvas with white cards, crisper
+     text and one vivid green, in the spirit of Apple's sites and Apple Health.
+     Every text pair below was checked: >= 4.5:1 (WCAG AA) on every light
+     surface token, lowest 4.60:1 (--muted on --lavender). */
+  --bg: #f5f5f2;
   --surface: #ffffff;
-  --text: #596269;
-  --text-heading: #201f23;
-  /* >= 4.5:1 (WCAG AA) on every light surface token, lowest 4.79:1 on --lavender. */
-  --muted: #5b6465;
-  --border: #e7e8e3;
-  --accent: #4c6c5a;
-  --accent-strong: #395917;
-  --accent-bg: #e6efea;
-  --lavender: #e3e4ea;
+  --text: #3d4441;
+  --text-heading: #1b1e1c;
+  --muted: #636a66;
+  --border: #e5e7e2;
+  --accent: #16774a;
+  --accent-strong: #0d5a35;
+  --accent-bg: #e3f1e8;
+  --lavender: #e9e9f2;
   --lavender-strong: #595d75;
-  --beige: #f1ead9;
+  --beige: #f5eedf;
   --beige-strong: #76664b; /* 4.6:1 on --beige */
-  --tosca: #e3eff0;
+  --tosca: #e4f0f1;
   --tosca-strong: #466c70; /* 4.9:1 on --tosca */
   --danger: #a13931;
   --code-bg: #f4f3ec;
-  --surface-subtle: #fafbf8;
-  --surface-inset: #f2f4ee;
-  --surface-hover: #f0f3ed;
-  --accent-tint: #e4ebdf;
-  --accent-hover: #3b5747;
-  --border-subtle: #eef0ea;
-  --border-control: #e2e6de;
-  --border-strong: #b0c4ad;
-  --primary: #201f23;
-  --primary-hover: #3b3b39;
+  --surface-subtle: #fafaf8;
+  --surface-inset: #f1f2ee;
+  --surface-hover: #eef1ec;
+  --accent-tint: #e6f1ea;
+  --accent-hover: #10653d;
+  --border-subtle: #eceee9;
+  --border-control: #dcdfd9;
+  --border-strong: #9fc4ad;
+  /* The one filled colour for primary actions and selected states. */
+  --primary: #16774a;
+  --primary-hover: #10653d;
   --on-primary: #ffffff;
-  --track: #edf1ec;
+  --track: #eceee9;
+  /* Nutrition colours, vivid like Apple Health. Numbers always sit beside them
+     in text, so the colours add meaning but never carry it alone. */
+  --ring-from: #3ccf7a;
+  --ring-to: #16774a;
+  --macro-protein: #5b57d9;
+  --macro-carbs: #ee8a0b;
+  --macro-fat: #14a8a0;
+  --water: #2f8fe0;
   --fill-green: #aac8ae;
   --fill-lavender: #b8bed5;
   --fill-beige: #e5d6b8;
@@ -44,26 +56,39 @@
   --selection: #d1dfd1;
   --sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
   --mono: ui-monospace, Consolas, monospace;
-  --radius: 22px;
+  --radius: 24px;
+  /* Type scale: big, tight display titles over calm, readable body text. */
+  --title-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  --title-tracking: -0.035em;
+  --heading-tracking: -0.02em;
+  --body-tracking: -0.006em;
   /* Smallest text size anywhere in the app: 12px at default zoom, scales with the
      user's font setting (AGENT_NOTES issues 21, 43). Never go below it. */
   --text-xs: 0.75rem;
   /* Minimum size of anything you can tap (see styles/tap-targets.css). */
   --tap-target: 44px;
-  --control-radius: 12px;
+  --control-radius: 14px;
   /* Elevation (docs/REDESIGN_PLAN.md, phase A): cards get a hairline ring plus a
      soft lift instead of a border, so no layout shifts; floating things (tab
      bar, menus, toasts) get the stronger shadow. */
   --shadow:
-    0 0 0 1px rgb(32 31 35 / 4.5%), 0 1px 2px rgb(32 31 35 / 4%), 0 6px 20px -8px rgb(32 31 35 / 8%);
-  --shadow-float: 0 0 0 1px rgb(32 31 35 / 6%), 0 12px 32px -8px rgb(32 31 35 / 22%);
+    0 0 0 1px rgb(24 32 28 / 4%), 0 1px 2px rgb(24 32 28 / 4%), 0 8px 24px -12px rgb(24 32 28 / 10%);
+  --shadow-hover:
+    0 0 0 1px rgb(24 32 28 / 5%), 0 2px 4px rgb(24 32 28 / 5%),
+    0 16px 36px -14px rgb(24 32 28 / 18%);
+  --shadow-float: 0 0 0 1px rgb(24 32 28 / 6%), 0 16px 40px -10px rgb(24 32 28 / 24%);
+  /* Frosted bars (phone header and tab bar), like Apple's navigation. */
+  --glass: rgb(255 255 255 / 72%);
+  --glass-filter: saturate(180%) blur(20px);
   --sidebar-width: 248px;
   /* Motion: short and purposeful; every animation is switched off under
      prefers-reduced-motion (see the end of this file). */
   --motion-fast: 160ms;
   --motion: 260ms;
-  --motion-slow: 600ms;
+  --motion-slow: 700ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* A gentle overshoot for things that settle into place. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
   --max-width: 1320px;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
@@ -77,8 +102,8 @@
      --card-pad   inside a card;
      --stack-gap  between related items inside a block (heading and its
                   content, a list and its note). Phones get tighter values. */
-  --page-gap: var(--space-6);
-  --card-pad: var(--space-6);
+  --page-gap: 1.75rem;
+  --card-pad: 1.75rem;
   --stack-gap: var(--space-3);
   font-family: var(--sans);
   font-size: 1rem;
@@ -86,6 +111,7 @@
   color: var(--text);
   background: var(--bg);
   color-scheme: light;
+  letter-spacing: var(--body-tracking);
   text-rendering: optimizeLegibility;
   /* Tabular figures: totals don't jitter as they change, and columns of numbers line up. */
   font-variant-numeric: tabular-nums;
@@ -93,35 +119,43 @@
   -moz-osx-font-smoothing: grayscale;
 }
 :root[data-theme='dark'] {
-  --bg: #141b18;
-  --surface: #1e2823;
-  --text: #c3cec6;
-  --text-heading: #edf2ec;
-  --muted: #a3b2a7;
-  --border: #38483e;
-  --accent: #acd1b2;
-  --accent-strong: #bcdda0;
-  --accent-bg: #2d4435;
-  --lavender: #38394c;
+  /* Near-black with a hint of green; >= 4.5:1 for every text pair (lowest 4.71:1,
+     --muted on --beige). */
+  --bg: #0b0e0d;
+  --surface: #161a18;
+  --text: #c6cdc9;
+  --text-heading: #f2f5f3;
+  --muted: #98a19c;
+  --border: #2a312d;
+  --accent: #5dd08d;
+  --accent-strong: #8ae3ae;
+  --accent-bg: #163423;
+  --lavender: #2a2a3d;
   --lavender-strong: #c8c5ec;
-  --beige: #443d2e;
+  --beige: #3a3324;
   --beige-strong: #e0c795;
-  --tosca: #293f42;
+  --tosca: #1d3537;
   --tosca-strong: #a4d2d5;
   --danger: #ffb0a4;
-  --code-bg: #29352d;
-  --surface-subtle: #19221d;
-  --surface-inset: #26332b;
-  --surface-hover: #34453a;
-  --accent-tint: #293d2e;
-  --accent-hover: #bddfc2;
-  --border-subtle: #303e35;
-  --border-control: #46584a;
-  --border-strong: #7b9c7e;
-  --primary: #dbe8dc;
-  --primary-hover: #c0d8c3;
-  --on-primary: #142219;
-  --track: #35453a;
+  --code-bg: #1e2320;
+  --surface-subtle: #121614;
+  --surface-inset: #1e2320;
+  --surface-hover: #252b28;
+  --accent-tint: #163020;
+  --accent-hover: #7ddca3;
+  --border-subtle: #222825;
+  --border-control: #363e39;
+  --border-strong: #4f8a66;
+  --primary: #4cc581;
+  --primary-hover: #66d396;
+  --on-primary: #04210f;
+  --track: #262d29;
+  --ring-from: #7cf0a8;
+  --ring-to: #2fb66a;
+  --macro-protein: #8b88ff;
+  --macro-carbs: #ffb340;
+  --macro-fat: #3fd6c6;
+  --water: #5ab0ff;
   --fill-green: #91bb98;
   --fill-lavender: #a9a4d0;
   --fill-beige: #c8ad7b;
@@ -134,10 +168,13 @@
   --meal-bg: #2e4633;
   --meal-text: #c3e7c0;
   --meal-border: #91bb98;
-  --selection: #466c50;
+  --selection: #2e6b47;
   --shadow:
-    0 0 0 1px rgb(255 255 255 / 5%), 0 1px 2px rgb(0 0 0 / 20%), 0 8px 24px -10px rgb(0 0 0 / 40%);
-  --shadow-float: 0 0 0 1px rgb(255 255 255 / 8%), 0 14px 36px -8px rgb(0 0 0 / 55%);
+    0 0 0 1px rgb(255 255 255 / 6%), 0 1px 2px rgb(0 0 0 / 30%), 0 8px 24px -12px rgb(0 0 0 / 50%);
+  --shadow-hover:
+    0 0 0 1px rgb(255 255 255 / 9%), 0 2px 4px rgb(0 0 0 / 30%), 0 16px 36px -14px rgb(0 0 0 / 60%);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 9%), 0 16px 40px -8px rgb(0 0 0 / 65%);
+  --glass: rgb(22 26 24 / 72%);
   color-scheme: dark;
 }
 *,
@@ -164,9 +201,14 @@ h4,
 h5,
 h6 {
   color: var(--text-heading);
-  line-height: 1.3;
-  font-weight: 500;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: var(--heading-tracking);
   margin: 0 0 0.5em;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
 }
 p {
   margin: 0 0 1em;
@@ -275,6 +317,11 @@ h1[tabindex='-1']:focus {
     --page-gap: var(--space-4);
     --card-pad: var(--space-5);
   }
+  /* iPhone Safari zooms the whole page into any field with text under 16 px
+     (it did on Dining, Meal Plan, Profile and Schedule). */
+  :is(input:not([type='checkbox'], [type='radio'], [type='range']), select, textarea) {
+    font-size: max(1rem, 16px) !important;
+  }
 }
 
 /* Page changes cross-fade with the browser's own View Transitions (navigation
@@ -324,6 +371,34 @@ button,
 :is(button:not(:disabled), .dashboard__shortcuts a, .not-found__places a):active {
   scale: 0.97;
 }
+/* Expandable sections (nutrition details, station lists, tables) open and close
+   smoothly where the browser can animate to `auto` height; elsewhere they
+   toggle at once as before. */
+@supports selector(::details-content) {
+  :root {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    /* Room for focus rings on the fields inside. */
+    overflow-clip-margin: 6px;
+    opacity: 0;
+    transition:
+      block-size var(--motion) var(--ease-out),
+      opacity var(--motion-fast) var(--ease-out),
+      content-visibility var(--motion) allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  details::details-content {
+    transition: none !important;
+  }
+}
 /* A newly logged food settles into its list instead of appearing at once. */
 .log-food__entry,
 .meal-card__foods > li {
@@ -336,5 +411,48 @@ button,
   .meal-card__foods > li {
     opacity: 0;
     translate: 0 6px;
+  }
+}
+
+/* Design refresh: a page's blocks settle in one after another when it opens,
+   like Apple's product pages. Opacity and translate only (no layout work), at
+   most eight blocks, and none of it under prefers-reduced-motion. */
+@media (prefers-reduced-motion: no-preference) {
+  #main-content > * > :nth-child(-n + 8) {
+    animation: page-rise 480ms var(--ease-out) both;
+  }
+  #main-content > * > :nth-child(2) {
+    animation-delay: 40ms;
+  }
+  #main-content > * > :nth-child(3) {
+    animation-delay: 80ms;
+  }
+  #main-content > * > :nth-child(4) {
+    animation-delay: 120ms;
+  }
+  #main-content > * > :nth-child(5) {
+    animation-delay: 160ms;
+  }
+  #main-content > * > :nth-child(n + 6) {
+    animation-delay: 200ms;
+  }
+  .app__heading {
+    animation: page-rise 420ms var(--ease-out) both;
+  }
+}
+@keyframes page-rise {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+/* Links that lead somewhere nudge their chevron forward under the pointer. */
+.dashboard__shortcuts a > .app-icon:last-child {
+  transition: translate var(--motion) var(--ease-spring);
+}
+@media (hover: hover) {
+  .dashboard__shortcuts a:hover > .app-icon:last-child {
+    translate: 3px 0;
   }
 }

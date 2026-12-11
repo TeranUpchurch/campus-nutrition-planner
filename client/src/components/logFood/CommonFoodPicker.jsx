@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { formatCalories } from '@/data/foodLog'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
 import AppIcon from '@/components/AppIcon'
@@ -7,7 +8,9 @@ import FoodReview from './FoodReview'
 import { t } from '@/i18n'
 
 function CommonFoodPicker({ date, meal, errors, setErrors, onSave, focusEditor, onManual }) {
-  const [search, setSearch] = useState('')
+  const [params] = useSearchParams()
+  // Quick actions can open Log Food with a search already typed (?q=pizza).
+  const [search, setSearch] = useState(() => (params.get('q') ?? '').slice(0, 100))
   const [attempt, setAttempt] = useState(0)
   const [snapshot, setSnapshot] = useState(null)
   const [selection, setSelection] = useState(null)

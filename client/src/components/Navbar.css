@@ -27,19 +27,23 @@
   color: var(--text-heading);
   text-decoration: none;
 }
+/* The app's mark as a little app icon: a green gradient tile with the leaf. */
 .navbar__brand-mark {
   display: grid;
   place-items: center;
   flex: none;
   width: 48px;
   height: 48px;
-  border-radius: 50%;
-  color: var(--accent-strong);
-  background: var(--accent-tint);
-  transition: transform var(--motion-fast) var(--ease-out);
+  border-radius: 30%;
+  color: #ffffff;
+  background: linear-gradient(145deg, var(--ring-from), var(--ring-to));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 30%),
+    0 6px 14px -6px color-mix(in srgb, var(--ring-to) 80%, transparent);
+  transition: transform var(--motion) var(--ease-spring);
 }
 .navbar__brand:hover .navbar__brand-mark {
-  transform: rotate(-8deg);
+  transform: rotate(-8deg) scale(1.04);
 }
 .navbar__wordmark {
   display: none;
@@ -78,7 +82,30 @@
 .navbar__link--active,
 .navbar__link--active:hover {
   color: var(--on-primary);
+  background: transparent;
+}
+/* The active tab's background is its own element with its own transition name,
+   so on a page change it slides to the new tab instead of blinking across. */
+.navbar__link {
+  isolation: isolate;
+}
+.navbar__indicator {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
   background: var(--primary);
+  view-transition-name: nav-indicator;
+}
+::view-transition-group(nav-indicator) {
+  animation-duration: 420ms;
+  animation-timing-function: var(--ease-spring);
+}
+.navbar__link .app-icon {
+  transition: transform var(--motion) var(--ease-spring);
+}
+.navbar__link--active .app-icon {
+  transform: scale(1.06);
 }
 /* Tablet rail: the label is a tooltip on hover and keyboard focus. */
 .navbar__label {
@@ -173,15 +200,21 @@
   }
   .navbar__link:hover {
     background: var(--surface-hover);
+    color: var(--text-heading);
   }
+  /* Where you are: a soft green highlight with a green icon, as in the side
+     bars of Apple's own apps. */
   .navbar__link--active,
   .navbar__link--active:hover {
-    color: var(--text-heading);
-    background: var(--surface);
-    box-shadow: var(--shadow);
+    color: var(--accent-strong);
+    font-weight: 600;
+  }
+  .navbar__indicator {
+    background: var(--accent-bg);
   }
   .navbar__link--active .app-icon {
     color: var(--accent);
+    transform: none;
   }
   .navbar__label {
     position: static;
@@ -226,12 +259,23 @@
     justify-content: space-around;
     gap: 4px;
     padding: 8px;
-    border: 1px solid var(--border);
-    border-radius: 26px;
-    background: color-mix(in srgb, var(--surface) 88%, transparent);
-    -webkit-backdrop-filter: blur(18px) saturate(1.6);
-    backdrop-filter: blur(18px) saturate(1.6);
+    border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+    border-radius: 28px;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
     box-shadow: var(--shadow-float);
+  }
+  /* iOS-style tabs: the current one is tinted, not filled. */
+  .navbar__link--active,
+  .navbar__link--active:hover {
+    color: var(--accent-strong);
+  }
+  .navbar__indicator {
+    background: var(--accent-bg);
+  }
+  .navbar__link--active .navbar__mobile-label {
+    font-weight: 600;
   }
   .navbar__link {
     width: auto;
