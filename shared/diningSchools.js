@@ -224,6 +224,16 @@ export const DINING_SCHOOLS = [
     timezone: 'America/Los_Angeles',
     cafe: { name: 'Goudy Commons', sourceUrl: 'https://willamette.cafebonappetit.com/cafe/goudy/' },
   },
+  {
+    id: 'case-western',
+    name: 'Case Western Reserve University',
+    aliases: ['case', 'cwru', 'case western'],
+    timezone: 'America/New_York',
+    cafe: {
+      name: 'Leutner Commons',
+      sourceUrl: 'https://case.cafebonappetit.com/cafe/leutner-cafe/',
+    },
+  },
 ]
 
 export function diningSchool(id) {
