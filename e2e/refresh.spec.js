@@ -238,3 +238,55 @@ test('Profile: a training choice sets protein per kg, saves, and the preview say
   expect(results.violations).toEqual([])
   expect(errors).toEqual([])
 })
+
+test('Profile: your own calorie and macro targets are saved and used on Today', async ({
+  page,
+  errors,
+}) => {
+  // Seed once: later page loads must keep what the test saved.
+  await page.addInitScript((profile) => {
+    if (sessionStorage.getItem('seeded')) return
+    sessionStorage.setItem('seeded', '1')
+    localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+  }, VALID_PROFILE)
+  await page.goto('/profile')
+  const card = page.locator('details.profile__custom')
+  // Closed until a student opens it, when none are set.
+  await expect(card).not.toHaveAttribute('open')
+  await card.locator('summary').click()
+  const calories = page.getByLabel('Calories (kcal)')
+  await expect(calories).toHaveAttribute('placeholder', /^Calculated: /)
+  // Out of range: explained, linked to the field, and nothing saved.
+  await calories.fill('900')
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect(calories).toHaveAttribute('aria-invalid', 'true')
+  await expect(page.getByText(/doctor or registered dietitian/).first()).toBeVisible()
+  await calories.fill('2500')
+  await page.getByLabel('Protein (g)').fill('140')
+  const preview = page.getByRole('region', { name: 'Your calculated daily goals' })
+  await expect(preview).toContainText('2,500 kcal/day')
+  await expect(preview).toContainText('your own target')
+  await expect(preview.locator('.profile__preview-item', { hasText: 'Protein' })).toContainText(
+    '140 g',
+  )
+  await page.getByRole('button', { name: 'Save profile' }).click()
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const saved = JSON.parse(localStorage.getItem('cnp.profile.v1'))
+        return [saved.customCalories, saved.customProtein, saved.customFat]
+      }),
+    )
+    .toEqual([2500, 140, null])
+  const results = await new AxeBuilder({ page }).analyze()
+  expect(results.violations).toEqual([])
+  // Today uses the saved targets.
+  await page.goto('/')
+  await expect(page.locator('main')).toContainText(/of\s*2,500\s*kcal/)
+  await expect(page.locator('main')).toContainText(/of\s*140\s*g/)
+  // Reopening Profile shows the card open with the values.
+  await page.goto('/profile')
+  await expect(card).toHaveAttribute('open')
+  await expect(calories).toHaveValue('2500')
+  expect(errors).toEqual([])
+})

@@ -49,6 +49,13 @@ export default function Help() {
             depending on your focus; the lower-carb focus and the keto pattern are higher), and the
             rest from carbohydrates. Fat stays at 20% of calories or more.
           </dd>
+          <dt>Your own targets</dt>
+          <dd>
+            On your profile you can set your own calories, protein, carbs or fat, for example
+            numbers from a coach, doctor or dietitian. Any you leave blank stay calculated, and
+            calculated macros adjust to fit the ones you set. Calories can be set from 1,200 to
+            6,000 kcal.
+          </dd>
           <dt>Research behind these</dt>
           <dd>
             International Society of Sports Nutrition position stand on protein (2017); the joint

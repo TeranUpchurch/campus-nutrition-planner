@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
 import { isProfileComplete, normalizeProfile } from '@/data/profile'
-import { energyBreakdown, macroTargetsG, microTargets } from '@/data/requirements'
+import { calorieAndMacroTargets, energyBreakdown, microTargets } from '@/data/requirements'
 import { NUTRIENTS } from '@/data/nutrients'
 import { formatNumber } from '@/utils/format'
 
@@ -13,24 +13,37 @@ export default function GoalPreview({ form }) {
   const normalized = useMemo(() => normalizeProfile(form), [form])
   const complete = isProfileComplete(form)
   const energy = useMemo(() => energyBreakdown(normalized), [normalized])
-  const macros = useMemo(
-    () => macroTargetsG(normalized, energy.calorieGoal),
-    [normalized, energy.calorieGoal],
-  )
+  const macros = useMemo(() => calorieAndMacroTargets(normalized), [normalized])
   const micros = useMemo(() => microTargets(normalized, {}), [normalized])
-  if (!complete) return null
+  if (!complete || !macros) return null
+  // Hand-set macros can add up to more or less than the calories; say so.
+  const macroGap = macros.macroCalories - macros.calories
+  const showGap = Math.abs(macroGap) > macros.calories * 0.05
   return (
     <section className="profile__preview" aria-label="Your calculated daily goals">
       <h2 className="profile__preview-title">Your daily targets</h2>
       <p className="profile__preview-energy">
-        {formatNumber(energy.calorieGoal)} kcal/day
-        <span className="profile__preview-math">
-          (BMR {formatNumber(energy.bmr)} x activity = TDEE {formatNumber(energy.tdee)}
-          {energy.adjustment !== 0 &&
-            ` ${energy.adjustment > 0 ? '+' : ''}${energy.adjustment} goal`}
-          )
-        </span>
+        {formatNumber(macros.calories)} kcal/day
+        {macros.custom.calories ? (
+          <span className="profile__preview-math">
+            (your own target; calculated {formatNumber(energy.calorieGoal)})
+          </span>
+        ) : (
+          <span className="profile__preview-math">
+            (BMR {formatNumber(energy.bmr)} x activity = TDEE {formatNumber(energy.tdee)}
+            {energy.adjustment !== 0 &&
+              ` ${energy.adjustment > 0 ? '+' : ''}${energy.adjustment} goal`}
+            )
+          </span>
+        )}
       </p>
+      {showGap && (
+        <p className="profile__custom-note" role="status">
+          Your macros add up to {formatNumber(macros.macroCalories)} kcal,{' '}
+          {formatNumber(Math.abs(macroGap))} kcal {macroGap > 0 ? 'more' : 'less'} than your calorie
+          target.
+        </p>
+      )}
       <ul className="profile__preview-list">
         {PREVIEW_IDS.map((id) => {
           const meta = NUTRIENTS[id]
@@ -49,9 +62,13 @@ export default function GoalPreview({ form }) {
             (id === 'protein' || id === 'carbs') && normalized.weightKg > 0
               ? value / normalized.weightKg
               : null
+          const own = macros.custom[id]
           return (
             <li key={id} className="profile__preview-item">
-              <span>{meta.label}</span>
+              <span>
+                {meta.label}
+                {own && <span className="profile__preview-own"> · your own</span>}
+              </span>
               <strong>
                 {formatNumber(value)} {meta.unit}
                 {perKg !== null && (

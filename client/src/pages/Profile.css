@@ -391,3 +391,39 @@
   color: var(--muted);
   white-space: nowrap;
 }
+
+/* Your own targets: a card that opens like the other expandable sections. */
+.profile__custom-summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--text-heading);
+  /* A 44 px tall tap area, like the page's other controls, without extra space. */
+  padding-block: 10px;
+  margin-block: -10px;
+}
+.profile__custom-optional {
+  font-weight: 400;
+  color: var(--muted);
+}
+.profile__custom-grid {
+  margin-top: var(--space-3);
+}
+.profile__custom-note {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+}
+/* Mid widths: cards sit two across, so this one takes a full row. */
+.app__workspace .profile__custom {
+  grid-column: 1 / -1;
+}
+.profile__preview-own {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+/* Laptops: the form is one column with the targets pinned beside it. */
+@media (min-width: 1101px) {
+  .app__workspace .profile__form .profile__custom {
+    grid-column: 1;
+  }
+}

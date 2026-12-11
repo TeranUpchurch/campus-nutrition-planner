@@ -19,6 +19,7 @@ import { invalidProps, toggleListValue } from '@/data/profileForm'
 import { focusFirstInvalid } from '@/utils/formFocus'
 import FieldError from '@/components/profile/FieldError'
 import GoalPreview from '@/components/profile/GoalPreview'
+import CustomTargetsFields from '@/components/profile/CustomTargetsFields'
 import DataExport from '@/components/profile/DataExport'
 import AccountSettings from '@/components/profile/AccountSettings'
 import HeightField from '@/components/profile/HeightField'
@@ -163,6 +164,7 @@ function Profile() {
 
         <LifestyleFields form={form} set={set} />
         <DietaryNeedsFields form={form} set={set} onToggleRestriction={toggleRestriction} />
+        <CustomTargetsFields form={form} set={set} errors={errors} />
 
         <GoalPreview form={form} />
 

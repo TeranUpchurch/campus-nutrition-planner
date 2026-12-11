@@ -177,8 +177,10 @@ export function proteinTargetG(profile, calorieGoal) {
  * Focus sets the fat share; keto/mediterranean intentionally sit outside
  * the standard AMDR fat range (documented, not clamped away).
  */
-export function macroTargetsG(profile, calorieGoal) {
-  const protein = proteinTargetG(profile, calorieGoal)
+export function macroTargetsG(profile, calorieGoal, overrides = {}) {
+  const protein = Number.isFinite(overrides.protein)
+    ? overrides.protein
+    : proteinTargetG(profile, calorieGoal)
   if (!Number.isFinite(calorieGoal) || calorieGoal <= 0 || protein === null) {
     return { protein, fat: null, carbs: null }
   }
@@ -203,7 +205,7 @@ export function macroTargetsG(profile, calorieGoal) {
     fatKcal = Math.min(Math.max(fatKcal, calorieGoal * 0.2), calorieGoal * 0.35)
   }
   fatKcal = Math.min(fatKcal, Math.max(calorieGoal - proteinKcal, 0))
-  const fat = Math.round(fatKcal / 9)
+  const fat = Number.isFinite(overrides.fat) ? overrides.fat : Math.round(fatKcal / 9)
   const carbs = Math.max(Math.round((calorieGoal - proteinKcal - fat * 9) / 4), 0)
   return { protein, fat, carbs }
 }
@@ -314,15 +316,46 @@ export function microTargets(profile, fallbackGoals = {}) {
 }
 
 /**
+ * Calories and macros in effect: the student's own targets where set, the
+ * calculated ones otherwise. Calculated macros fill whatever the student left
+ * blank, fitted to their calories and any protein or fat they chose. Null when
+ * the profile is incomplete. `calculated` holds the targets without overrides,
+ * `custom` which ones the student set, and `macroCalories` what the macros add
+ * up to (it can differ from `calories` when every macro is set by hand).
+ */
+export function calorieAndMacroTargets(profile) {
+  const p = normalizeProfile(profile)
+  const auto = estimateTDEE(p)
+  if (auto === null) return null
+  const calories = p.customCalories ?? auto
+  const macros = macroTargetsG(p, calories, { protein: p.customProtein, fat: p.customFat })
+  const carbs = p.customCarbs ?? macros.carbs
+  return {
+    calories,
+    protein: macros.protein,
+    fat: macros.fat,
+    carbs,
+    macroCalories: Math.round(macros.protein * 4 + carbs * 4 + macros.fat * 9),
+    calculated: { calories: auto, ...macroTargetsG(p, auto) },
+    custom: {
+      calories: p.customCalories !== null,
+      protein: p.customProtein !== null,
+      carbs: p.customCarbs !== null,
+      fat: p.customFat !== null,
+    },
+  }
+}
+
+/**
  * Full goal map for every nutrient id. Personalized when the profile is
  * complete, otherwise each nutrient falls back to `fallbackGoals`
  * (normally the defaultGoal map built by nutrients.js).
  */
 export function personalizedGoals(profile, fallbackGoals = {}) {
   const p = normalizeProfile(profile)
-  const calories = estimateTDEE(p)
-  if (calories === null) return { ...fallbackGoals }
-  const macros = macroTargetsG(p, calories)
+  const targets = calorieAndMacroTargets(p)
+  if (targets === null) return { ...fallbackGoals }
+  const { calories, ...macros } = targets
   const micros = microTargets(p, fallbackGoals)
   return {
     ...fallbackGoals,
