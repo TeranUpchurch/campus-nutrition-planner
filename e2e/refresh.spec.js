@@ -182,3 +182,32 @@ test('a closed dining station builds its foods only when opened', async ({ page,
   await expect(page.locator('.dining-food')).toHaveCount(5)
   expect(errors).toEqual([])
 })
+
+test('Log Food lists the first 40 dining foods, then all of them on request', async ({
+  page,
+  errors,
+}) => {
+  const menu = testMenu()
+  const [breakfast] = menu.meals
+  const [griddle] = breakfast.stations
+  const items = Array.from({ length: 50 }, (_, n) => ({
+    ...griddle.items[0],
+    id: `food-${n}`,
+    name: `Test food ${n + 1}`,
+  }))
+  breakfast.stations = [{ ...griddle, items }]
+  menu.meals = [breakfast]
+  await page.route('**/api/dining/pacific*', (route) => route.fulfill({ json: menu }))
+  await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+  await page.goto('/log')
+  await page.getByRole('button', { name: 'Dining hall' }).click()
+  const rows = page.locator('.log-food__menu-item')
+  await expect(rows).toHaveCount(40)
+  await page.getByRole('button', { name: 'Show all 50 foods' }).click()
+  await expect(rows).toHaveCount(50)
+  // Searching starts again from the top, and the source is the school's own menu.
+  await page.getByLabel('Search foods or ingredients').fill('Test food 5')
+  await expect(rows).toHaveCount(2)
+  await expect(page.getByText('come from University of the Pacific’s published menu')).toBeVisible()
+  expect(errors).toEqual([])
+})

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { memo, useDeferredValue, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   DINING_SCHOOLS,
@@ -56,7 +56,13 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
         }
       : null
   const selected = selection || requested
-  const filtered = menu ? filterDiningMeals(menu.meals, { mealId: period, search }) : []
+  // Filtering a big hall's menu (700+ foods) on every keystroke made typing lag;
+  // the list follows the search a moment later instead (as on Campus Dining).
+  const deferredSearch = useDeferredValue(search)
+  const filtered = useMemo(
+    () => (menu ? filterDiningMeals(menu.meals, { mealId: period, search: deferredSearch }) : []),
+    [menu, period, deferredSearch],
+  )
   const count = filtered.reduce(
     (sum, group) =>
       sum + group.stations.reduce((total, station) => total + station.items.length, 0),
@@ -206,55 +212,97 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
           <p>Try another search, meal period, or menu date. You can always add a food manually.</p>
         </div>
       )}
-      <div className="log-food__menu-results">
-        {filtered.map((group) => (
-          <section key={group.id}>
-            <h3>{group.name}</h3>
-            {group.stations.map((station) => (
-              <div className="log-food__station" key={station.id}>
-                <h4>{station.name}</h4>
-                {station.items.map((item, index) => {
-                  const food = foodFromDining(item, menu, group, station)
-                  return (
-                    <article className="log-food__menu-item" key={`${item.id}:${index}`}>
-                      <div>
-                        <h5>{item.name}</h5>
-                        {item.description && <p>{item.description}</p>}
-                        <span>
-                          {food.nutrients.calories === undefined
-                            ? item.detailUrl
-                              ? 'See published food details'
-                              : 'Calories not published'
-                            : `${formatCalories(food.nutrients.calories)} kcal per serving`}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="log-food__select"
-                        aria-label={`Select ${item.name} from ${group.name}, ${station.name}`}
-                        onClick={() => {
-                          setSelection({ item, menu, period: group, station })
-                          setErrors({})
-                          focusEditor()
-                        }}
-                      >
-                        <AppIcon name="plus" size={18} />
-                        <span>Select</span>
-                      </button>
-                    </article>
-                  )
-                })}
-              </div>
-            ))}
-          </section>
-        ))}
-      </div>
+      {menu && (
+        <DiningMenuList
+          // A new search, period, school or date starts again from the top of the list.
+          key={`${schoolId}:${menuDate}:${period}:${deferredSearch}`}
+          groups={filtered}
+          count={count}
+          menu={menu}
+          onSelect={(choice) => {
+            setSelection(choice)
+            setErrors({})
+            focusEditor()
+          }}
+        />
+      )}
       <p className="log-food__hint">
-        Nutrition and ingredients are provided by Bon Appétit.{' '}
+        Nutrition and ingredients come from {school.name}&rsquo;s published menu.{' '}
         <Link to={ROUTES.DINING}>View dining hours and all menu details.</Link>
       </p>
     </section>
   )
 }
+
+// The first foods show at once; the rest wait for "Show all", so opening the tab
+// on a big hall's menu does not build hundreds of rows a student will not scroll to.
+const FIRST_FOODS = 40
+
+/** The matching foods, grouped by meal period and station. */
+const DiningMenuList = memo(function DiningMenuList({ groups, count, menu, onSelect }) {
+  const [showAll, setShowAll] = useState(false)
+  let left = showAll ? Infinity : FIRST_FOODS
+  const shown = []
+  for (const group of groups) {
+    const stations = []
+    for (const station of group.stations) {
+      if (left <= 0) break
+      const items = station.items.slice(0, left)
+      left -= items.length
+      stations.push({ ...station, items, all: station })
+    }
+    if (stations.length) shown.push({ ...group, stations })
+  }
+  return (
+    <div className="log-food__menu-results">
+      {shown.map((group) => (
+        <section key={group.id}>
+          <h3>{group.name}</h3>
+          {group.stations.map((station) => (
+            <div className="log-food__station" key={station.id}>
+              <h4>{station.name}</h4>
+              {station.items.map((item, index) => {
+                const food = foodFromDining(item, menu, group, station.all)
+                return (
+                  <article className="log-food__menu-item" key={`${item.id}:${index}`}>
+                    <div>
+                      <h5>{item.name}</h5>
+                      {item.description && <p>{item.description}</p>}
+                      <span>
+                        {food.nutrients.calories === undefined
+                          ? item.detailUrl
+                            ? 'See published food details'
+                            : 'Calories not published'
+                          : `${formatCalories(food.nutrients.calories)} kcal per serving`}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="log-food__select"
+                      aria-label={`Select ${item.name} from ${group.name}, ${station.name}`}
+                      onClick={() => onSelect({ item, menu, period: group, station: station.all })}
+                    >
+                      <AppIcon name="plus" size={18} />
+                      <span>Select</span>
+                    </button>
+                  </article>
+                )
+              })}
+            </div>
+          ))}
+        </section>
+      ))}
+      {!showAll && count > FIRST_FOODS && (
+        <button
+          type="button"
+          className="log-food__secondary log-food__show-all"
+          onClick={() => setShowAll(true)}
+        >
+          {t('count.showAllFoods', { count })}
+        </button>
+      )}
+    </div>
+  )
+})
 
 export default DiningPicker
