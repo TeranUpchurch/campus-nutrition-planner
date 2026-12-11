@@ -25,6 +25,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
+  // GitHub's runners have 4 cores; Playwright would use 2. Chrome runs on all 4.
+  // Firefox and WebKit are heavier and keep 2 (each has its own job).
+  workers: process.env.CI ? (process.env.E2E_ALL_BROWSERS ? 2 : 4) : undefined,
   timeout: 30_000,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: {

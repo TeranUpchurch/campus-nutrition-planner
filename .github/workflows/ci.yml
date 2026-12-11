@@ -1,10 +1,21 @@
 name: CI
 
+# Pull requests only: a PR's run already tests the merged result, and the
+# release PR (dev -> main) tests dev again, so runs on push repeated work.
+# "Run workflow" on the Actions tab runs it on any branch by hand.
+# Docs-only changes skip these jobs; the secret scan (secrets.yml) always runs.
 on:
-  push:
-    branches: [main, dev]
   pull_request:
     branches: [main, dev]
+    paths-ignore:
+      - '**/*.md'
+      - 'docs/**'
+  workflow_dispatch:
+
+# A new push to a pull request cancels its older, now pointless run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 # Least privilege: this workflow only ever needs to read the repository.
 permissions:
@@ -51,9 +62,6 @@ jobs:
         env:
           TZ: Pacific/Auckland
 
-      - name: Build client
-        run: npm run build
-
       # The e2e API uses a throwaway MongoDB (mongodb-memory-server, issue 99). Its
       # binary is downloaded once per lockfile change instead of on every run.
       - name: Cache the test MongoDB binary
@@ -62,7 +70,8 @@ jobs:
           path: .cache/mongodb-binaries
           key: mongodb-chrome-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      # Playwright in the runner's preinstalled Google Chrome (plan task U10):
+      # Playwright in the runner's preinstalled Google Chrome (plan task U10). The
+      # test web server builds the client first, so this also checks the build:
       # every page at 4 widths (overflow, 44 px targets, axe), journeys, accounts
       # and features. The test API uses a throwaway database and an AI stand-in,
       # and no school website or paid service is contacted (issue 99).
@@ -84,10 +93,15 @@ jobs:
 
   browsers:
     # The journeys, accounts and features in Firefox and WebKit (Safari's engine,
-    # on an iPhone-sized screen), plan task Q11. A separate job so the main checks stay fast.
-    name: Journeys in Firefox and WebKit
+    # on an iPhone-sized screen), plan task Q11. One job per browser, side by
+    # side, so neither waits for the other.
+    name: Journeys in ${{ matrix.browser == 'webkit' && 'WebKit' || 'Firefox' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [firefox, webkit]
     # Playwright's own image already has Firefox, WebKit and their system
     # libraries. Installing them with apt took up to 15 minutes on a slow mirror
     # and once cancelled the job (2026-12-07). The tag must match the
@@ -118,10 +132,10 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/mongodb-binaries
-          key: mongodb-container-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+          key: mongodb-container-${{ matrix.browser }}-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
       - name: End-to-end journeys, accounts and features
-        run: npm run test:e2e -- --project firefox --project webkit
+        run: npm run test:e2e -- --project ${{ matrix.browser }}
         env:
           E2E_ALL_BROWSERS: '1'
 
@@ -129,36 +143,6 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-traces-browsers
+          name: playwright-traces-${{ matrix.browser }}
           path: test-results/
           retention-days: 7
-
-  secrets:
-    # Scans the whole git history for committed keys and passwords (plan task S20).
-    # Uses the MIT-licensed gitleaks CLI, checksum-verified. The gitleaks GitHub
-    # Action is avoided: it has a commercial licence and reports the repository to a
-    # licence service.
-    name: Secret scan
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-
-    steps:
-      - name: Checkout (full history)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Install gitleaks
-        env:
-          VERSION: 8.30.1
-          SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
-        run: |
-          url="https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}"
-          curl -sSfL -o gitleaks.tar.gz "${url}/gitleaks_${VERSION}_linux_x64.tar.gz"
-          echo "${SHA256}  gitleaks.tar.gz" | sha256sum --check
-          tar -xzf gitleaks.tar.gz gitleaks
-
-      - name: Scan every commit
-        # --redact masks the secret itself; --verbose shows the file, rule and commit.
-        run: ./gitleaks git --redact --verbose --no-banner --exit-code 1 .
