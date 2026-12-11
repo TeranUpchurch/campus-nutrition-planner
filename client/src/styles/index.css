@@ -392,7 +392,8 @@ button,
 /* Expandable sections (nutrition details, station lists, tables) open and close
    smoothly where the browser can animate to `auto` height; elsewhere they
    toggle at once as before. */
-@supports selector(::details-content) {
+/* Both are needed: Safari has ::details-content but cannot animate to `auto`. */
+@supports (interpolate-size: allow-keywords) and selector(::details-content) {
   :root {
     interpolate-size: allow-keywords;
   }
