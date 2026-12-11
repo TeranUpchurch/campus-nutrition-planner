@@ -242,6 +242,16 @@ export const DINING_SCHOOLS = [
       sourceUrl: 'https://case.cafebonappetit.com/cafe/leutner-cafe/',
     },
   },
+  {
+    id: 'emory',
+    name: 'Emory University',
+    aliases: ['emory'],
+    timezone: 'America/New_York',
+    cafe: {
+      name: 'Dobbs Common Table',
+      sourceUrl: 'https://emoryatlanta.cafebonappetit.com/cafe/dobbs-common-table/',
+    },
+  },
 ]
 
 export function diningSchool(id) {
