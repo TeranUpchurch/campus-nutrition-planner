@@ -356,6 +356,18 @@ export function formatAmount(value) {
   return formatNumber(value, { maximumFractionDigits: 2 })
 }
 
+/**
+ * How much was eaten, in words: "1 medium" for one serving rather than
+ * "1 × 1 medium", "2 × 1 cup" for more, and "1 serving" when the serving
+ * has no unit of its own.
+ */
+export function servingText(servings, serving = '') {
+  const size = String(serving ?? '').trim()
+  const unitless = size === '' || size === '1'
+  if (Number(servings) === 1) return unitless ? '1 serving' : size
+  return unitless ? `${formatAmount(servings)} servings` : `${formatAmount(servings)} × ${size}`
+}
+
 /** Calories as whole numbers: the estimates are not precise to the decimal. */
 export function formatCalories(value) {
   return formatNumber(Math.round(Number(value) || 0), { maximumFractionDigits: 0 })

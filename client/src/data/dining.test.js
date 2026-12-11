@@ -12,6 +12,7 @@ import {
   normalizeDiningMenu,
   resolveDiningSchool,
   todayTimezoneFor,
+  diningStatusOpen,
 } from './dining.js'
 
 const foods = [
@@ -234,4 +235,17 @@ test('menu date options always include the chosen date, first when it is not pub
     ['2026-12-20', '2026-12-07', '2026-12-08'],
   )
   assert.equal(options[0].label, formatDiningDate('2026-12-20'))
+})
+
+test('the status line counts as open only when the site says it is serving', () => {
+  for (const open of ['Serving Lunch Til 2:00 pm', 'Serving Open Til 2:00 pm', 'Open', 'Open now'])
+    assert.equal(diningStatusOpen(open), true, open)
+  for (const closed of [
+    'Currently Closed',
+    'Opens at 5:00 pm',
+    'Closed for the day',
+    '',
+    undefined,
+  ])
+    assert.equal(diningStatusOpen(closed), false, String(closed))
 })

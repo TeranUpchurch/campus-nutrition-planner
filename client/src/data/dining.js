@@ -219,6 +219,15 @@ export function normalizeDiningFood(raw) {
   return normalizeItem(raw, 0)
 }
 
+/**
+ * Whether a dining site's own status line says the hall is serving now.
+ * Bon Appétit writes "Serving Lunch Til 2:00 pm" or "Currently Closed"; others
+ * may write "Open" or "Open now". "Opens at 5:00 pm" means closed.
+ */
+export function diningStatusOpen(status = '') {
+  return /^\s*(now\s+)?(serving|open)\b/i.test(status) && !/\bclosed\b/i.test(status)
+}
+
 export function filterDiningMeals(meals, { mealId = 'all', search = '', dietaryLabel = 'all' }) {
   const query = search.trim().toLowerCase()
   return meals

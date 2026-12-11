@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
   MEALS,
+  servingText,
   copyFoodEntries,
   mealForMinute,
   quickAddEntry,
@@ -124,4 +125,12 @@ test('the readable page for a dining food: its own page, none, or the details pa
     'https://menu.example.edu/1',
   )
   assert.equal(foodPageUrl({}), null)
+})
+
+test('servingText reads naturally for one serving and for several', () => {
+  assert.equal(servingText(1, '1 medium'), '1 medium')
+  assert.equal(servingText(2, '1 cup'), '2 × 1 cup')
+  assert.equal(servingText(1.5, '1 bowl'), '1.5 × 1 bowl')
+  assert.equal(servingText(1, '1'), '1 serving')
+  assert.equal(servingText(3, ''), '3 servings')
 })
