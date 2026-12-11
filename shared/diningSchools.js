@@ -140,6 +140,14 @@ export const DINING_SCHOOLS = [
     source: { type: 'bu', location: 'warren' },
   },
   {
+    id: 'brown',
+    name: 'Brown University',
+    aliases: ['brown'],
+    timezone: 'America/New_York',
+    cafe: { name: 'Sharpe Refectory', sourceUrl: 'https://menus.dining.brown.edu/' },
+    source: { type: 'brown', location: 'SHRP' },
+  },
+  {
     id: 'vassar',
     name: 'Vassar College',
     aliases: ['vassar'],

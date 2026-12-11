@@ -6,6 +6,7 @@ const { DINING_SCHOOLS } = require('../src/data/diningSchools')
 const { createDiningService } = require('../src/services/diningService')
 const {
   parseBerkeley,
+  parseBrown,
   parseBu,
   parseMaryland,
   parsePrinceton,
@@ -348,7 +349,16 @@ test('Princeton: the request names the hall and the date', async () => {
 })
 
 test('every school has a time zone, a dining hall and a known source', () => {
-  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton', 'maryland', 'ucsd', 'bu'])
+  const sources = new Set([
+    'purdue',
+    'berkeley',
+    'umass',
+    'princeton',
+    'maryland',
+    'ucsd',
+    'bu',
+    'brown',
+  ])
   for (const school of Object.values(DINING_SCHOOLS)) {
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: school.timezone }))
     assert.match(school.cafe.sourceUrl, /^https:\/\//)
@@ -564,4 +574,125 @@ test('a host that asks for a pause gets one; a request that would wait too long 
   assert.deepEqual(asked, ['2026-12-11', '2026-12-12'])
   // Other schools are not slowed down.
   await service(async () => htmlReply(princetonPage())).getDiningMenu('princeton')
+})
+
+test('vitamin D in micrograms is a Vitamin D row however the unit is written', () => {
+  for (const amount of ['1.78µg', '1.78 mcg']) {
+    assert.deepEqual(publishedRow('Vitamin D', amount), {
+      id: 'vitaminD',
+      label: 'Vitamin D',
+      value: '1.8',
+      unit: 'mcg',
+    })
+  }
+  assert.equal(publishedRow('Vitamin D', '40 IU'), null)
+})
+
+const brownFood = (itemId, name, icons, allergens, itemType = 'recipe') => ({
+  itemId,
+  item: name,
+  icons,
+  allergens,
+  description: '',
+  itemType,
+})
+const brownMeal = (meal, day, start, end, items) => ({
+  name: `Test ${meal}`,
+  meal,
+  menu: {
+    date: day,
+    hours: { start: `${day}T${start}:00-05:00`, end: `${day}T${end}:00-05:00` },
+    stations: [
+      { stationId: 7, name: 'Test Grill', items },
+      { stationId: 8, name: 'Empty', items: [] },
+    ],
+  },
+})
+const brownFeed = [
+  { name: 'Other Hall', locationId: 'OTH', meals: {} },
+  {
+    name: 'Test Refectory',
+    locationId: 'SHRP',
+    meals: {
+      '2026-12-12': [
+        brownMeal('Lunch', '2026-12-12', '11:00', '16:00', [brownFood(2, 'Test soup', [], [])]),
+      ],
+      '2026-12-10': [],
+      [today]: [
+        brownMeal('Breakfast', today, '07:30', '11:00', [
+          brownFood(1, 'Test tofu scramble', ['HL', 'VGN', 'SO'], ['SOY', 'TREE NUTS']),
+          brownFood(5, 'Test tortilla', [], ['WHEAT/GLUTEN'], 'ingredient'),
+        ]),
+      ],
+    },
+  },
+]
+
+test('Brown: one hall from the feed, hours, icon and allergen labels, dates from today', () => {
+  const school = DINING_SCHOOLS.brown
+  const menu = parseBrown(brownFeed, school, today, today)
+  assert.deepEqual(
+    menu.availableDates.map((option) => option.date),
+    [today, '2026-12-12'],
+  )
+  const [breakfast] = menu.meals
+  assert.deepEqual([breakfast.name, breakfast.hours], ['Breakfast', '7:30 am - 11:00 am'])
+  // The empty station is left out.
+  assert.deepEqual(
+    breakfast.stations.map((station) => station.name),
+    ['Test Grill'],
+  )
+  const [tofu, tortilla] = breakfast.stations[0].items
+  assert.deepEqual(tofu.labels, [
+    'Halal',
+    'Vegan',
+    'Prepared in shared oil',
+    'Contains Soy',
+    'Contains Tree Nuts',
+  ])
+  assert.deepEqual(tortilla.labels, ['Contains Wheat/Gluten'])
+  assert.equal(
+    tortilla.detailUrl,
+    'https://menus.dining.brown.edu/api/get_nutrition?id=5&type=ingredient',
+  )
+  assert.deepEqual(parseBrown(brownFeed, school, '2026-12-13', today).meals, [])
+  assert.throws(() => parseBrown({}, school, today, today), /format changed/)
+  assert.throws(() => parseBrown(brownFeed.slice(0, 1), school, today, today), /format changed/)
+})
+
+test('Brown: a food opens with per-serving nutrition and plain ingredients', async () => {
+  const urls = []
+  const dining = service(async (url) => {
+    urls.push(url)
+    if (url.includes('get_nutrition'))
+      return json({
+        name: 'Test tofu scramble',
+        icons: ['VGN'],
+        allergens: ['SOY'],
+        ingredients: 'Tofu <strong>(SOY)</strong>, Salt',
+        itemPortionSize: 4,
+        itemPortionSizeUnit: 'oz',
+        baseValues: { calories: { amount: 100 } },
+        portionValues: {
+          calories: { amount: 113.4 },
+          protein: { amount: '9.5g', percent: 19 },
+          sodium: { amount: '210mg', percent: 9 },
+          vitaminD: { amount: '1.2µg', percent: 6 },
+          water: { amount: '80g' },
+        },
+      })
+    return json(brownFeed)
+  })
+  const food = await dining.getDiningFood('brown', today, 'breakfast', '7', 'recipe-1')
+  assert.deepEqual(urls, [
+    'https://esb-level1.brown.edu/services/oit/sys/brown-dining/v1/menus',
+    'https://menus.dining.brown.edu/api/get_nutrition?id=1&type=recipe',
+  ])
+  assert.equal(food.ingredients, 'Tofu (SOY), Salt')
+  assert.equal(row(food, 'servingSize').value, '4')
+  assert.equal(row(food, 'calories').value, '113')
+  assert.equal(row(food, 'proteinContent').value, '9.5')
+  assert.deepEqual([row(food, 'vitaminD').value, row(food, 'vitaminD').unit], ['1.2', 'mcg']) // Another day comes from the same download.
+  await dining.getDiningMenu('brown', '2026-12-12')
+  assert.equal(urls.filter((url) => url.includes('brown-dining')).length, 1)
 })

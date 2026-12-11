@@ -124,7 +124,13 @@ function createDiningService({
   async function loadSchoolMenu(school, date, today) {
     const { sourceUrl } = school.cafe
     const open = school.source && OPEN_SOURCES[school.source.type]
-    if (open) return open.load(school, date, { fetchDocument, today })
+    if (open)
+      return open.load(school, date, {
+        fetchDocument,
+        // For feeds that carry every day at once: one download serves each date.
+        fetchCached: (url, type, parse) => cachedDocument(url, type, CACHE_TTL_MS, parse),
+        today,
+      })
     switch (school.id) {
       case 'ut-austin': {
         const feedUrl = new URL('data_all_endpoint.php?menu=1', sourceUrl).href

@@ -1,6 +1,7 @@
 // Menu sources that publish structured data: Purdue's menu API, UC Berkeley's
-// daily XML exports, UMass Amherst's menu feed, the menu pages of UC San Diego
-// and Boston University, and the FoodPro pages of Princeton and Maryland.
+// daily XML exports, the menu feeds of UMass Amherst and Brown, the menu pages
+// of UC San Diego and Boston University, and the FoodPro pages of Princeton and
+// Maryland.
 // Each was checked before it was added (docs/DATA_SOURCES.md): robots.txt allows
 // the paths used, and none needs a key or a browser.
 const { load } = require('cheerio')
@@ -745,6 +746,127 @@ async function loadBu(school, date, { fetchDocument, today }) {
   return parseBu(await fetchDocument(url), school, date, url, today)
 }
 
+// ----------------------------------------------------------------- Brown ----
+
+// The feed Brown's own menu site (menus.dining.brown.edu) reads: every location,
+// today and the next six days. Nutrition is per food, read when one is opened.
+const BROWN_MENUS = 'https://esb-level1.brown.edu/services/oit/sys/brown-dining/v1/menus'
+const BROWN_NUTRITION = 'https://menus.dining.brown.edu/api/get_nutrition'
+// Icon codes as Brown's menu site names them.
+const BROWN_ICONS = {
+  HL: 'Halal',
+  VGN: 'Vegan',
+  VGTN: 'Vegetarian',
+  KSHR: 'Kosher',
+  SO: 'Prepared in shared oil',
+}
+// Brown's field names as nutrition label names (publishedRow reads those).
+const BROWN_NUTRIENTS = {
+  calories: 'Calories',
+  fat: 'Total Fat',
+  saturatedFat: 'Saturated Fat',
+  transFat: 'Trans Fat',
+  cholesterol: 'Cholesterol',
+  sodium: 'Sodium',
+  carbohydrates: 'Total Carbohydrate',
+  fiber: 'Dietary Fiber',
+  sugars: 'Total Sugars',
+  addedSugar: 'Added Sugars',
+  protein: 'Protein',
+  vitaminD: 'Vitamin D',
+  calcium: 'Calcium',
+  iron: 'Iron',
+  potassium: 'Potassium',
+}
+const titleCase = (value) =>
+  text(value)
+    .toLowerCase()
+    .replace(/(^|[\s/-])([a-z])/g, (_, gap, letter) => gap + letter.toUpperCase())
+
+function brownLabels(food) {
+  return [
+    ...new Set([
+      ...(Array.isArray(food.icons) ? food.icons : []).map((code) => BROWN_ICONS[code]),
+      ...(Array.isArray(food.allergens) ? food.allergens : [])
+        .filter((name) => text(name))
+        .map((name) => contains(titleCase(name))),
+    ]),
+  ].filter(Boolean)
+}
+
+function parseBrown(data, school, date, today) {
+  if (!Array.isArray(data)) throw new Error('Brown menu format changed')
+  const location = data.find((place) => place?.locationId === school.source.location)
+  if (!location || typeof location.meals !== 'object' || location.meals === null)
+    throw new Error('Brown menu format changed')
+  const dates = Object.keys(location.meals)
+    .filter((day) => /^\d{4}-\d{2}-\d{2}$/.test(day) && day >= today)
+    .sort()
+  const meals = (Array.isArray(location.meals[date]) ? location.meals[date] : [])
+    .filter((meal) => !meal.menu?.date || meal.menu.date === date)
+    .map((meal) => {
+      const stations = (Array.isArray(meal.menu?.stations) ? meal.menu.stations : []).map(
+        (station, index) => ({
+          id: String(station.stationId ?? index),
+          name: text(station.name),
+          items: (Array.isArray(station.items) ? station.items : [])
+            .filter((food) => text(food.itemId) && text(food.item))
+            .map((food) => {
+              const type = food.itemType === 'ingredient' ? 'ingredient' : 'recipe'
+              return item(`${type}-${text(food.itemId)}`, text(food.item), {
+                description: text(food.description),
+                labels: brownLabels(food),
+                detailUrl: `${BROWN_NUTRITION}?${new URLSearchParams({ id: text(food.itemId), type })}`,
+              })
+            }),
+        }),
+      )
+      const { start = '', end = '' } = meal.menu?.hours ?? {}
+      return period(
+        text(meal.meal) || text(meal.name),
+        stations.filter((station) => station.name && station.items.length),
+        hoursText(String(start).slice(11, 16), String(end).slice(11, 16)),
+      )
+    })
+  return menu(
+    school,
+    date,
+    school.cafe.sourceUrl,
+    dates,
+    meals.filter((meal) => meal.name && meal.stations.length),
+  )
+}
+
+async function loadBrown(school, date, { fetchCached, today }) {
+  // The feed holds every day of every hall, so it is fetched once and shared.
+  return parseBrown(
+    await fetchCached(BROWN_MENUS, 'application/json', JSON.parse),
+    school,
+    date,
+    today,
+  )
+}
+
+/** Ingredients and nutrition of one Brown food, per serving as Brown shows it first. */
+function parseBrownItem(data) {
+  const perServing = data?.portionValues && typeof data.portionValues === 'object'
+  const values = perServing ? data.portionValues : data?.baseValues
+  if (!values || typeof values !== 'object') throw new Error('Brown food format changed')
+  const serving = perServing
+    ? text(`${data.itemPortionSize ?? ''} ${data.itemPortionSizeUnit ?? ''}`)
+    : '100 g'
+  return {
+    ingredients: text(load(`<p>${data.ingredients ?? ''}</p>`).text()),
+    labels: brownLabels(data),
+    nutrition: nutritionRows([
+      serving ? publishedRow('Serving Size', serving) : null,
+      ...Object.entries(BROWN_NUTRIENTS).map(([key, label]) =>
+        values[key]?.amount === undefined ? null : publishedRow(label, String(values[key].amount)),
+      ),
+    ]),
+  }
+}
+
 const OPEN_SOURCES = {
   purdue: {
     load: loadPurdue,
@@ -756,12 +878,18 @@ const OPEN_SOURCES = {
   // Food details use the FoodPro label parser (parseDishDetails), like Harvard.
   maryland: { load: loadMaryland },
   bu: { load: loadBu },
+  brown: {
+    load: loadBrown,
+    detail: { type: 'application/json', parse: (body) => parseBrownItem(JSON.parse(body)) },
+  },
   ucsd: { load: loadUcsd, detail: { type: 'text/html', parse: parseUcsdItem } },
 }
 
 module.exports = {
   OPEN_SOURCES,
   parseBerkeley,
+  parseBrown,
+  parseBrownItem,
   parseBu,
   parseMaryland,
   parsePrinceton,
