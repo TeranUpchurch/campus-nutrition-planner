@@ -6,6 +6,7 @@ const { DINING_SCHOOLS } = require('../src/data/diningSchools')
 const { createDiningService } = require('../src/services/diningService')
 const {
   parseBerkeley,
+  parseMaryland,
   parsePrinceton,
   parsePurdue,
   parsePurdueItem,
@@ -344,7 +345,7 @@ test('Princeton: the request names the hall and the date', async () => {
 })
 
 test('every school has a time zone, a dining hall and a known source', () => {
-  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton'])
+  const sources = new Set(['purdue', 'berkeley', 'umass', 'princeton', 'maryland'])
   for (const school of Object.values(DINING_SCHOOLS)) {
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: school.timezone }))
     assert.match(school.cafe.sourceUrl, /^https:\/\//)
@@ -352,4 +353,53 @@ test('every school has a time zone, a dining hall and a known source', () => {
     if (school.source) assert.ok(sources.has(school.source.type), school.id)
     for (const alias of school.aliases) assert.equal(alias, alias.toLowerCase(), school.id)
   }
+})
+
+const marylandRow = (href, name, icons) =>
+  `<div class="row menu-item-row"><div class="col-md-8"><a class='menu-item-name' href='${href}'>${name}</a></div><div class="col-md-4">${icons
+    .map((alt) => `<img class='nutri-icon' src="/x.gif" alt="${alt}">`)
+    .join('')}</div></div>`
+const marylandPage = `<html><body><select id="location-select-menu" name="locationNum"><option value='19'>Hall</option></select>
+  <ul class="nav"><li><a class="nav-link active" href="#pane-1">Breakfast</a></li><li><a class="nav-link" href="#pane-2">Lunch</a></li></ul>
+  <div class="tab-content">
+    <div class="tab-pane" id="pane-1"><div class="card"><div class="card-body"><h3 class="card-title"> Test Grill</h3>
+      ${marylandRow('label.aspx?RecNumAndPort=100001*1', 'Test oatmeal', ['vegan', 'vegetarian', 'HalalFriendly', 'Contains pea_protein'])}
+      ${marylandRow('https://elsewhere.example/label.aspx?RecNumAndPort=9', 'Test toast', ['Contains gluten'])}
+    </div></div></div>
+    <div class="tab-pane" id="pane-2"></div>
+  </div></body></html>`
+
+test('Maryland: tabs become meals; icons become labels; only same-site label links', async () => {
+  const school = DINING_SCHOOLS.maryland
+  const url = 'https://nutrition.umd.edu/?locationNum=19&dtdate=12%2F11%2F2026'
+  const menu = parseMaryland(marylandPage, school, today, url, today)
+  assert.deepEqual(
+    menu.meals.map((meal) => meal.name),
+    ['Breakfast'],
+  )
+  const [oatmeal, toast] = menu.meals[0].stations[0].items
+  assert.equal(menu.meals[0].stations[0].name, 'Test Grill')
+  assert.deepEqual(oatmeal.labels, ['Vegan', 'Vegetarian', 'Halal', 'Contains Pea protein'])
+  assert.equal(oatmeal.id, '100001*1')
+  assert.equal(oatmeal.detailUrl, 'https://nutrition.umd.edu/label.aspx?RecNumAndPort=100001*1')
+  assert.equal(toast.detailUrl, null)
+  assert.deepEqual(toast.labels, ['Contains Gluten'])
+  assert.throws(() => parseMaryland('<html></html>', school, today, url, today), /format changed/)
+
+  const asked = []
+  const dining = service(async (requested) => {
+    asked.push(requested)
+    if (requested.includes('label.aspx'))
+      return htmlReply(
+        '<div class="nutfactsheader">Nutrition Facts</div><div class="nutfactsservsize">1 cup</div>' +
+          '<span class="nutfactstopnutrient">Calories 150kcal</span><span class="nutfactstopnutrient">Protein 5g</span>' +
+          '<span class="labelingredientsvalue">oats, water</span>',
+      )
+    return htmlReply(marylandPage)
+  })
+  const food = await dining.getDiningFood('maryland', today, 'breakfast', '0', '100001*1')
+  assert.equal(asked[0], 'https://nutrition.umd.edu/?locationNum=19&dtdate=12%2F11%2F2026')
+  assert.equal(row(food, 'calories').value, '150')
+  assert.equal(row(food, 'proteinContent').value, '5')
+  assert.equal(food.ingredients, 'oats, water')
 })

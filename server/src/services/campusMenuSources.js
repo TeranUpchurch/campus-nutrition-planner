@@ -476,4 +476,5 @@ module.exports = {
   text,
   isoDate,
   sourceDate,
+  safeDetailLink,
 }

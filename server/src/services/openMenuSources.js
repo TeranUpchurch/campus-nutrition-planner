@@ -1,5 +1,6 @@
 // Menu sources that publish structured data: Purdue's menu API, UC Berkeley's
-// daily XML exports, UMass Amherst's menu feed and Princeton's FoodPro pages.
+// daily XML exports, UMass Amherst's menu feed, and the FoodPro pages of
+// Princeton and Maryland.
 // Each was checked before it was added (docs/DATA_SOURCES.md): robots.txt allows
 // the paths used, and none needs a key or a browser.
 const { load } = require('cheerio')
@@ -12,6 +13,7 @@ const {
   text,
   isoDate,
   sourceDate,
+  safeDetailLink,
 } = require('./campusMenuSources')
 
 // Published nutrient names, lower case and without a unit, mapped to the names
@@ -415,6 +417,82 @@ async function loadPrinceton(school, date, { fetchDocument }) {
   return parsePrinceton(await fetchDocument(url), school, date, url)
 }
 
+// -------------------------------------------------------------- Maryland ----
+
+const MARYLAND_MENU = 'https://nutrition.umd.edu/'
+const MARYLAND_ICONS = { vegetarian: 'Vegetarian', vegan: 'Vegan', halalfriendly: 'Halal' }
+
+function marylandLabel(alt) {
+  const label = text(alt)
+  const diet = MARYLAND_ICONS[label.toLowerCase()]
+  if (diet) return diet
+  const allergen = label.match(/^Contains\s+(.+)$/i)?.[1]?.replace(/_/g, ' ')
+  return allergen ? contains(allergen.replace(/^\w/, (c) => c.toUpperCase())) : label
+}
+
+/**
+ * One day of one dining hall. The page does not name its date, but it answers
+ * each `dtdate` separately and a date it cannot read gives an empty page, so the
+ * requested date is trusted, as with UT Austin's feed. Nutrition is on each
+ * food's FoodPro label page, read when the food is opened (parseDishDetails).
+ */
+function parseMaryland(html, school, date, url, today) {
+  const $ = load(html)
+  if (!$('#location-select-menu').length) throw new Error('Maryland menu format changed')
+  const meals = $('a.nav-link[href^="#pane-"]')
+    .map((_, tab) => {
+      const pane = $($(tab).attr('href'))
+      const stations = pane
+        .find('.card')
+        .map((index, card) => ({
+          id: String(index),
+          name: text($(card).find('.card-title').first().text()),
+          items: $(card)
+            .find('.menu-item-row')
+            .map((itemIndex, row) => {
+              const link = $(row).find('a.menu-item-name').first()
+              const detailUrl = safeDetailLink(link.attr('href'), url, '/label.aspx')
+              const id = detailUrl
+                ? new URL(detailUrl).searchParams.get('RecNumAndPort')
+                : `${index}-${itemIndex}`
+              return item(id, text(link.text()), {
+                detailUrl,
+                labels: [
+                  ...new Set(
+                    $(row)
+                      .find('img.nutri-icon[alt]')
+                      .map((_, image) => marylandLabel($(image).attr('alt')))
+                      .get()
+                      .filter(Boolean),
+                  ),
+                ],
+              })
+            })
+            .get()
+            .filter((food) => food.name),
+        }))
+        .get()
+      return period(text($(tab).text()), stations)
+    })
+    .get()
+  return menu(
+    school,
+    date,
+    url,
+    nextDays(today, 8),
+    meals.filter((meal) => meal.name && meal.stations.length),
+  )
+}
+
+async function loadMaryland(school, date, { fetchDocument, today }) {
+  const params = new URLSearchParams({
+    locationNum: school.source.locationNum,
+    dtdate: sourceDate(date),
+  })
+  const url = `${MARYLAND_MENU}?${params}`
+  return parseMaryland(await fetchDocument(url), school, date, url, today)
+}
+
 const OPEN_SOURCES = {
   purdue: {
     load: loadPurdue,
@@ -423,11 +501,14 @@ const OPEN_SOURCES = {
   berkeley: { load: loadBerkeley },
   umass: { load: loadUmass },
   princeton: { load: loadPrinceton },
+  // Food details use the FoodPro label parser (parseDishDetails), like Harvard.
+  maryland: { load: loadMaryland },
 }
 
 module.exports = {
   OPEN_SOURCES,
   parseBerkeley,
+  parseMaryland,
   parsePrinceton,
   parsePurdue,
   parsePurdueItem,

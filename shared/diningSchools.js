@@ -109,6 +109,14 @@ export const DINING_SCHOOLS = [
     source: { type: 'umass', tid: '1' },
   },
   {
+    id: 'maryland',
+    name: 'University of Maryland',
+    aliases: ['umd', 'maryland', 'university of maryland college park'],
+    timezone: 'America/New_York',
+    cafe: { name: 'Yahentamitsi Dining Hall', sourceUrl: 'https://nutrition.umd.edu/' },
+    source: { type: 'maryland', locationNum: '19' },
+  },
+  {
     id: 'vassar',
     name: 'Vassar College',
     aliases: ['vassar'],
