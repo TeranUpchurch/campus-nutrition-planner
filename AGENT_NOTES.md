@@ -513,8 +513,7 @@ So R1 makes half the app instant. The other half (menus, plans and food search) 
 - **P1 Toasts and inline feedback** for save, undo, errors (replace blocking inline messages), with `aria-live` for screen readers.
   **Done for Log Food (U9, 2026-12-07), Schedule delete and Meal Plan logging (phase 15):** `components/ToastProvider.jsx` + `hooks/useToast.js`. Errors stay inline next to their fields on purpose (a toast would hide which field is wrong). Other screens can call `showToast({ message, actionLabel, onAction })`; good next candidates are "Log this meal" on the Meal Plan (it has no Undo yet) and Profile/Schedule saves.
 - **P2 Empty states with a clear next step button** on every list (no foods logged, no events, no recent foods).
-- **P2 Keyboard shortcuts and a command palette** ("/" focuses search, "n" new food) for power users; the header search pill
-  could become a real inline search box with suggestions instead of just a link to Dining.
+- **Dropped: keyboard shortcuts and a command palette.** Built 2026-12-10, removed 2026-12-13: the app is used on phones.
 - **P2 Accessibility pass:** focus rings on all controls, color contrast check of muted text on dark theme, `prefers-reduced-motion`
   already handled in CSS, test with a screen reader, make charts readable via text alternatives.
 - **P2 Fix mobile squish items 19 to 23** as part of this, and add Playwright screenshot tests at 320/375/768/1280 px so layout
