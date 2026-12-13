@@ -17,6 +17,7 @@ function DiningMenuResults({
   filtered,
   dietaryLabel,
   onClearFilters,
+  onLog,
 }) {
   const published = menu.meals.length > 0
   return (
@@ -58,6 +59,7 @@ function DiningMenuResults({
               meal={meal}
               school={school}
               date={date}
+              onLog={onLog}
             />
           ))}
         </section>
@@ -76,7 +78,7 @@ function DiningMenuResults({
  * meals" take seconds on a phone. Pressing the heading builds them before the
  * click opens it, so the station opens with its foods; they then stay built.
  */
-function DiningStation({ station, open, menu, meal, school, date }) {
+function DiningStation({ station, open, menu, meal, school, date, onLog }) {
   const [built, setBuilt] = useState(open)
   const build = () => setBuilt(true)
   return (
@@ -112,6 +114,7 @@ function DiningStation({ station, open, menu, meal, school, date }) {
                 stationId: station.id,
               }}
               logTo={foodLogLink({ item, menu, meal, station })}
+              onLog={() => onLog({ item, menu, meal, station })}
             />
           ))}
         </div>

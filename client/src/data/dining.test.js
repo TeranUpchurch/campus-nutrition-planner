@@ -177,6 +177,36 @@ test('opens today on the meal being served now, else the next, else the last', (
   assert.equal(defaultMealId(menu, at('22:00')), 'd')
 })
 
+test('today without hours opens on the meal named for the time of day', () => {
+  const menu = {
+    date: '2026-10-12',
+    timezone: 'America/Los_Angeles',
+    meals: [
+      { id: 'b', name: 'Breakfast', hours: '' },
+      { id: 'l', name: 'Lunch', hours: '' },
+      { id: 'd', name: 'Dinner', hours: '' },
+    ],
+  }
+  const at = (time) => new Date(`2026-10-12T${time}-07:00`)
+  assert.equal(defaultMealId(menu, at('07:00')), 'b')
+  assert.equal(defaultMealId(menu, at('12:30')), 'l')
+  assert.equal(defaultMealId(menu, at('17:45')), 'd')
+  assert.equal(defaultMealId(menu, at('23:30')), 'd')
+  // Brunch covers late morning when there is no breakfast.
+  const weekend = { ...menu, meals: [menu.meals[2], { id: 'br', name: 'Brunch', hours: '' }] }
+  assert.equal(defaultMealId(weekend, at('11:00')), 'br')
+  assert.equal(defaultMealId(weekend, at('18:00')), 'd')
+  // Names that say nothing about the time still start with the first meal.
+  const stations = {
+    ...menu,
+    meals: [
+      { id: 'g', name: 'Grill' },
+      { id: 'p', name: 'Pizza' },
+    ],
+  }
+  assert.equal(defaultMealId(stations, at('18:00')), 'g')
+})
+
 test('other dates and unreadable hours start with the first meal', () => {
   const meals = [
     { id: 'b', hours: '7:00 am - 10:00 am' },

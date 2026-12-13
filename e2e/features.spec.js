@@ -11,6 +11,7 @@ import {
   campusInstant,
   campusToday,
   settled,
+  testMenu,
 } from './fixtures.js'
 
 const withProfile = (page) =>
@@ -99,7 +100,10 @@ test.describe('Schedule', () => {
 })
 
 test.describe('Food flows between pages', () => {
-  test('a dining food goes to Log Food, then counts on the Dashboard', async ({ page }) => {
+  test('a dining food logs in one tap, Undo takes it back, and it counts on Today', async ({
+    page,
+    errors,
+  }) => {
     await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
     await page.goto('/dining')
     // Open every station so each food card is reachable.
@@ -108,19 +112,40 @@ test.describe('Food flows between pages', () => {
     }
     const log = page.getByRole('link', { name: /^Log Test/ }).first()
     const food = (await log.getAttribute('aria-label')).replace(/^Log /, '')
-    await log.click()
-    await expect(page).toHaveURL(/\/log\?/)
-    await expect(page.getByText(food).first()).toBeVisible()
-    await page.getByRole('button', { name: 'Add to food log' }).click()
-    await expect(page.locator('.toast')).toContainText(`${food} added`)
+    const toast = page.locator('.toast')
 
+    // One tap: still on Dining, with Undo in the toast.
+    await log.click()
+    await expect(toast).toContainText(`${food} added to`)
+    await expect(page).toHaveURL(/\/dining$/)
+    await toast.getByRole('button', { name: 'Undo' }).click()
+    await expect(toast).toContainText(`${food} removed.`)
+
+    await log.click()
+    await expect(toast).toContainText(`${food} added to`)
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link').first().click()
     await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+    // One food, not two: the undone tap left nothing behind.
     await expect(page.locator('.dashboard__sample')).toHaveText('1 food logged')
     await expect(page.getByRole('article', { name: 'Calories overview' })).not.toContainText(
       /^\s*0\s*kcal/,
     )
     await expect(page.getByRole('region', { name: "Today's meals" })).toContainText(food)
+    expect(errors).toEqual([])
+  })
+
+  test('a dining food without published calories opens the review instead', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+    await page.route('**/api/dining/pacific*', (route) => {
+      const menu = testMenu(new URL(route.request().url()).searchParams.get('date') || undefined)
+      menu.meals[0].stations[0].items[0].nutrition = []
+      return route.fulfill({ json: menu })
+    })
+    await page.goto('/dining')
+    await page.getByRole('button', { name: 'All meals' }).click()
+    await page.getByRole('link', { name: 'Log Test oatmeal' }).click()
+    await expect(page).toHaveURL(/\/log\?/)
+    await expect(page.getByRole('button', { name: 'Add to food log' })).toBeVisible()
   })
 
   test('a log entry can be moved to yesterday, but not to a future day', async ({ page }) => {
@@ -1063,9 +1088,13 @@ test.describe('First visit: get started', () => {
     await card.getByRole('button', { name: 'Show my dining hall' }).click()
     await expect(card.getByText('Choose your school from the list.')).toBeVisible()
     await card.getByLabel('Your school').selectOption({ label: 'UC Davis' })
+    // The button does what it says: the school is saved and its menu opens.
     await card.getByRole('button', { name: 'Show my dining hall' }).click()
-    await expect(card.getByText('Menus and meal plans now use UC Davis.')).toBeVisible()
+    await expect(page).toHaveURL(/\/dining$/)
+    await expect(page.getByRole('button', { name: 'Change school' })).toBeVisible()
     expect(await page.evaluate(() => localStorage.getItem('cnp.school.v1'))).toBe('uc-davis')
+    await page.getByRole('link', { name: 'Today' }).click()
+    await expect(card.getByText('Menus and meal plans now use UC Davis.')).toBeVisible()
     await expect(card.getByText('Your targets appear here as you answer.')).toBeVisible()
     await card.getByLabel('Age (years)').fill('19')
     await card.getByRole('radio', { name: 'Male', exact: true }).check()

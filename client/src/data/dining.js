@@ -1,6 +1,7 @@
 import { DINING_SCHOOLS, diningSchool } from '../../../shared/diningSchools.js'
 import { campusMinute, serviceWindow } from '../../../shared/planningEligibility.js'
 import { formatDate } from '../../../shared/locale.js'
+import { mealForMinute } from '../../../shared/foodLog.js'
 
 export { DINING_SCHOOLS }
 export const SCHOOL_STORAGE_KEY = 'cnp.school.v1'
@@ -112,10 +113,30 @@ const list = (value) => (Array.isArray(value) ? value : [])
 const idOf = (value, fallback) =>
   typeof value === 'string' || typeof value === 'number' ? String(value) : fallback
 
+// Many schools publish meals without hours. Opening on Breakfast at dinner time
+// hides the food a student came for, so match the meal's name to the time of
+// day instead (the same slots Log Food preselects). After dinner, dinner stays
+// shown, as it does when hours are known.
+const MEAL_NAMES = {
+  breakfast: [/breakfast|brunch/i],
+  lunch: [/lunch|brunch/i],
+  dinner: [/dinner|supper/i],
+  snacks: [/late|night|snack/i, /dinner|supper/i],
+}
+
+function mealNamedForTime(meals, minute) {
+  for (const pattern of MEAL_NAMES[mealForMinute(minute)] ?? []) {
+    const meal = meals.find((candidate) => pattern.test(text(candidate.name)))
+    if (meal) return meal
+  }
+  return null
+}
+
 /**
  * Meal period to show first. For today's menu: the meal being served now, else
- * the next one, else (after the last service) the last one. Other dates, or
- * hours that cannot be read unambiguously, start with the first meal.
+ * the next one, else (after the last service) the last one. Without readable
+ * hours, the meal whose name fits the time of day. Other dates start with the
+ * first meal.
  */
 export function defaultMealId(menu, now = new Date()) {
   const meals = menu?.meals ?? []
@@ -125,7 +146,7 @@ export function defaultMealId(menu, now = new Date()) {
   const timed = meals
     .map((meal) => ({ id: meal.id, window: serviceWindow(meal.hours) }))
     .filter(({ window }) => window)
-  if (!timed.length) return meals[0].id
+  if (!timed.length) return mealNamedForTime(meals, minute)?.id ?? meals[0].id
   const current = timed.find(({ window }) => window.start <= minute && minute < window.end)
   const next = timed
     .filter(({ window }) => window.start > minute)

@@ -386,6 +386,38 @@ export function formatTotal(value, unit) {
   return formatAmount(value)
 }
 
+/**
+ * The log meal for a dining meal period, from its name. Brunch, and names that
+ * say nothing about the time ("Grill"), follow the time of day instead.
+ */
+export function mealForPeriod(name, minute) {
+  const period = typeof name === 'string' ? name : ''
+  if (/brunch/i.test(period)) return minute < 11 * 60 ? 'breakfast' : 'lunch'
+  if (/breakfast/i.test(period)) return 'breakfast'
+  if (/lunch/i.test(period)) return 'lunch'
+  if (/dinner|supper/i.test(period)) return 'dinner'
+  if (/late|night|snack/i.test(period)) return 'snacks'
+  return mealForMinute(minute)
+}
+
+/**
+ * One serving of a dining food, logged to the menu's day and the meal its period
+ * names: what the Log button on a dining card saves in one tap. Null when a
+ * student should review first: no published calories (it would log as nothing),
+ * or a menu for a day that has not come yet (which day they ate it is a guess).
+ */
+export function quickDiningEntry(item, menu, meal, station, { today, minute }) {
+  if (menu.date > today) return null
+  const entry = {
+    ...foodFromDining(item, menu, meal, station),
+    date: menu.date,
+    meal: mealForPeriod(meal.name, minute),
+    servings: 1,
+  }
+  if (!(entry.nutrients.calories >= 0)) return null
+  return Object.keys(validateFoodEntry(entry, today)).length ? null : entry
+}
+
 export function foodLogLink({ item, menu, meal, station }) {
   const params = new URLSearchParams({
     source: 'dining',

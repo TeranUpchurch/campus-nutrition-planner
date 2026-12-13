@@ -1,6 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { useDiningMenu } from '@/hooks/useDiningMenu'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
+import { useQuickDiningLog } from '@/hooks/useQuickDiningLog'
 import {
   DINING_SCHOOLS,
   SCHOOL_STORAGE_KEY,
@@ -38,6 +39,7 @@ function CampusDining() {
   const [storageWarning, setStorageWarning] = useState('')
   const [date, setDate] = useState(() => campusToday(new Date(), school?.timezone))
   const [mealId, setMealId] = useState('')
+  const quickLog = useQuickDiningLog()
   const [search, setSearch] = useState('')
   const [dietaryLabel, setDietaryLabel] = useState('all')
   const { menu, availableDates, loading, error, reload } = useDiningMenu(school?.id, date)
@@ -314,6 +316,7 @@ function CampusDining() {
                     filtered={mealId !== 'all' || deferredSearch !== '' || dietaryLabel !== 'all'}
                     dietaryLabel={dietaryLabel}
                     onClearFilters={clearFilters}
+                    onLog={quickLog}
                   />
                 </section>
                 <DiningSidebar menu={menu} school={school} date={date} />

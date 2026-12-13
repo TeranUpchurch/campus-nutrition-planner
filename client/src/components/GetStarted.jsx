@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import FieldError from '@/components/profile/FieldError'
 import HeightField from '@/components/profile/HeightField'
@@ -41,6 +41,7 @@ function storedSchool() {
 export default function GetStarted() {
   const { profile, saveProfile } = useProfile()
   const { showToast } = useToast()
+  const navigate = useNavigate()
   const [school, setSchool] = useState(storedSchool)
   const [choice, setChoice] = useState('')
   const [schoolError, setSchoolError] = useState('')
@@ -73,8 +74,13 @@ export default function GetStarted() {
       setSchoolError('')
     } catch {
       setSchoolError('Your school could not be saved in this browser.')
+      setSchool(next)
+      return
     }
     setSchool(next)
+    // The button says "Show my dining hall", so it opens the menu. The profile
+    // step waits here on Today for when the student comes back.
+    navigate(ROUTES.DINING, { viewTransition: true })
   }
 
   const set = (key) => (event) => setForm((current) => ({ ...current, [key]: event.target.value }))
