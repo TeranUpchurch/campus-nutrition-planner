@@ -26,8 +26,8 @@ import HeightField from '@/components/profile/HeightField'
 import WeightField from '@/components/profile/WeightField'
 import LifestyleFields from '@/components/profile/LifestyleFields'
 import DietaryNeedsFields from '@/components/profile/DietaryNeedsFields'
+import { formatNumber } from '@shared/locale'
 import './Profile.css'
-import { t } from '@/i18n'
 
 function Profile() {
   const { user } = useAuth()
@@ -57,7 +57,11 @@ function Profile() {
     setErrors(errs)
     if (Object.keys(errs).length > 0) {
       const count = Object.keys(errs).length
-      setStatus(t('profile.fixFields', { count }))
+      setStatus(
+        count === 1
+          ? `Fix ${formatNumber(count)} field, then save again.`
+          : `Fix ${formatNumber(count)} fields, then save again.`,
+      )
       focusFirstInvalid(formRef.current)
       return
     }
@@ -158,7 +162,7 @@ function Profile() {
             />
           </div>
           <Link className="profile__weight-link" to={ROUTES.WEIGHT}>
-            {t('profile.weightLog')}
+            {'Keep a weight log (optional)'}
           </Link>
         </fieldset>
 

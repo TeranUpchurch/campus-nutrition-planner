@@ -4,7 +4,6 @@ import { removeAccountData } from '@/data/accountStorage'
 import useAuth from '@/hooks/useAuth'
 import useSync from '@/hooks/useSync'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
 
 /**
  * Sign out, asking each time whether to also remove this account's entries
@@ -63,33 +62,33 @@ export default function SignOutDialog({ open, onClose }) {
       onClose={onClose}
     >
       <form method="dialog" onSubmit={signOut}>
-        <h2 id={titleId}>{t('signOut.heading')}</h2>
+        <h2 id={titleId}>{'Sign out?'}</h2>
         <label className="sign-out-dialog__check">
           <input
             type="checkbox"
             checked={remove}
             onChange={(event) => setRemove(event.target.checked)}
           />
-          {t('signOut.remove')}
+          {'Also remove my entries from this browser'}
         </label>
         <p id={noteId} className="sign-out-dialog__note">
           {remove
             ? syncOn
-              ? t('signOut.removeNoteSynced')
-              : t('signOut.removeNote')
-            : t('signOut.keepNote')}{' '}
+              ? 'Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in.'
+              : 'Your food log, profile, schedule, meal plans, notes, water, weight and activity will be deleted from this browser. This cannot be undone.'
+            : 'Your food log, profile, schedule and other entries stay in this browser for when you sign in again. On a shared or public computer, tick the box.'}{' '}
           {remove && (
             <Link to={ROUTES.PROFILE} onClick={onClose}>
-              {t('signOut.download')}
+              {'Download a copy first'}
             </Link>
           )}
         </p>
         <div className="sign-out-dialog__actions">
           <button type="submit" className="sign-out-dialog__primary" disabled={busy}>
-            {busy ? t('signOut.busy') : remove ? t('signOut.confirmRemove') : t('signOut.confirm')}
+            {busy ? 'Signing out…' : remove ? 'Sign out and remove' : 'Sign out'}
           </button>
           <button type="button" onClick={onClose} disabled={busy}>
-            {t('signOut.cancel')}
+            {'Cancel'}
           </button>
         </div>
       </form>

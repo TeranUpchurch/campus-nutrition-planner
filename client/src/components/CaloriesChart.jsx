@@ -4,7 +4,6 @@ import { fullDayName, weekdayInitial } from '@/data/logDay'
 import { niceMaximum } from '@/data/trends'
 import { formatNumber } from '@shared/locale'
 import './CaloriesChart.css'
-import { t } from '@/i18n'
 
 /**
  * Calories per day as bars, with the calorie target as a dashed line (plan task
@@ -40,7 +39,7 @@ export default function CaloriesChart({ days, target, summary }) {
             style={{ bottom: percent(target) }}
             aria-hidden="true"
           >
-            <span>{t('trends.target', { amount: formatNumber(target) })}</span>
+            <span>{`Target ${formatNumber(target)}`}</span>
           </div>
         )}
         <ol className="calories-chart__bars" aria-hidden="true">
@@ -70,8 +69,8 @@ export default function CaloriesChart({ days, target, summary }) {
             <span>
               {values[active] === null
                 ? shown.count
-                  ? t('trends.caloriesUnknown')
-                  : t('trends.noFood')
+                  ? 'Calories not listed'
+                  : 'No food logged'
                 : `${formatTotal(values[active], 'kcal')} kcal`}
             </span>
           </div>

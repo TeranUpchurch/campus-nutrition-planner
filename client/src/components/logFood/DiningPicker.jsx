@@ -13,7 +13,7 @@ import { ROUTES } from '@/utils/navigation'
 import AppIcon from '@/components/AppIcon'
 import SkeletonCards from '@/components/SkeletonCards'
 import FoodReview from './FoodReview'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 function initialSchool(params) {
   if (DINING_SCHOOLS.some((school) => school.id === params.get('school')))
@@ -203,7 +203,9 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
       )}
       {menu && (
         <p className="log-food__hint" role="status">
-          {t('count.foodsAvailable', { count })}
+          {count === 1
+            ? `${formatNumber(count)} food available`
+            : `${formatNumber(count)} foods available`}
         </p>
       )}
       {menu && !count && (
@@ -298,7 +300,9 @@ const DiningMenuList = memo(function DiningMenuList({ groups, count, menu, onSel
           className="log-food__secondary log-food__show-all"
           onClick={() => setShowAll(true)}
         >
-          {t('count.showAllFoods', { count })}
+          {count === 1
+            ? `Show the ${formatNumber(count)} food`
+            : `Show all ${formatNumber(count)} foods`}
         </button>
       )}
     </div>

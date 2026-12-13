@@ -1,6 +1,6 @@
 import { MEALS, repeatFoodEntry } from '../../../shared/foodLog.js'
 import { logDayFromParam } from './logDay.js'
-import { t } from '../i18n/index.js'
+import { formatNumber } from '../../../shared/locale.js'
 
 /**
  * State of the Log Food page (plan task U11): which date, meal and food source
@@ -35,7 +35,7 @@ export function initialLogFoodState({ params, today, defaultMeal }) {
 const closeEditor = { editing: null, repeating: null, errors: {} }
 
 function mealName(id) {
-  return MEALS.find((item) => item.id === id)?.name.toLowerCase() ?? t('logFood.noMeal')
+  return MEALS.find((item) => item.id === id)?.name.toLowerCase() ?? 'your log'
 }
 
 export function logFoodReducer(state, action) {
@@ -52,10 +52,9 @@ export function logFoodReducer(state, action) {
       return {
         ...state,
         ...closeEditor,
-        message: t(state.editing ? 'logFood.updated' : 'logFood.added', {
-          name: action.entry.name,
-          meal: mealName(action.entry.meal),
-        }),
+        message: state.editing
+          ? `${action.entry.name} updated to ${mealName(action.entry.meal)}.`
+          : `${action.entry.name} added to ${mealName(action.entry.meal)}.`,
         undo: state.editing
           ? { type: 'edit', entry: action.saved, previous: state.editing }
           : { type: 'add', entry: action.saved },
@@ -64,14 +63,17 @@ export function logFoodReducer(state, action) {
       return {
         ...state,
         undo: { type: 'copy', ids: action.ids, key: action.key },
-        message: t('logFood.copied', { count: action.ids.length, day: action.day }),
+        message:
+          action.ids.length === 1
+            ? `${formatNumber(action.ids.length)} food copied to ${action.day}.`
+            : `${formatNumber(action.ids.length)} foods copied to ${action.day}.`,
       }
     // Saved meals and favorites (plan task M7).
     case 'savedLogged':
       return {
         ...state,
         undo: { type: 'logSaved', ids: action.ids, name: action.name },
-        message: t('saved.logged', { name: action.name, meal: mealName(state.meal) }),
+        message: `${action.name} logged to ${mealName(state.meal)}.`,
       }
     case 'savedAdded':
       return {
@@ -79,21 +81,21 @@ export function logFoodReducer(state, action) {
         undo: { type: 'savedAdd', item: action.item },
         message:
           action.item.kind === 'meal'
-            ? t('saved.mealAdded', { name: action.item.name })
-            : t('saved.favoriteAdded', { name: action.item.name }),
+            ? `Saved "${action.item.name}" to your meals.`
+            : `${action.item.name} added to favorites.`,
       }
     case 'savedRemoved':
       return {
         ...state,
         undo: { type: 'savedRemove', item: action.item, index: action.index },
-        message: t('saved.removed', { name: action.item.name }),
+        message: `${action.item.name} removed from saved meals and favorites.`,
       }
     case 'removed':
       return {
         ...state,
         ...(state.editing?.id === action.entry.id ? closeEditor : {}),
         undo: { type: 'remove', entry: action.entry },
-        message: t('logFood.removed', { name: action.entry.name }),
+        message: `${action.entry.name} removed.`,
       }
     case 'undone': {
       const { type, entry, previous, ids } = state.undo ?? {}
@@ -103,18 +105,20 @@ export function logFoodReducer(state, action) {
         undo: null,
         message:
           type === 'copy'
-            ? t('logFood.copyUndone', { count: ids.length })
+            ? ids.length === 1
+              ? `Copy undone; ${formatNumber(ids.length)} food removed.`
+              : `Copy undone; ${formatNumber(ids.length)} foods removed.`
             : type === 'logSaved'
-              ? t('saved.logUndone', { name: state.undo.name })
+              ? `${state.undo.name} taken out of your log.`
               : type === 'savedAdd'
-                ? t('saved.addUndone', { name: state.undo.item.name })
+                ? `${state.undo.item.name} is no longer saved.`
                 : type === 'savedRemove'
-                  ? t('saved.restored', { name: state.undo.item.name })
+                  ? `${state.undo.item.name} is saved again.`
                   : type === 'add'
-                    ? t('logFood.removed', { name: entry.name })
+                    ? `${entry.name} removed.`
                     : type === 'edit'
-                      ? t('logFood.editUndone', { name: previous.name })
-                      : t('logFood.restored', { name: entry.name }),
+                      ? `Change to ${previous.name} undone.`
+                      : `${entry.name} restored.`,
       }
     }
     case 'edit':

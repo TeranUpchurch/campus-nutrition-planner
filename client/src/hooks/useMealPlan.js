@@ -4,7 +4,6 @@ import { useProfile } from '@/hooks/useProfile'
 import { useSchedule } from '@/hooks/useSchedule'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useToast } from '@/hooks/useToast'
-import { t } from '@/i18n'
 import { accountStorageKey } from '@/data/accountStorage'
 import { SCHOOL_STORAGE_KEY, selectedDiningSchool } from '@/data/dining'
 import { diningSchool } from '../../../shared/diningSchools.js'
@@ -354,12 +353,12 @@ export function useMealPlan(date, today, { automatic = true } = {}) {
       // at the bottom, where the inline message at the top of the plan did not.
       const ids = added.map((entry) => entry.id)
       showToast({
-        message: t('mealPlan.logged', { meal: meal.name }),
+        message: `${meal.name} added to your food log.`,
         ...(ids.length && {
-          actionLabel: t('toast.undo'),
+          actionLabel: 'Undo',
           onAction: () => {
             removeRef.current(ids)
-            showToast({ message: t('mealPlan.logUndone', { meal: meal.name }) })
+            showToast({ message: `${meal.name} removed from your food log.` })
           },
         }),
       })

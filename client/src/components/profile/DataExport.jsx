@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { buildDataExport, exportFileName } from '@/data/dataExport'
 import useAuth from '@/hooks/useAuth'
 import useSync from '@/hooks/useSync'
-import { t } from '@/i18n'
 
 /**
  * "Download my data": a JSON copy of what this browser holds for the account or
@@ -38,19 +37,23 @@ export default function DataExport() {
       link.click()
       link.remove()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-      setStatus(t('export.done'))
+      setStatus('Your data was downloaded as a JSON file.')
     } catch {
-      setStatus(t('export.failed'))
+      setStatus('Your data could not be downloaded in this browser.')
     } finally {
       setBusy(false)
     }
   }
   return (
     <section className="profile__data" aria-labelledby="data-export-heading">
-      <h2 id="data-export-heading">{t('export.heading')}</h2>
-      <p>{user ? t('export.textAccount') : t('export.textGuest')}</p>
+      <h2 id="data-export-heading">{'Your data'}</h2>
+      <p>
+        {user
+          ? 'Download a copy of everything this browser has saved for your account: food log, profile, schedule, meal plan, saved meals, notes, water, weight and activity.'
+          : 'Download a copy of everything this browser has saved for you as a guest: food log, profile, schedule, meal plan, saved meals, notes, water, weight and activity.'}
+      </p>
       <button type="button" className="profile__reset" onClick={download} disabled={busy}>
-        {t('export.button')}
+        {'Download my data'}
       </button>
       <p className="profile__status" role="status">
         {status}

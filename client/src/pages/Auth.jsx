@@ -9,7 +9,6 @@ import './Auth.css'
 import PasswordMeter from '@/components/PasswordMeter'
 import { passwordProblem } from '@shared/passwordStrength'
 import useSyncAvailable from '@/hooks/useSyncAvailable'
-import { t } from '@/i18n'
 
 export default function Auth({ mode }) {
   const signup = mode === 'signup'
@@ -286,7 +285,7 @@ export default function Auth({ mode }) {
           </p>
           <p className="auth__storage-note">
             {syncOn ? (
-              t('sync.note')
+              'Your entries from the last 90 days are saved to your account, so they show up on any device where you sign in. Meal plans stay on each device.'
             ) : (
               <>
                 You can sign in on any device, but your food log, profile, schedule, notes and other

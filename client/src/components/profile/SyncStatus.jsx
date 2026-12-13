@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react'
 import useSync from '@/hooks/useSync'
 import { DISPLAY_LOCALE } from '../../../../shared/locale.js'
-import { t } from '@/i18n'
 
 function problemText(problem) {
-  if (problem === 'offline') return t('sync.problemOffline')
-  if (problem === 'storage') return t('sync.problemStorage')
-  if (problem === 'busy') return t('sync.problemBusy')
-  return t('sync.problemError')
+  if (problem === 'offline')
+    return 'Waiting for a connection. Your entries are saved on this device and will sync when you are back online.'
+  if (problem === 'storage')
+    return 'Sync paused: this browser’s storage is full. Download a copy of your data from your profile, then remove entries you no longer need.'
+  if (problem === 'busy') return 'Sync is taking a short break. It will try again on its own.'
+  return 'Could not sync just now. Your entries are saved on this device, and sync will try again soon.'
 }
 
 const relative = new Intl.RelativeTimeFormat(DISPLAY_LOCALE, { numeric: 'auto' })
@@ -16,7 +17,7 @@ const relative = new Intl.RelativeTimeFormat(DISPLAY_LOCALE, { numeric: 'auto' }
 function sinceText(iso, now = Date.now()) {
   const seconds = Math.round((new Date(iso).getTime() - now) / 1000)
   if (!Number.isFinite(seconds)) return ''
-  if (seconds > -45) return t('sync.justNow')
+  if (seconds > -45) return 'just now'
   const minutes = Math.round(seconds / 60)
   if (minutes > -60) return relative.format(minutes, 'minute')
   const hours = Math.round(minutes / 60)
@@ -38,17 +39,21 @@ export default function SyncStatus() {
   if (!enabled) return null
 
   const text = syncing
-    ? t('sync.syncing')
+    ? 'Syncing…'
     : problem
       ? problemText(problem)
       : lastSyncedAt
-        ? t('sync.synced', { when: sinceText(lastSyncedAt, now) })
-        : t('sync.notYet')
+        ? `Synced ${sinceText(lastSyncedAt, now)}.`
+        : 'Not synced yet.'
 
   return (
     <div className="profile__account-sync">
-      <h3>{t('sync.heading')}</h3>
-      <p>{t('sync.note')}</p>
+      <h3>{'Sync between devices'}</h3>
+      <p>
+        {
+          'Your entries from the last 90 days are saved to your account, so they show up on any device where you sign in. Meal plans stay on each device.'
+        }
+      </p>
       <p className="profile__status" role="status" aria-live="polite">
         {text}
       </p>
@@ -61,7 +66,7 @@ export default function SyncStatus() {
         }}
         disabled={syncing}
       >
-        {t('sync.now')}
+        {'Sync now'}
       </button>
     </div>
   )

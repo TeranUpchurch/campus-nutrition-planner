@@ -1,7 +1,7 @@
 import AppIcon from '@/components/AppIcon'
 import { formatCalories, servingText } from '@shared/foodLog'
 import { savedItemCalories } from '@shared/savedFoods'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 /**
  * Saved meals and starred foods (plan task M7), shown above recent foods once
@@ -12,9 +12,11 @@ export default function SavedFoods({ items, mealName, onLog, onRemove }) {
   if (!items.length) return null
   return (
     <section className="log-food__recent log-food__saved" aria-labelledby="saved-foods-heading">
-      <h2 id="saved-foods-heading">{t('saved.heading')}</h2>
+      <h2 id="saved-foods-heading">{'Saved meals and favorites'}</h2>
       <p className="log-food__hint">
-        {mealName ? t('saved.hint', { meal: mealName.toLowerCase() }) : t('saved.hintNoMeal')}
+        {mealName
+          ? `Log a whole saved meal or a starred food to ${mealName.toLowerCase()} in one tap.`
+          : 'Choose a meal above, then log a saved meal or starred food in one tap.'}
       </p>
       <ul className="log-food__recent-list">
         {items.map((item) => {
@@ -31,7 +33,9 @@ export default function SavedFoods({ items, mealName, onLog, onRemove }) {
                 </h3>
                 <p>
                   {item.kind === 'meal'
-                    ? t('count.foods', { count: item.foods.length })
+                    ? item.foods.length === 1
+                      ? `${formatNumber(item.foods.length)} food`
+                      : `${formatNumber(item.foods.length)} foods`
                     : servingText(food.servings, food.serving)}
                   {calories !== null && ` · ${formatCalories(calories)} kcal`}
                 </p>
@@ -44,7 +48,7 @@ export default function SavedFoods({ items, mealName, onLog, onRemove }) {
                   disabled={!mealName}
                 >
                   <AppIcon name="plus" size={14} />
-                  {mealName ? t('saved.logTo', { meal: mealName }) : t('saved.log')}
+                  {mealName ? `Log to ${mealName}` : 'Log'}
                   <span className="log-food__sr-only"> ({item.name})</span>
                 </button>
                 <button
@@ -52,7 +56,7 @@ export default function SavedFoods({ items, mealName, onLog, onRemove }) {
                   type="button"
                   onClick={() => onRemove(item)}
                 >
-                  {t('saved.remove')}
+                  {'Remove'}
                   <span className="log-food__sr-only"> ({item.name})</span>
                 </button>
               </div>

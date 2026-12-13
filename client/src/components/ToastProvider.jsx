@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { TOAST_MS, ToastContext } from '@/data/toastContext'
 import './ToastProvider.css'
-import { t } from '@/i18n'
 
 let nextId = 1
 
@@ -84,7 +83,7 @@ export default function ToastProvider({ children }) {
               ref={dismissRef}
               type="button"
               className="toast__dismiss"
-              aria-label={t('toast.dismiss')}
+              aria-label={'Dismiss notification'}
               onClick={close}
             >
               ×

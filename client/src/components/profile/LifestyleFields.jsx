@@ -1,5 +1,4 @@
 import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@shared/profile'
-import { t } from '@/i18n'
 
 /** Activity level, training and weight goal. `set(key)` returns a change handler for that field. */
 export default function LifestyleFields({ form, set }) {
@@ -56,7 +55,9 @@ export default function LifestyleFields({ form, set }) {
       </div>
       {minor && (
         <p id="profile-goal-minor" className="profile__field-hint">
-          {t('profile.minorGoal')}
+          {
+            'Under 18 your body is still growing, so targets are set to support that and weight-loss targets are not offered. A doctor, school nurse or campus health service can help with any questions about weight.'
+          }
         </p>
       )}
     </fieldset>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { NOTE_LIMIT } from '@shared/notes'
 import { useNotes } from '@/hooks/useNotes'
 import { FieldError } from './fields'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 /**
  * A private note for the day shown (plan task M9), such as "felt hungry after
@@ -20,7 +20,7 @@ export default function DayNote({ date, today }) {
     if (!changed) return
     const problem = saveNote(date, draft, today)
     setError(problem)
-    if (!problem) setStatus(draft.trim() ? t('notes.saved') : t('notes.removed'))
+    if (!problem) setStatus(draft.trim() ? 'Note saved.' : 'Note removed.')
   }
   return (
     <form
@@ -33,14 +33,14 @@ export default function DayNote({ date, today }) {
     >
       <div className="log-food__field">
         <label htmlFor="day-note">
-          {t('notes.label')} <span>{t('notes.private')}</span>
+          {'Notes for this day'} <span>{'(private, saved in this browser)'}</span>
         </label>
         <textarea
           id="day-note"
           rows={3}
           maxLength={NOTE_LIMIT}
           value={draft}
-          placeholder={t('notes.placeholder')}
+          placeholder={'e.g. Felt hungry after lunch'}
           onChange={(event) => {
             setDraft(event.target.value)
             setStatus('')
@@ -55,12 +55,14 @@ export default function DayNote({ date, today }) {
       </div>
       <div className="log-food__note-actions">
         <button type="submit" className="log-food__secondary" disabled={!changed}>
-          {t('notes.save')}
+          {'Save note'}
         </button>
         <p id="day-note-status" className="log-food__note-status" aria-live="polite">
           {status ||
             (draft.length > NOTE_LIMIT - 100
-              ? t('notes.left', { count: NOTE_LIMIT - draft.length })
+              ? NOTE_LIMIT - draft.length === 1
+                ? `${formatNumber(NOTE_LIMIT - draft.length)} character left`
+                : `${formatNumber(NOTE_LIMIT - draft.length)} characters left`
               : '')}
         </p>
       </div>

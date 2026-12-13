@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import useSync from '@/hooks/useSync'
-import { t } from '@/i18n'
 
 /**
  * "Delete my synced data" (plan task D4), last in Profile → Account: the one
@@ -14,11 +13,15 @@ export default function DeleteSyncedData() {
   if (!enabled) return null
   return (
     <div className="profile__account-delete">
-      <h3>{t('sync.deleteHeading')}</h3>
-      <p>{t('sync.deleteNote')}</p>
+      <h3>{'Delete my synced data'}</h3>
+      <p>
+        {
+          'Deletes the copy of your entries saved to your account and removes them from this browser. Download a copy first if you want to keep them. Your other devices keep what they have and only send new changes.'
+        }
+      </p>
       {confirming ? (
-        <div className="profile__account-confirm" role="group" aria-label={t('sync.deleteHeading')}>
-          <p>{t('sync.deleteConfirm')}</p>
+        <div className="profile__account-confirm" role="group" aria-label={'Delete my synced data'}>
+          <p>{'Delete your synced entries and this browser’s copy? This cannot be undone.'}</p>
           <button
             type="button"
             className="profile__reset"
@@ -27,19 +30,19 @@ export default function DeleteSyncedData() {
               setDeleting(true)
               try {
                 await deleteSyncedData()
-                setDeleteStatus(t('sync.deleted'))
+                setDeleteStatus('Your synced data was deleted.')
                 setConfirming(false)
               } catch {
-                setDeleteStatus(t('sync.deleteFailed'))
+                setDeleteStatus('Could not delete your synced data. Please try again.')
               } finally {
                 setDeleting(false)
               }
             }}
           >
-            {t('sync.deleteYes')}
+            {'Yes, delete'}
           </button>
           <button type="button" className="profile__reset" onClick={() => setConfirming(false)}>
-            {t('sync.deleteCancel')}
+            {'Cancel'}
           </button>
         </div>
       ) : (
@@ -51,7 +54,7 @@ export default function DeleteSyncedData() {
             setConfirming(true)
           }}
         >
-          {t('sync.delete')}
+          {'Delete my synced data'}
         </button>
       )}
       <p className="profile__status" role="status">

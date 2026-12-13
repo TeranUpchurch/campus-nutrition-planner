@@ -14,7 +14,6 @@ import AppIcon from '@/components/AppIcon'
 import ThemeControl from '@/components/ThemeControl'
 import useMediaQuery from '@/hooks/useMediaQuery'
 import { openQuickActions, shortcutLabel } from '@/utils/quickActions'
-import { t } from '@/i18n'
 import './Navbar.css'
 
 const linkClass = ({ isActive }) =>
@@ -67,7 +66,7 @@ function Navbar() {
         {/* Laptops and tablets only; phones reach these from the pages themselves. */}
         <nav className="navbar__more" aria-label="Secondary">
           <p className="navbar__group" aria-hidden="true">
-            {t('nav.more')}
+            {'More'}
           </p>
           {MORE_LINKS.map(({ to, label, icon }) => (
             <NavLink key={to} to={to} className={linkClass} viewTransition>

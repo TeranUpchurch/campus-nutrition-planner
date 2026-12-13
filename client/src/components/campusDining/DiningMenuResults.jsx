@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import DiningFoodCard from '@/components/DiningFoodCard'
 import { foodLogLink } from '@shared/foodLog'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 /**
  * The result count, an empty state, and each meal's stations and foods.
@@ -21,7 +21,9 @@ function DiningMenuResults({
   return (
     <>
       <p className="dining__result-count" role="status">
-        {t('count.menuItems', { count: summary.itemCount })}
+        {summary.itemCount === 1
+          ? `${formatNumber(summary.itemCount)} menu item`
+          : `${formatNumber(summary.itemCount)} menu items`}
         {dietaryLabel !== 'all' ? ` labeled ${dietaryLabel.toLowerCase()}` : ''}
       </p>
       {meals.length === 0 && (
@@ -91,7 +93,9 @@ function DiningStation({ station, open, menu, meal, school, date }) {
       >
         <h5>{station.name}</h5>
         <span className="dining__station-count">
-          {t('count.stationItems', { count: station.items.length })}
+          {station.items.length === 1
+            ? `${formatNumber(station.items.length)} item`
+            : `${formatNumber(station.items.length)} items`}
           {station.price ? ` · ${station.price}` : ''}
         </span>
       </summary>

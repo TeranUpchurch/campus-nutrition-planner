@@ -34,7 +34,6 @@ import AiFoodEstimate from '@/components/logFood/AiFoodEstimate'
 import DayNavigator from '@/components/DayNavigator'
 import './LogFood.css'
 import './CampusDining.css'
-import { t } from '@/i18n'
 
 function FoodLogger({ params, setSearchParams }) {
   const {
@@ -134,9 +133,9 @@ function FoodLogger({ params, setSearchParams }) {
       key,
       day:
         toDate === today
-          ? t('logDay.todayLower')
+          ? 'today'
           : toDate === shiftDay(today, -1)
-            ? t('logDay.yesterdayLower')
+            ? 'yesterday'
             : shortDayName(toDate, today),
     })
   }
@@ -153,10 +152,11 @@ function FoodLogger({ params, setSearchParams }) {
   }
   /** Saves a logged meal under a name; returns an error message, or '' when saved. */
   const saveMeal = (name, foods) => {
-    if (saved.full) return t('saved.full')
+    if (saved.full) return 'You have 50 saved meals and favorites. Remove one to save another.'
     const item = mealItem(newId(), name, foods)
-    if (!name.trim()) return t('saved.nameRequired')
-    if (!saved.addItem(item)) return t('saved.notSaved')
+    if (!name.trim()) return 'Enter a name for this meal.'
+    if (!saved.addItem(item))
+      return 'This meal could not be saved. Check browser storage and try again.'
     dispatch({ type: 'savedAdded', item })
     return ''
   }
@@ -213,7 +213,7 @@ function FoodLogger({ params, setSearchParams }) {
     if (!message) return dismissToast()
     showToast({
       message,
-      ...(undo && { actionLabel: t('toast.undo'), onAction: () => undoRef.current() }),
+      ...(undo && { actionLabel: 'Undo', onAction: () => undoRef.current() }),
     })
   }, [message, undo, showToast, dismissToast])
   const startEdit = (entry) => {

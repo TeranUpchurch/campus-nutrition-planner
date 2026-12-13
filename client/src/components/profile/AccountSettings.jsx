@@ -7,7 +7,6 @@ import DeleteAccount from '@/components/profile/DeleteAccount'
 import { passwordProblem } from '@shared/passwordStrength'
 import useAuth from '@/hooks/useAuth'
 import api from '@/services/api'
-import { t } from '@/i18n'
 
 const EMPTY = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
@@ -60,13 +59,14 @@ export default function AccountSettings() {
     if (busy) return
     setStatus('')
     const found = {}
-    if (!form.currentPassword) found.currentPassword = t('account.currentMissing')
-    if (form.newPassword.length < 12) found.newPassword = t('account.newShort')
+    if (!form.currentPassword) found.currentPassword = 'Enter your current password.'
+    if (form.newPassword.length < 12)
+      found.newPassword = 'Use at least 12 characters for your new password.'
     else {
       const problem = passwordProblem(form.newPassword, { email: user.email, name: user.name })
       if (problem) found.newPassword = problem
       else if (form.newPassword !== form.confirmPassword)
-        found.confirmPassword = t('account.mismatch')
+        found.confirmPassword = 'Your new passwords do not match.'
     }
     if (Object.keys(found).length) {
       setFields(found)
@@ -81,7 +81,7 @@ export default function AccountSettings() {
       })
       setForm(EMPTY)
       setFields({})
-      setStatus(t('account.changed'))
+      setStatus('Password changed. You were signed out on your other devices.')
       toggleChange(false)
     } catch (error) {
       const returned = error.data?.fields || {}
@@ -98,7 +98,7 @@ export default function AccountSettings() {
     try {
       await logout({ everywhere: true })
     } catch (error) {
-      setSignOutError(error.message || t('account.signOutFailed'))
+      setSignOutError(error.message || 'Could not sign out. Please try again.')
     }
   }
 
@@ -139,14 +139,14 @@ export default function AccountSettings() {
       aria-labelledby="account-heading"
     >
       <h2 id="account-heading" ref={headingRef} tabIndex={-1}>
-        {t('account.heading')}
+        {'Account'}
       </h2>
-      <p>{t('account.signedInAs', { email: user.email })}</p>
+      <p>{`Signed in as ${user.email}.`}</p>
 
       <SyncStatus />
 
       <div className="profile__account-password">
-        <h3>{t('account.changeHeading')}</h3>
+        <h3>{'Change password'}</h3>
         {!changeOpen && (
           <button
             type="button"
@@ -158,7 +158,7 @@ export default function AccountSettings() {
               toggleChange(true)
             }}
           >
-            {t('account.changeOpen')}
+            {'Change your password'}
           </button>
         )}
         {changeOpen && (
@@ -177,8 +177,8 @@ export default function AccountSettings() {
               readOnly
               hidden
             />
-            {field('currentPassword', t('account.current'), 'current-password')}
-            {field('newPassword', t('account.new'), 'new-password')}
+            {field('currentPassword', 'Current password', 'current-password')}
+            {field('newPassword', 'New password', 'new-password')}
             <PasswordMeter
               id="account-password-hint"
               password={form.newPassword}
@@ -186,10 +186,12 @@ export default function AccountSettings() {
               name={user.name}
               hideTips={Boolean(fields.newPassword)}
             />
-            {field('confirmPassword', t('account.confirm'), 'new-password')}
-            <p className="profile__field-hint">{t('account.changeNote')}</p>
+            {field('confirmPassword', 'Confirm new password', 'new-password')}
+            <p className="profile__field-hint">
+              {'Changing your password signs you out on your other devices.'}
+            </p>
             <button type="submit" className="profile__reset" disabled={busy}>
-              {busy ? t('account.changing') : t('account.change')}
+              {busy ? 'Changing…' : 'Change password'}
             </button>
             <button
               type="button"
@@ -201,7 +203,7 @@ export default function AccountSettings() {
                 toggleChange(false)
               }}
             >
-              {t('account.cancel')}
+              {'Cancel'}
             </button>
           </form>
         )}
@@ -212,25 +214,25 @@ export default function AccountSettings() {
       </div>
 
       <div className="profile__account-everywhere">
-        <h3>{t('account.everywhereHeading')}</h3>
-        <p>{t('account.everywhereNote')}</p>
+        <h3>{'Sign out everywhere'}</h3>
+        <p>
+          {
+            'Signs you out on every phone, computer and browser, including this one. Use it if you signed in on a shared or lost device. Entries saved in each browser stay there.'
+          }
+        </p>
         {confirming ? (
-          <div
-            className="profile__account-confirm"
-            role="group"
-            aria-label={t('account.everywhereHeading')}
-          >
-            <p>{t('account.everywhereConfirm')}</p>
+          <div className="profile__account-confirm" role="group" aria-label={'Sign out everywhere'}>
+            <p>{'Sign out on all your devices now?'}</p>
             <button type="button" className="profile__reset" onClick={signOutEverywhere}>
-              {t('account.everywhereYes')}
+              {'Yes, sign out everywhere'}
             </button>
             <button type="button" className="profile__reset" onClick={() => setConfirming(false)}>
-              {t('account.cancel')}
+              {'Cancel'}
             </button>
           </div>
         ) : (
           <button type="button" className="profile__reset" onClick={() => setConfirming(true)}>
-            {t('account.everywhere')}
+            {'Sign out everywhere'}
           </button>
         )}
         {signOutError && (

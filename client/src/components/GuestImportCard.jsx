@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import useSync from '@/hooks/useSync'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 import './GuestImportCard.css'
 
 /**
@@ -21,8 +21,12 @@ export default function GuestImportCard() {
   }
   return (
     <section className="guest-import" aria-labelledby="guest-import-heading">
-      <h2 id="guest-import-heading">{t('guestImport.heading')}</h2>
-      <p>{t('guestImport.text', { count: guestCount })}</p>
+      <h2 id="guest-import-heading">{'Entries from before you signed in'}</h2>
+      <p>
+        {guestCount === 1
+          ? `This browser has ${formatNumber(guestCount)} entry from before you signed in. Add it to your account?`
+          : `This browser has ${formatNumber(guestCount)} entries from before you signed in. Add them to your account?`}
+      </p>
       <div className="guest-import__actions">
         <button
           type="button"
@@ -30,13 +34,13 @@ export default function GuestImportCard() {
           disabled={busy}
           onClick={() => answer('add')}
         >
-          {t('guestImport.add')}
+          {'Add them'}
         </button>
         <button type="button" disabled={busy} onClick={() => answer('later')}>
-          {t('guestImport.later')}
+          {'Not now'}
         </button>
         <button type="button" disabled={busy} onClick={() => answer('never')}>
-          {t('guestImport.never')}
+          {'Don’t ask again'}
         </button>
       </div>
     </section>

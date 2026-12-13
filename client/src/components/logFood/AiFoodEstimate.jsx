@@ -4,7 +4,7 @@ import { formatCalories } from '@shared/foodLog'
 import useAuth from '@/hooks/useAuth'
 import api from '@/services/api'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 const TEXT_LIMIT = 300
 
@@ -42,14 +42,14 @@ export default function AiFoodEstimate({ onPick }) {
     event.preventDefault()
     const description = text.trim()
     if (!description) {
-      setState({ status: 'error', message: t('ai.empty'), foods: [] })
+      setState({ status: 'error', message: 'Describe what you ate first.', foods: [] })
       document.getElementById('ai-text')?.focus()
       return
     }
     requestRef.current?.abort()
     const controller = new AbortController()
     requestRef.current = controller
-    setState({ status: 'loading', message: t('ai.loading'), foods: [] })
+    setState({ status: 'loading', message: 'Asking the AI for an estimate…', foods: [] })
     try {
       const { data } = await api.post(
         '/food-estimate',
@@ -60,29 +60,43 @@ export default function AiFoodEstimate({ onPick }) {
       const foods = Array.isArray(data?.foods) ? data.foods : []
       setState({
         status: foods.length ? 'done' : 'error',
-        message: foods.length ? t('ai.found', { count: foods.length }) : t('ai.none'),
+        message: foods.length
+          ? foods.length === 1
+            ? `Here is ${formatNumber(foods.length)} estimate. Choose it to check and add it.`
+            : `Here are ${formatNumber(foods.length)} estimates. Choose one to check and add it.`
+          : 'No foods were found in that description. Try naming the foods.',
         foods,
       })
     } catch (error) {
       if (!controller.signal.aborted)
-        setState({ status: 'error', message: error?.message || t('ai.failed'), foods: [] })
+        setState({
+          status: 'error',
+          message:
+            error?.message ||
+            'The AI estimate did not work this time. You can enter the food below.',
+          foods: [],
+        })
     }
   }
 
   return (
     <section className="log-food__ai" aria-labelledby="ai-heading">
-      <h3 id="ai-heading">{t('ai.heading')}</h3>
-      <p className="log-food__ai-notice">{t('ai.notice')}</p>
+      <h3 id="ai-heading">{'Describe it and get an AI estimate'}</h3>
+      <p className="log-food__ai-notice">
+        {
+          'What you type here is sent to Anthropic’s Claude AI to estimate nutrition. Do not include your name or other personal details. Estimates are approximate: check each one before you add it.'
+        }
+      </p>
       {user ? (
         <form className="log-food__ai-form" onSubmit={submit} noValidate>
           <div className="log-food__field">
-            <label htmlFor="ai-text">{t('ai.label')}</label>
+            <label htmlFor="ai-text">{'What did you eat?'}</label>
             <textarea
               id="ai-text"
               rows={2}
               maxLength={TEXT_LIMIT}
               value={text}
-              placeholder={t('ai.placeholder')}
+              placeholder={'e.g. a turkey sandwich, an apple and a latte'}
               onChange={(event) => setText(event.target.value)}
               aria-invalid={state.status === 'error' && !state.foods.length && !text.trim()}
               aria-describedby="ai-status"
@@ -93,12 +107,12 @@ export default function AiFoodEstimate({ onPick }) {
             className="log-food__secondary"
             disabled={state.status === 'loading'}
           >
-            {t('ai.submit')}
+            {'Estimate with AI'}
           </button>
         </form>
       ) : (
         <p className="log-food__ai-signin">
-          <Link to={ROUTES.LOGIN}>{t('ai.signIn')}</Link>
+          <Link to={ROUTES.LOGIN}>{'Sign in to use AI estimates'}</Link>
         </p>
       )}
       <p
@@ -113,7 +127,7 @@ export default function AiFoodEstimate({ onPick }) {
           {state.foods.map((food, index) => (
             <li key={`${food.name}-${index}`}>
               <span>
-                <strong>{food.name}</strong> · {food.serving} · {t('ai.about')}{' '}
+                <strong>{food.name}</strong> · {food.serving} · {'about'}{' '}
                 {formatCalories(food.nutrients.calories)} kcal
               </span>
               <button
@@ -121,7 +135,7 @@ export default function AiFoodEstimate({ onPick }) {
                 className="log-food__secondary"
                 onClick={() => onPick({ ...food, ingredients: '' })}
               >
-                {t('ai.check')}
+                {'Check and add'}
                 <span className="log-food__sr-only"> ({food.name})</span>
               </button>
             </li>

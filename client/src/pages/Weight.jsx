@@ -16,8 +16,8 @@ import { useProfile } from '@/hooks/useProfile'
 import { useToast } from '@/hooks/useToast'
 import { useWeight } from '@/hooks/useWeight'
 import { ROUTES } from '@/utils/navigation'
+import { formatNumber } from '@shared/locale'
 import './Weight.css'
-import { t } from '@/i18n'
 
 /**
  * The optional weight log (plan task M10), reached from the Profile page.
@@ -53,7 +53,7 @@ export default function Weight() {
   const submit = (event) => {
     event.preventDefault()
     if (!date || date > today) {
-      setError(t('weight.dateError'))
+      setError('Choose today or an earlier day.')
       return
     }
     const parsed = parseWeight(text, unit)
@@ -65,13 +65,7 @@ export default function Weight() {
     setError('')
     if (saveWeight(date, parsed.kg, today)) {
       setText('')
-      setStatus(
-        t('weight.saved', {
-          weight: displayWeight(parsed.kg, unit),
-          unit,
-          day: shortDayName(date, today),
-        }),
-      )
+      setStatus(`Saved ${displayWeight(parsed.kg, unit)} ${unit} for ${shortDayName(date, today)}.`)
     }
   }
   const remove = (day) => {
@@ -79,14 +73,16 @@ export default function Weight() {
     if (!removeWeight(day)) return
     setStatus('')
     showToast({
-      message: t('weight.removed', { day: shortDayName(day, today) }),
-      actionLabel: t('weight.undo'),
+      message: `Removed the weight for ${shortDayName(day, today)}.`,
+      actionLabel: 'Undo',
       onAction: () => saveWeight(day, kg, today),
     })
   }
   const useInProfile = () => {
     saveProfile({ ...profile, weightKg: latest.kg })
-    setStatus(t('weight.profileUpdated', { weight: displayWeight(latest.kg, unit), unit }))
+    setStatus(
+      `Profile updated. Your daily targets now use ${displayWeight(latest.kg, unit)} ${unit}.`,
+    )
   }
   const chooseRange = (next) =>
     setParams(
@@ -103,11 +99,11 @@ export default function Weight() {
     <main className="weight" aria-labelledby="page-title">
       <section className="weight__panel" aria-labelledby={`${formId}-heading`}>
         <h2 id={`${formId}-heading`} className="weight__heading">
-          {t('weight.logHeading')}
+          {'Log a weight'}
         </h2>
         <form className="weight__form" onSubmit={submit} noValidate>
           <div className="weight__field">
-            <label htmlFor="weight-date">{t('weight.date')}</label>
+            <label htmlFor="weight-date">{'Day'}</label>
             <input
               id="weight-date"
               type="date"
@@ -118,7 +114,7 @@ export default function Weight() {
           </div>
           <div className="weight__field">
             <label htmlFor="weight-value">
-              {t('weight.weight')} <span>({unit})</span>
+              {'Weight'} <span>({unit})</span>
             </label>
             <input
               id="weight-value"
@@ -131,7 +127,7 @@ export default function Weight() {
               aria-describedby={error ? 'weight-error' : undefined}
             />
           </div>
-          <div className="weight__units" role="group" aria-label={t('weight.unit')}>
+          <div className="weight__units" role="group" aria-label={'Weight unit'}>
             {WEIGHT_UNIT_OPTIONS.map((option) => (
               <button
                 key={option}
@@ -144,7 +140,7 @@ export default function Weight() {
             ))}
           </div>
           <button type="submit" className="weight__save">
-            {t('weight.save')}
+            {'Save weight'}
           </button>
         </form>
         {(error || storageWarning) && (
@@ -159,11 +155,11 @@ export default function Weight() {
           <div className="weight__profile">
             <p>
               {profileKg === null
-                ? t('weight.profileEmpty')
-                : t('weight.profileUses', { weight: displayWeight(profileKg, unit), unit })}
+                ? 'Your profile has no weight yet, so general targets apply.'
+                : `Your profile uses ${displayWeight(profileKg, unit)} ${unit} for your daily targets.`}
             </p>
             <button type="button" onClick={useInProfile}>
-              {t('weight.useInProfile', { weight: displayWeight(latest.kg, unit), unit })}
+              {`Use ${displayWeight(latest.kg, unit)} ${unit} in my profile`}
             </button>
           </div>
         )}
@@ -172,9 +168,9 @@ export default function Weight() {
       <section className="weight__panel" aria-labelledby="weight-trend-heading">
         <div className="weight__toolbar">
           <h2 id="weight-trend-heading" className="weight__heading">
-            {t('weight.trendHeading')}
+            {'Your weight over time'}
           </h2>
-          <div className="weight__range" role="group" aria-label={t('weight.range')}>
+          <div className="weight__range" role="group" aria-label={'Days shown'}>
             {WEIGHT_RANGES.map((option) => (
               <button
                 key={option}
@@ -182,49 +178,54 @@ export default function Weight() {
                 aria-pressed={range === option}
                 onClick={() => chooseRange(option)}
               >
-                {t('weight.lastDays', { count: option })}
+                {option === 1
+                  ? `Last ${formatNumber(option)} day`
+                  : `Last ${formatNumber(option)} days`}
               </button>
             ))}
           </div>
         </div>
         {loggedInRange === 0 ? (
-          <p className="weight__empty">{t('weight.empty', { days: range })}</p>
+          <p className="weight__empty">{`No weights logged in the last ${formatNumber(range)} days.`}</p>
         ) : (
           <>
             {currentTrend !== null && (
               <p className="weight__summary">
-                {t('weight.currentTrend', { weight: displayWeight(currentTrend, unit), unit })}
+                {`Trend: ${displayWeight(currentTrend, unit)} ${unit}`}
               </p>
             )}
             <WeightChart
               points={points}
               unit={unit}
-              summary={t('weight.chartSummary', {
-                days: range,
-                count: loggedInRange,
-                weight: displayWeight(currentTrend, unit),
-                unit,
-              })}
+              summary={
+                loggedInRange === 1
+                  ? `Weight over the last ${formatNumber(range)} days: ${formatNumber(loggedInRange)} weight logged; the trend is ${displayWeight(currentTrend, unit)} ${unit}.`
+                  : `Weight over the last ${formatNumber(range)} days: ${formatNumber(loggedInRange)} weights logged; the trend is ${displayWeight(currentTrend, unit)} ${unit}.`
+              }
             />
           </>
         )}
         {logged.length > 0 && (
           <details className="weight__table">
-            <summary>{t('weight.showTable', { count: logged.length })}</summary>
+            <summary>
+              {logged.length === 1
+                ? `Show ${formatNumber(logged.length)} logged weight`
+                : `Show all ${formatNumber(logged.length)} logged weights`}
+            </summary>
             <div className="weight__table-scroll">
               <table>
-                <caption>{t('weight.tableCaption')}</caption>
+                <caption>{'Logged weights, newest first'}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{t('weight.day')}</th>
+                    <th scope="col">{'Day'}</th>
                     <th scope="col">
-                      {t('weight.weight')} ({unit})
+                      {'Weight'} ({unit})
                     </th>
                     <th scope="col">
-                      {t('weight.legendTrend')} ({unit})
+                      {'Trend'} ({unit})
                     </th>
                     <th scope="col">
-                      <span className="weight__sr-only">{t('weight.actions')}</span>
+                      <span className="weight__sr-only">{'Actions'}</span>
                     </th>
                   </tr>
                 </thead>
@@ -236,7 +237,7 @@ export default function Weight() {
                       <td>{displayWeight(weightTrend(days, [day])[0].trend, unit)}</td>
                       <td>
                         <button type="button" onClick={() => remove(day)}>
-                          {t('weight.remove')}
+                          {'Remove'}
                           <span className="weight__sr-only"> ({fullDayName(day)})</span>
                         </button>
                       </td>
@@ -249,9 +250,14 @@ export default function Weight() {
         )}
       </section>
 
-      <p className="weight__note">{t('weight.note')}</p>
       <p className="weight__note">
-        {t('support.line')} <Link to={ROUTES.PROFILE}>{t('weight.backToProfile')}</Link>
+        {
+          'Weight changes from day to day with water and food, so the trend line smooths it out. Your weights stay in this browser and only change your targets if you choose to update your profile.'
+        }
+      </p>
+      <p className="weight__note">
+        {'If food, weight or exercise worries you, campus health services can help.'}{' '}
+        <Link to={ROUTES.PROFILE}>{'Back to your profile'}</Link>
       </p>
     </main>
   )

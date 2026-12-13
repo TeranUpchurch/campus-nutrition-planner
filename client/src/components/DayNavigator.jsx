@@ -10,8 +10,8 @@ import {
   weekOf,
   weekdayInitial,
 } from '@/data/logDay'
+import { formatNumber } from '@shared/locale'
 import './DayNavigator.css'
-import { t } from '@/i18n'
 
 /**
  * The day being shown, with arrows to step a day at a time, like the date bar in
@@ -25,7 +25,7 @@ import { t } from '@/i18n'
  */
 export default function DayNavigator({
   id = 'log-date',
-  label = t('logDay.label'),
+  label = 'Log date',
   date,
   today,
   error,
@@ -46,9 +46,7 @@ export default function DayNavigator({
           onClick={() => previous && onChange(previous)}
           disabled={!previous}
           aria-label={
-            previous
-              ? t('logDay.previous', { day: fullDayName(previous) })
-              : t('logDay.previousNone')
+            previous ? `Previous day, ${fullDayName(previous)}` : 'Previous day (none earlier)'
           }
         >
           <AppIcon name="chevronLeft" size={20} />
@@ -69,7 +67,11 @@ export default function DayNavigator({
           className="day-nav__step"
           onClick={() => next && onChange(next)}
           disabled={!next}
-          aria-label={next ? t('logDay.next', { day: fullDayName(next) }) : t('logDay.nextNone')}
+          aria-label={
+            next
+              ? `Next day, ${fullDayName(next)}`
+              : 'Next day (today is the latest day you can log)'
+          }
         >
           <AppIcon name="chevronRight" size={20} />
         </button>
@@ -85,12 +87,12 @@ export default function DayNavigator({
                 : ''}
             </>
           ) : (
-            t('logDay.choose')
+            'Choose a day from 2000 through today.'
           )}
         </p>
         {date !== today && (
           <button type="button" className="day-nav__today" onClick={() => onChange(today)}>
-            {t('logDay.backToToday')}
+            {'Back to today'}
           </button>
         )}
       </div>
@@ -115,7 +117,7 @@ function WeekStrip({ date, today, foodCounts, onChange }) {
     list.scrollLeft = item.offsetLeft - (list.clientWidth - item.offsetWidth) / 2
   }, [date])
   return (
-    <ul ref={listRef} className="week-strip" aria-label={t('logDay.week')}>
+    <ul ref={listRef} className="week-strip" aria-label={'This week'}>
       {weekOf(date).map((day) => {
         const count = foodCounts[day] ?? 0
         const loggable = isLoggableDay(day, today)
@@ -130,7 +132,11 @@ function WeekStrip({ date, today, foodCounts, onChange }) {
               {/* Read aloud in full; the letters and number below are for the eye. */}
               <span className="day-nav__sr-only">
                 {`${fullDayName(day)}, ${
-                  loggable ? t('count.foodsLogged', { count }) : t('logDay.future')
+                  loggable
+                    ? count === 1
+                      ? `${formatNumber(count)} food logged`
+                      : `${formatNumber(count)} foods logged`
+                    : 'not yet'
                 }`}
               </span>
               <span className="week-strip__weekday" aria-hidden="true">

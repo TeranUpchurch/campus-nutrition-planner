@@ -1,6 +1,6 @@
 import { formatDiningDate } from '@/data/dining'
 import { EXTRA_NUTRIENTS, MAIN_NUTRIENTS, formatAmount } from '@shared/foodLog'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 function EntryDetails({ entry }) {
   return (
@@ -58,8 +58,11 @@ function EntryDetails({ entry }) {
         </details>
       )}
       <p className="log-food__hint">
-        Logged amounts scale to {t('count.servings', { count: entry.servings })}. Unlisted amounts
-        are excluded from totals.
+        Logged amounts scale to{' '}
+        {entry.servings === 1
+          ? `${formatNumber(entry.servings)} serving`
+          : `${formatNumber(entry.servings)} servings`}
+        . Unlisted amounts are excluded from totals.
       </p>
     </details>
   )

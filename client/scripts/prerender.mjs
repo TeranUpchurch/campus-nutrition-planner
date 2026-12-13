@@ -10,20 +10,19 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { t } from '../src/i18n/index.js'
-import { ROUTES } from '../src/utils/navigation.js'
+import { PAGE_INFO, ROUTES } from '../src/utils/navigation.js'
 import { APP_NAME, SITE_ORIGIN } from '../src/utils/constants.js'
 
 const PAGES = [
-  ['dashboard', ROUTES.DASHBOARD],
-  ['dining', ROUTES.DINING],
-  ['mealPlan', ROUTES.MEAL_PLAN],
-  ['log', ROUTES.LOG],
-  ['schedule', ROUTES.SCHEDULE],
-  ['trends', ROUTES.TRENDS],
-  ['help', ROUTES.HELP],
-  ['about', ROUTES.ABOUT],
-  ['privacy', ROUTES.PRIVACY],
+  ROUTES.DASHBOARD,
+  ROUTES.DINING,
+  ROUTES.MEAL_PLAN,
+  ROUTES.LOG,
+  ROUTES.SCHEDULE,
+  ROUTES.TRENDS,
+  ROUTES.HELP,
+  ROUTES.ABOUT,
+  ROUTES.PRIVACY,
 ]
 
 export const escape = (text) => String(text).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)
@@ -36,9 +35,8 @@ function setAttribute(html, pattern, attribute, value) {
   return html.replace(tag[0], next)
 }
 
-export function prerenderPage(template, key, path) {
-  const title = t(`page.${key}.title`)
-  const description = t(`page.${key}.description`)
+export function prerenderPage(template, path) {
+  const { title, description } = PAGE_INFO[path]
   const fullTitle = path === ROUTES.DASHBOARD ? APP_NAME : `${title} · ${APP_NAME}`
   const url = SITE_ORIGIN + path
   let html = template.replace(/<title>[^<]*<\/title>/, `<title>${escape(fullTitle)}</title>`)
@@ -47,8 +45,8 @@ export function prerenderPage(template, key, path) {
   html = setAttribute(html, /<meta\s+property="og:description"[^>]*>/s, 'content', description)
   html = setAttribute(html, /<meta\s+property="og:url"[^>]*>/s, 'content', url)
   html = setAttribute(html, /<link\s+rel="canonical"[^>]*>/s, 'href', url)
-  const links = PAGES.filter(([, other]) => other !== path)
-    .map(([other, href]) => `<li><a href="${href}">${escape(t(`page.${other}.title`))}</a></li>`)
+  const links = PAGES.filter((other) => other !== path)
+    .map((href) => `<li><a href="${href}">${escape(PAGE_INFO[href].title)}</a></li>`)
     .join('')
   const body =
     `<div class="prerender"><p class="prerender__app">${escape(APP_NAME)}</p>` +
@@ -61,8 +59,8 @@ export function prerenderPage(template, key, path) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
   const template = readFileSync(join(dist, 'index.html'), 'utf8')
-  for (const [key, path] of PAGES) {
-    const html = prerenderPage(template, key, path)
+  for (const path of PAGES) {
+    const html = prerenderPage(template, path)
     // `dining.html` serves /dining with no trailing-slash redirect (Netlify, vite preview).
     const file = path === '/' ? join(dist, 'index.html') : join(dist, `${path.slice(1)}.html`)
     writeFileSync(file, html)

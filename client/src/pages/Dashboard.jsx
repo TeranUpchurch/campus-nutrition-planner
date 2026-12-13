@@ -21,8 +21,8 @@ import { buildMacroSections, buildNutrientSections } from '@shared/nutrients'
 import { personalizedGoals } from '@shared/requirements'
 import { ROUTES } from '@/utils/navigation'
 import { todayTimezone } from '@/data/dining'
+import { formatNumber } from '@shared/locale'
 import './Dashboard.css'
-import { t } from '@/i18n'
 
 function Dashboard() {
   const { profile } = useProfile()
@@ -95,17 +95,22 @@ function Dashboard() {
       <p key="streak" className="dashboard__streak">
         <AppIcon name="leaf" size={16} />
         {logging.kind === 'welcome'
-          ? t('streak.welcome')
+          ? 'Welcome back. It is good to see you here again.'
           : logging.loggedToday
-            ? t('streak.run', { count: logging.days })
-            : t('streak.runThroughYesterday', { count: logging.days })}
+            ? logging.days === 1
+              ? `You have logged food ${formatNumber(logging.days)} day in a row.`
+              : `You have logged food ${formatNumber(logging.days)} days in a row.`
+            : logging.days === 1
+              ? `You logged food ${formatNumber(logging.days)} day in a row, through yesterday.`
+              : `You logged food ${formatNumber(logging.days)} days in a row, through yesterday.`}
       </p>
     ),
     activity.count > 0 && (
       <p key="activity" className="dashboard__streak">
         <AppIcon name="activity" size={16} />
         <span>
-          {t('dashboard.activity', { total: exerciseTotalText(activity) })} {t('exercise.note')}
+          {`Activity on this day: ${exerciseTotalText(activity)}.`}{' '}
+          {'Calories burned are shown for information and are not added to your daily target.'}
         </span>
       </p>
     ),
@@ -113,8 +118,8 @@ function Dashboard() {
       <p key="note" className="dashboard__streak dashboard__note">
         <AppIcon name="log" size={16} />
         <span>
-          <span className="dashboard__note-label">{t('dashboard.note')}</span> {notes[date]}{' '}
-          <Link to={`${ROUTES.LOG}?date=${date}`}>{t('dashboard.editNote')}</Link>
+          <span className="dashboard__note-label">{'Your note:'}</span> {notes[date]}{' '}
+          <Link to={`${ROUTES.LOG}?date=${date}`}>{'Edit note'}</Link>
         </span>
       </p>
     ),
@@ -125,13 +130,15 @@ function Dashboard() {
       <div className="dashboard__overview-heading">
         <h2>{isToday ? greeting() : day}</h2>
         <span className="dashboard__sample">
-          {t('count.foodsLogged', { count: dayEntries.length })}
+          {dayEntries.length === 1
+            ? `${formatNumber(dayEntries.length)} food logged`
+            : `${formatNumber(dayEntries.length)} foods logged`}
         </span>
       </div>
-      <section className="dashboard__day" aria-label={t('dashboard.dayRegion')}>
+      <section className="dashboard__day" aria-label={'Day shown'}>
         <DayNavigator
           id="dashboard-date"
-          label={t('logDay.dashboardLabel')}
+          label={'Day'}
           date={date}
           today={today}
           onChange={changeDay}
@@ -154,21 +161,21 @@ function Dashboard() {
             />
             {dayEntries.length > 0 && (
               <p className="dashboard__intake-note">
-                {isToday ? t('dashboard.totalsNoteToday') : t('dashboard.totalsNoteDay', { day })}
+                {isToday
+                  ? "Totals include known nutrition from today's food log. Unlisted amounts are excluded."
+                  : `Totals include known nutrition from the food log for ${day}. Unlisted amounts are excluded.`}
               </p>
             )}
           </div>
           <section className="dashboard__meal-panel" aria-labelledby="meals-heading">
             <div className="dashboard__panel-heading">
-              <h2 id="meals-heading">
-                {isToday ? t('dashboard.mealsToday') : t('dashboard.mealsDay', { day })}
-              </h2>
+              <h2 id="meals-heading">{isToday ? "Today's meals" : `Meals, ${day}`}</h2>
               <Link to={isToday ? ROUTES.LOG : `${ROUTES.LOG}?date=${date}`}>
                 Log food <AppIcon name="arrow" size={15} />
               </Link>
             </div>
             <p className="dashboard__panel-note">
-              {isToday ? t('dashboard.mealsNoteToday') : t('dashboard.mealsNoteDay', { day })}
+              {isToday ? "Foods you've logged today" : `Foods you logged on ${day}`}
             </p>
             <div className="dashboard__meals">
               {MEALS.map((meal) => (
@@ -182,7 +189,7 @@ function Dashboard() {
                       .filter((entry) => entry.meal === meal.id)
                       .map(
                         (entry) =>
-                          `${entry.name} · ${t('count.servings', { count: entry.servings })}`,
+                          `${entry.name} · ${entry.servings === 1 ? `${formatNumber(entry.servings)} serving` : `${formatNumber(entry.servings)} servings`}`,
                       ),
                   }}
                 />
@@ -199,8 +206,8 @@ function Dashboard() {
             target={macroItems.find((item) => item.id === 'calories')?.goal}
           />
           {insights.length > 0 && <div className="dashboard__insights">{insights}</div>}
-          <nav className="dashboard__shortcuts" aria-label={t('dashboard.totalsLinks')}>
-            <h2 className="dashboard__shortcuts-title">{t('dashboard.totalsLinks')}</h2>
+          <nav className="dashboard__shortcuts" aria-label={'Shortcuts'}>
+            <h2 className="dashboard__shortcuts-title">{'Shortcuts'}</h2>
             <Link to={ROUTES.PROFILE}>
               <AppIcon name="profile" size={18} />
               <span>Your targets</span>
@@ -208,7 +215,7 @@ function Dashboard() {
             </Link>
             <Link to={ROUTES.TRENDS}>
               <AppIcon name="trends" size={18} />
-              <span>{t('dashboard.trendsLink')}</span>
+              <span>{'See your 7- and 30-day trends'}</span>
               <AppIcon name="chevronRight" size={16} />
             </Link>
             <Link to={ROUTES.MEAL_PLAN}>
@@ -255,9 +262,9 @@ function greeting(now = new Date()) {
       timeZone: todayTimezone(),
     }).format(now),
   )
-  if (hour < 5 || hour >= 17) return t('dashboard.greetingEvening')
-  if (hour < 12) return t('dashboard.greetingMorning')
-  return t('dashboard.greetingAfternoon')
+  if (hour < 5 || hour >= 17) return 'Good evening'
+  if (hour < 12) return 'Good morning'
+  return 'Good afternoon'
 }
 
 export default Dashboard

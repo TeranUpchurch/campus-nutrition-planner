@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
 
 export default function PlannerSettings({ planner }) {
   return (
@@ -22,7 +21,9 @@ export default function PlannerSettings({ planner }) {
               Use AI recommendations
             </label>
             <p id="planner-ai-notice" className="planner__ai-notice">
-              {t('planner.aiNotice')}
+              {
+                'With AI on, your daily targets, eating pattern and focus, meal times and the day’s menu are sent to Anthropic’s Claude AI to choose meals. Your name, email, body measurements and schedule details are not sent.'
+              }
             </p>
           </>
         ) : (

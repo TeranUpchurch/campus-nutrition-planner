@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { MAIN_NUTRIENTS, QUICK_ADD_MAX_CALORIES, quickAddEntry } from '@shared/foodLog'
 import { FieldError } from './fields'
-import { t } from '@/i18n'
 
 const EMPTY = { calories: '', protein: '', carbs: '', fat: '' }
 
@@ -19,8 +18,8 @@ export default function QuickAddForm({ date, meal, today, mealName, onSave }) {
       date,
       meal,
       today,
-      name: t('quickAdd.name'),
-      serving: t('quickAdd.serving'),
+      name: 'Quick add',
+      serving: '1 quick add',
     })
     setErrors(nextErrors)
     const first = MAIN_NUTRIENTS.find((item) => nextErrors[item.id])
@@ -40,15 +39,15 @@ export default function QuickAddForm({ date, meal, today, mealName, onSave }) {
       className="log-food__quick-add"
       aria-labelledby="quick-add-heading"
     >
-      <h3 id="quick-add-heading">{t('quickAdd.heading')}</h3>
-      <p className="log-food__hint">{t('quickAdd.hint')}</p>
+      <h3 id="quick-add-heading">{'Quick add'}</h3>
+      <p className="log-food__hint">{'Only know the calories? Log them without naming a food.'}</p>
       <div className="log-food__quick-fields">
         {MAIN_NUTRIENTS.map((item) => (
           <div className="log-food__field" key={item.id}>
             <label htmlFor={`quick-${item.id}`}>
               {item.label}{' '}
               <span>
-                ({item.unit}){item.id === 'calories' ? '' : `, ${t('quickAdd.optional')}`}
+                ({item.unit}){item.id === 'calories' ? '' : `, ${'optional'}`}
               </span>
             </label>
             <input
@@ -72,9 +71,7 @@ export default function QuickAddForm({ date, meal, today, mealName, onSave }) {
       </div>
       <FieldError error={otherError} id="quick-add-error" />
       <button type="submit" className="log-food__secondary log-food__quick-submit">
-        {mealName
-          ? t('quickAdd.submitMeal', { meal: mealName.toLowerCase() })
-          : t('quickAdd.submit')}
+        {mealName ? `Quick add to ${mealName.toLowerCase()}` : 'Quick add'}
       </button>
     </form>
   )
