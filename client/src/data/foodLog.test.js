@@ -7,6 +7,8 @@ import {
   foodFromCommon,
   foodFromDining,
   foodLogLink,
+  mealForPeriod,
+  quickDiningEntry,
   normalizeFoodEntry,
   readFoodLog,
   recentFoods,
@@ -252,4 +254,39 @@ test('dining links preserve food, date, meal period, and station without logging
   assert.equal(url.searchParams.get('period'), 'brunch')
   assert.equal(url.searchParams.get('station'), 'dessert')
   assert.equal(url.searchParams.get('meal'), null)
+})
+
+test('a dining period names the log meal; unclear names follow the time of day', () => {
+  const at = (hour) => hour * 60
+  assert.equal(mealForPeriod('Breakfast', at(18)), 'breakfast')
+  assert.equal(mealForPeriod('Lunch', at(8)), 'lunch')
+  assert.equal(mealForPeriod('Dinner', at(8)), 'dinner')
+  assert.equal(mealForPeriod('Late Night', at(12)), 'snacks')
+  assert.equal(mealForPeriod('Brunch', at(10)), 'breakfast')
+  assert.equal(mealForPeriod('Brunch', at(12)), 'lunch')
+  assert.equal(mealForPeriod('Grill', at(12)), 'lunch')
+  assert.equal(mealForPeriod('', at(19)), 'dinner')
+})
+
+test('one tap logs one serving of a dining food, unless a review is needed', () => {
+  const options = { today: '2026-10-11', minute: 12 * 60 }
+  const dinner = { id: 'dinner', name: 'Dinner' }
+  const entry = quickDiningEntry(item, menu, dinner, station, options)
+  assert.equal(entry.date, '2026-10-11')
+  assert.equal(entry.meal, 'dinner')
+  assert.equal(entry.servings, 1)
+  assert.equal(entry.name, 'Cookie')
+  assert.equal(entry.nutrients.calories, 640)
+  assert.deepEqual(validateFoodEntry(entry, options.today), {})
+  // A past menu logs to its own day.
+  assert.equal(
+    quickDiningEntry(item, menu, dinner, station, { ...options, today: '2026-10-12' }).date,
+    '2026-10-11',
+  )
+  // Review instead: no published calories, or a menu for a day not yet here.
+  assert.equal(quickDiningEntry({ ...item, nutrition: [] }, menu, dinner, station, options), null)
+  assert.equal(
+    quickDiningEntry(item, menu, dinner, station, { ...options, today: '2026-10-10' }),
+    null,
+  )
 })

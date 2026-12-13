@@ -12,8 +12,21 @@ const SUMMARY_NUTRIENTS = [
   { id: 'fatContent', label: 'Fat', unit: 'g' },
 ]
 
-function DiningFoodCard({ item: preview, location, logTo }) {
+function DiningFoodCard({ item: preview, location, logTo, onLog }) {
   const [open, setOpen] = useState(false)
+  const [logging, setLogging] = useState(false)
+  // A plain tap logs in place; a modified click (new tab) still opens the review.
+  const quickLog = async (event) => {
+    if (!onLog || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    if (logging) return
+    setLogging(true)
+    try {
+      await onLog()
+    } finally {
+      setLogging(false)
+    }
+  }
   const { food: item, loading, error, retry } = useDiningFood(preview, location, open)
   const serving = item.nutrition.find((nutrient) => nutrient.id === 'servingSize')
   const nutrients = item.nutrition.filter((nutrient) => nutrient.id !== 'servingSize')
@@ -41,7 +54,13 @@ function DiningFoodCard({ item: preview, location, logTo }) {
           )}
         </div>
         {logTo && (
-          <Link className="dining-food__log" to={logTo} aria-label={`Log ${item.name}`}>
+          <Link
+            className="dining-food__log"
+            to={logTo}
+            aria-label={`Log ${item.name}`}
+            aria-disabled={logging || undefined}
+            onClick={quickLog}
+          >
             <AppIcon name="plus" size={16} />
             Log
           </Link>
