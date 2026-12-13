@@ -23,6 +23,24 @@ Live: https://campus-nutrition.netlify.app/
 Stack: React 19 + Vite (`client/`), Express 5 + MongoDB (`server/`), shared ES modules
 (`shared/`), Node 24.
 
+## Engineering highlights
+
+- **Real data from many sources.** Menus for 27 schools come from several menu platforms,
+  each with its own parser, normalized into one shape. Nutrition a school publishes only on
+  a food's own page is fetched when the student opens or logs that food.
+- **Works without an account.** Guests keep everything in the browser; signing in syncs
+  the same data to MongoDB across devices, with per-account storage so accounts never mix.
+- **Tested like a product.** 336 unit and API tests, run in two time zones to catch date
+  bugs, and about 210 Playwright journeys in Chrome, Firefox and WebKit on every pull
+  request. The end-to-end API uses a throwaway database and never contacts a school site.
+- **Accessible.** axe scans on every page, 44 px tap targets checked at 320 px wide,
+  keyboard paths, and reduced motion respected.
+- **Secure by default.** scrypt password hashing, httpOnly session cookies, writes accepted
+  only from the site's own origin, rate limits, Helmet headers, a Content Security Policy
+  (report-only for now), secret scanning and Dependabot.
+- **Free to run.** Netlify (client), Render's free tier (API, kept awake by a scheduled
+  GitHub workflow) and MongoDB Atlas's free tier.
+
 ## Setup
 
 Requirements: Node 24 (from `.nvmrc`; use `nvm use` or `fnm use`), npm 10+, and a free
