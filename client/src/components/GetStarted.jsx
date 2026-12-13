@@ -15,14 +15,14 @@ import {
   isProfileComplete,
   normalizeProfile,
   validateProfile,
-} from '@/data/profile'
+} from '@shared/profile'
 import { invalidProps } from '@/data/profileForm'
-import { estimateTDEE, proteinTargetG } from '@/data/requirements'
+import { estimateTDEE, proteinTargetG } from '@shared/requirements'
 import { useProfile } from '@/hooks/useProfile'
 import { useToast } from '@/hooks/useToast'
 import { focusFirstInvalid } from '@/utils/formFocus'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 function storedSchool() {
   try {
@@ -33,7 +33,7 @@ function storedSchool() {
 }
 
 /**
- * First-visit setup on the Dashboard (plan task H5): pick a school for instant
+ * First-visit setup on the Dashboard: pick a school for instant
  * menus and plans, then an optional short profile with a live preview of the
  * targets. Shown until both are done; "Not now" hides it for this visit only
  * (no new stored setting).
@@ -63,7 +63,7 @@ export default function GetStarted() {
     event.preventDefault()
     const next = diningSchool(choice)
     if (!next) {
-      setSchoolError(t('start.schoolMissing'))
+      setSchoolError('Choose your school from the list.')
       return
     }
     try {
@@ -72,7 +72,7 @@ export default function GetStarted() {
       window.dispatchEvent(new StorageEvent('storage', { key: SCHOOL_STORAGE_KEY }))
       setSchoolError('')
     } catch {
-      setSchoolError(t('start.schoolNotSaved'))
+      setSchoolError('Your school could not be saved in this browser.')
     }
     setSchool(next)
   }
@@ -84,40 +84,44 @@ export default function GetStarted() {
     const found = validateProfile(form)
     setErrors(found)
     if (Object.keys(found).length) {
-      setStatus(t('profile.fixFields', { count: Object.keys(found).length }))
+      setStatus(
+        Object.keys(found).length === 1
+          ? `Fix ${formatNumber(Object.keys(found).length)} field, then save again.`
+          : `Fix ${formatNumber(Object.keys(found).length)} fields, then save again.`,
+      )
       focusFirstInvalid(formRef.current)
       return
     }
     saveProfile(form)
     setStatus('')
     // The card closes once both steps are done, so the confirmation is a toast.
-    showToast({ message: t('start.saved') })
+    showToast({ message: 'Saved. Your daily targets are now personalized.' })
   }
 
   return (
     <section className="get-started" aria-labelledby="get-started-heading">
       <div className="get-started__top">
-        <h2 id="get-started-heading">{t('start.heading')}</h2>
+        <h2 id="get-started-heading">{'Get started'}</h2>
         <button type="button" className="get-started__later" onClick={() => setHidden(true)}>
-          {t('start.notNow')}
+          {'Not now'}
         </button>
       </div>
 
       <div className="get-started__step">
-        <h3>{t('start.schoolHeading')}</h3>
+        <h3>{'1. Where do you eat?'}</h3>
         {school ? (
           <p className="get-started__done">
             <AppIcon name="leaf" size={16} />
             <span>
-              {t('start.schoolChosen', { school: school.name })}{' '}
-              <Link to={ROUTES.DINING}>{t('start.seeMenu')}</Link>
+              {`Menus and meal plans now use ${school.name}.`}{' '}
+              <Link to={ROUTES.DINING}>{'See today’s menu'}</Link>
               {' · '}
-              <Link to={ROUTES.MEAL_PLAN}>{t('start.seePlan')}</Link>
+              <Link to={ROUTES.MEAL_PLAN}>{'See your meal plan'}</Link>
             </span>
           </p>
         ) : (
           <form className="get-started__school" onSubmit={chooseSchool} noValidate>
-            <label htmlFor="start-school">{t('start.schoolLabel')}</label>
+            <label htmlFor="start-school">{'Your school'}</label>
             <div className="get-started__row">
               <select
                 id="start-school"
@@ -126,7 +130,7 @@ export default function GetStarted() {
                 aria-invalid={Boolean(schoolError)}
                 aria-describedby={schoolError ? 'start-school-error' : undefined}
               >
-                <option value="">{t('start.schoolPlaceholder')}</option>
+                <option value="">{'Choose your school'}</option>
                 {DINING_SCHOOL_OPTIONS.map((option) => (
                   <option key={option.id} value={option.id}>
                     {option.name}
@@ -134,7 +138,7 @@ export default function GetStarted() {
                 ))}
               </select>
               <button type="submit" className="get-started__primary">
-                {t('start.schoolSave')}
+                {'Show my dining hall'}
               </button>
             </div>
             <FieldError id="start-school-error" message={schoolError} />
@@ -150,12 +154,16 @@ export default function GetStarted() {
           ref={formRef}
           aria-labelledby="start-personal-heading"
         >
-          <h3 id="start-personal-heading">{t('start.personalHeading')}</h3>
-          <p className="get-started__note">{t('start.personalNote')}</p>
+          <h3 id="start-personal-heading">{'2. Personalize your targets (optional)'}</h3>
+          <p className="get-started__note">
+            {
+              'Four quick answers turn the general targets into yours. You can add activity, eating pattern and more on your profile later.'
+            }
+          </p>
           <div className="get-started__fields">
             <div className="profile__field">
               <label htmlFor="start-age" className="profile__label">
-                {t('start.age')}
+                {'Age (years)'}
               </label>
               <input
                 id="start-age"
@@ -171,7 +179,7 @@ export default function GetStarted() {
             </div>
             <div className="profile__field">
               <span className="profile__label" id="start-sex-label">
-                {t('start.sex')}
+                {'Sex (for nutrient targets)'}
               </span>
               <div
                 className="profile__radios"
@@ -199,14 +207,14 @@ export default function GetStarted() {
           </div>
           <p className="get-started__preview" aria-live="polite">
             {preview
-              ? t('start.preview', { calories: preview.calories, protein: preview.protein })
-              : t('start.previewEmpty')}
+              ? `Your targets: about ${formatNumber(preview.calories)} kcal and ${formatNumber(preview.protein)} g protein a day.`
+              : 'Your targets appear here as you answer.'}
           </p>
           <div className="get-started__row">
             <button type="submit" className="get-started__primary">
-              {t('start.personalSave')}
+              {'Save my targets'}
             </button>
-            <Link to={ROUTES.PROFILE}>{t('start.moreOptions')}</Link>
+            <Link to={ROUTES.PROFILE}>{'All profile options'}</Link>
           </div>
           <p className="profile__status" role="status">
             {status}

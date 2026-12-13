@@ -1,7 +1,7 @@
 const mongoose = require('mongoose')
 
 /**
- * One synced entry of one account (plan task D2, docs/SYNC_DESIGN.md).
+ * One synced entry of one account (docs/SYNC_DESIGN.md).
  * `data: null` is a deletion (tombstone), kept 90 days so other devices learn of it.
  */
 const syncRecordSchema = new mongoose.Schema(

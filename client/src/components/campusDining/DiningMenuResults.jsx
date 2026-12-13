@@ -1,7 +1,7 @@
 import { memo, useState } from 'react'
 import DiningFoodCard from '@/components/DiningFoodCard'
-import { foodLogLink } from '@/data/foodLog'
-import { t } from '@/i18n'
+import { foodLogLink } from '@shared/foodLog'
+import { formatNumber } from '@shared/locale'
 
 /**
  * The result count, an empty state, and each meal's stations and foods.
@@ -18,23 +18,24 @@ function DiningMenuResults({
   dietaryLabel,
   onClearFilters,
 }) {
+  const published = menu.meals.length > 0
   return (
     <>
-      <p className="dining__result-count" role="status">
-        {t('count.menuItems', { count: summary.itemCount })}
+      <p className="dining__result-count" role="status" hidden={!published}>
+        {summary.itemCount === 1
+          ? `${formatNumber(summary.itemCount)} menu item`
+          : `${formatNumber(summary.itemCount)} menu items`}
         {dietaryLabel !== 'all' ? ` labeled ${dietaryLabel.toLowerCase()}` : ''}
       </p>
       {meals.length === 0 && (
         <div className="dining__empty">
-          <h5>
-            {menu.meals.length === 0 ? 'No menu published for this date' : 'No matching foods'}
-          </h5>
+          <h5>{published ? 'No matching foods' : 'No menu published for this date'}</h5>
           <p>
-            {menu.meals.length === 0
-              ? 'Dining hours may still be listed. Check the official site or select another date.'
-              : 'Try another meal period, dietary label, or search.'}
+            {published
+              ? 'Try another meal period, dietary label, or search.'
+              : 'Dining hours may still be listed. Check the official site or select another date.'}
           </p>
-          {filtered && (
+          {published && filtered && (
             <button type="button" className="dining__secondary" onClick={onClearFilters}>
               Clear filters
             </button>
@@ -67,7 +68,7 @@ function DiningMenuResults({
 
 /**
  * One station. Stations collapse to a name and count so a long menu can be
- * scanned (issue 56, plan task H3); they open when there are only a few, or when
+ * scanned (issue 56); they open when there are only a few, or when
  * a search or label filter is narrowing the list.
  *
  * A closed station's food cards are not built until it is opened: a big hall's
@@ -91,7 +92,9 @@ function DiningStation({ station, open, menu, meal, school, date }) {
       >
         <h5>{station.name}</h5>
         <span className="dining__station-count">
-          {t('count.stationItems', { count: station.items.length })}
+          {station.items.length === 1
+            ? `${formatNumber(station.items.length)} item`
+            : `${formatNumber(station.items.length)} items`}
           {station.price ? ` · ${station.price}` : ''}
         </span>
       </summary>

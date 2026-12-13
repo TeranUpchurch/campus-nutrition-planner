@@ -2,7 +2,7 @@ const { Router } = require('express')
 const { publicRateLimit } = require('../middleware/publicRateLimit')
 const { createBarcodeService } = require('../services/barcodeService')
 
-/** GET /api/barcode/:code: a packaged food from Open Food Facts (plan task M13). */
+/** GET /api/barcode/:code: a packaged food from Open Food Facts. */
 function createBarcodeRouter({ service = createBarcodeService() } = {}) {
   const router = Router()
   // Stricter than other public reads: each new code is a request to a third party.

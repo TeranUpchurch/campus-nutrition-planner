@@ -9,22 +9,22 @@ import {
   formatCalories,
   formatTotal,
   validLogDate,
-} from '@/data/foodLog'
+} from '@shared/foodLog'
 import { useState } from 'react'
 import { shiftDay, shortDayName } from '@/data/logDay'
-import { SAVED_NAME_LIMIT, suggestedMealName } from '@/data/savedFoods'
+import { SAVED_NAME_LIMIT, suggestedMealName } from '@shared/savedFoods'
 import { FieldError } from '@/components/logFood/fields'
 import StarToggle from './StarToggle'
 import WaterTracker from '@/components/WaterTracker'
 import DayNote from './DayNote'
 import ExerciseLog from './ExerciseLog'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 /**
- * The chosen day's log: totals and each food by meal (plan task U11). On a past
+ * The chosen day's log: totals and each food by meal. On a past
  * day, a meal or the whole day can be copied to today; an empty meal can be
- * copied from the day before (plan task M2).
+ * copied from the day before.
  */
 export default function FoodJournal({
   date,
@@ -40,7 +40,7 @@ export default function FoodJournal({
   onEdit,
   onRemove,
 }) {
-  // The meal being named for saving (plan task M7), its name and any error.
+  // The meal being named for saving, its name and any error.
   const [naming, setNaming] = useState(null)
   const [mealLabel, setMealLabel] = useState('')
   const [nameError, setNameError] = useState('')
@@ -59,7 +59,7 @@ export default function FoodJournal({
   const previousDay = validLogDate(date) ? shiftDay(date, -1) : ''
   const previousName =
     previousDay === shiftDay(today, -1)
-      ? t('logDay.yesterdayLower')
+      ? 'yesterday'
       : previousDay && shortDayName(previousDay, today)
   // Copied as a whole, or meal by meal.
   const dayCopied =
@@ -76,7 +76,7 @@ export default function FoodJournal({
         // aria-disabled, not disabled: the button keeps keyboard focus after a copy.
         aria-disabled={done || undefined}
       >
-        {done ? t('journal.copied') : t('journal.copyMeal')}
+        {done ? 'Copied' : 'Copy to today'}
         {/* Which meal, for screen readers: the button sits beside the meal's heading. */}
         <span className="log-food__sr-only"> ({meal.name})</span>
       </button>
@@ -89,7 +89,11 @@ export default function FoodJournal({
           <h2 id="journal-heading">Your food log</h2>
           <p>{validLogDate(date) ? formatDiningDate(date) : 'Choose a date'}</p>
         </div>
-        <span className="log-food__count">{t('count.foods', { count: dayEntries.length })}</span>
+        <span className="log-food__count">
+          {dayEntries.length === 1
+            ? `${formatNumber(dayEntries.length)} food`
+            : `${formatNumber(dayEntries.length)} foods`}
+        </span>
       </div>
       <div className="log-food__totals">
         {MAIN_NUTRIENTS.map((item) => (
@@ -126,7 +130,7 @@ export default function FoodJournal({
           aria-disabled={dayCopied || undefined}
         >
           <AppIcon name="plus" size={15} />
-          {dayCopied ? t('journal.copied') : t('journal.copyDay')}
+          {dayCopied ? 'Copied' : 'Copy this day to today'}
         </button>
       )}
       {!dayEntries.length && (
@@ -154,7 +158,9 @@ export default function FoodJournal({
                   className="log-food__copy"
                   onClick={() => onCopy(previousDay, date, group.id)}
                 >
-                  {t('journal.copyFrom', { count: earlier, day: previousName })}
+                  {earlier === 1
+                    ? `Copy ${formatNumber(earlier)} food from ${previousName}`
+                    : `Copy ${formatNumber(earlier)} foods from ${previousName}`}
                   <span className="log-food__sr-only"> ({group.name})</span>
                 </button>
               </div>
@@ -175,7 +181,7 @@ export default function FoodJournal({
                     className="log-food__copy"
                     onClick={() => startNaming(group, foods)}
                   >
-                    {t('saved.saveMeal')}
+                    {'Save meal'}
                     <span className="log-food__sr-only"> ({group.name})</span>
                   </button>
                 )}
@@ -190,7 +196,7 @@ export default function FoodJournal({
               >
                 <div className="log-food__field">
                   <label htmlFor={`save-meal-${group.id}`}>
-                    {t('saved.nameLabel', { meal: group.name.toLowerCase() })}
+                    {`Name this ${group.name.toLowerCase()}`}
                   </label>
                   <input
                     id={`save-meal-${group.id}`}
@@ -205,14 +211,14 @@ export default function FoodJournal({
                 </div>
                 <div className="log-food__name-actions">
                   <button type="submit" className="log-food__primary">
-                    {t('saved.save')}
+                    {'Save'}
                   </button>
                   <button
                     type="button"
                     className="log-food__secondary"
                     onClick={() => setNaming(null)}
                   >
-                    {t('saved.cancel')}
+                    {'Cancel'}
                   </button>
                 </div>
               </form>

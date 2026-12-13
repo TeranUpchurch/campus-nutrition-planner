@@ -10,7 +10,7 @@ function MealPlanSession({ today }) {
   const [selectedDate, setSelectedDate] = useState(today)
   const activeDate = view === 'day' ? selectedDate : today
   // Plans are made automatically only on the Meal Plan page, for the day being
-  // viewed. The Dashboard shows no plan, so it never starts planning (plan task R6).
+  // viewed. The Dashboard shows no plan, so it never starts planning.
   const { pathname } = useLocation()
   const automatic = (pathname.replace(/\/+$/, '') || '/') === ROUTES.MEAL_PLAN
   const planner = useMealPlan(activeDate, today, { automatic })

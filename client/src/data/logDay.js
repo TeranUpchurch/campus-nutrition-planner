@@ -1,10 +1,9 @@
-// The day being logged or reviewed on Log Food and the Dashboard (plan tasks M1, M3, M4). Pure and clock-free: callers
+// The day being logged or reviewed on Log Food and the Dashboard. Pure and clock-free: callers
 // pass `today` (the campus date), so it runs under plain `node --test`.
 // Relative imports for the same reason.
 import { validLogDate } from '../../../shared/foodLog.js'
 import { formatDate } from '../../../shared/locale.js'
 import { weekDates } from '../../../shared/planningWeek.js'
-import { t } from '../i18n/index.js'
 
 /** The earliest day the log accepts (shared/foodLog.js validLogDate). */
 export const FIRST_LOG_DAY = '2000-01-01'
@@ -40,8 +39,8 @@ const dateOnly = (date) => new Date(`${date}T12:00:00Z`)
 
 /** "Today", "Yesterday", or a short date such as "Sat, Dec 5" (with the year if not this year). */
 export function dayName(date, today) {
-  if (date === today) return t('logDay.today')
-  if (date === shiftDay(today, -1)) return t('logDay.yesterday')
+  if (date === today) return 'Today'
+  if (date === shiftDay(today, -1)) return 'Yesterday'
   return shortDayName(date, today)
 }
 

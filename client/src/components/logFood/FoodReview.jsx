@@ -6,7 +6,7 @@ import {
   foodFromDining,
   formatAmount,
   validateFoodEntry,
-} from '@/data/foodLog'
+} from '@shared/foodLog'
 import { useDiningFood } from '@/hooks/useDiningFood'
 import AppIcon from '@/components/AppIcon'
 import DiningFoodCard from '@/components/DiningFoodCard'

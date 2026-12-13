@@ -33,13 +33,13 @@ const env = {
       ? 'https://api.anthropic.com'
       : process.env.AI_BASE_URL || 'https://api.anthropic.com',
   AI_DAILY_REQUEST_LIMIT: boundedNumber(process.env.AI_DAILY_REQUEST_LIMIT, 100, 0, 10000),
-  // Text-only AI food logging (plan task M14): its own model and daily cap, chosen
+  // Text-only AI food logging: its own model and daily cap, chosen
   // by the owner. 0 turns the feature off.
   AI_LOG_MODEL: process.env.AI_LOG_MODEL || 'claude-haiku-5-5',
   AI_LOG_DAILY_LIMIT: boundedNumber(process.env.AI_LOG_DAILY_LIMIT, 100, 0, 10000),
   AI_LOG_TIMEOUT_MS: boundedNumber(process.env.AI_LOG_TIMEOUT_MS, 12000, 1000, 20000),
   CLIENT_ORIGIN: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
-  // Device sync (plan tasks D2-D4). Off unless set to "true": the owner turns it
+  // Device sync. Off unless set to "true": the owner turns it
   // on once the Privacy page describes it.
   SYNC_ENABLED: process.env.SYNC_ENABLED === 'true',
 }

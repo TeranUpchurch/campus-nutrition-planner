@@ -275,7 +275,7 @@ test.describe('Accounts', () => {
         .evaluate((input) => input.validity.tooShort),
     ).toBe(true)
 
-    // An easy-to-guess password is refused before sending, with the reason (plan task S8).
+    // An easy-to-guess password is refused before sending, with the reason.
     await page.goto('/signup')
     await page.getByLabel('Password', { exact: true }).fill('password12345')
     await expect(page.getByText('Strength: Too easy to guess')).toBeVisible()
@@ -637,7 +637,7 @@ test.describe('Signing out on a shared computer (plan task S17)', () => {
     await page.goto('/login')
     await signIn(page, email)
     await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible()
-    // With device sync on (plan task D3), the account's copy comes back on the
+    // With device sync on, the account's copy comes back on the
     // next sign-in; only this browser was cleared.
     await page.goto('/log')
     await expect(page.getByRole('button', { name: new RegExp(`^Remove ${food}`) })).toHaveCount(1)

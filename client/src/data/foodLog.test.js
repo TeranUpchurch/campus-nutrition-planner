@@ -14,7 +14,7 @@ import {
   summarizeFoodLog,
   validLogDate,
   validateFoodEntry,
-} from './foodLog.js'
+} from '../../../shared/foodLog.js'
 
 const manual = {
   id: 'oatmeal',

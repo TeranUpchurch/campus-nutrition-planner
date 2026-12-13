@@ -72,7 +72,7 @@ export function estimateBMR({ sex, weightKg, heightCm, age }) {
   const base = 10 * w + 6.25 * h - 5 * a
   if (sex === 'male') return base + 5
   if (sex === 'female') return base - 161
-  // "Prefer not to say": the average of the two equations (plan task H8).
+  // "Prefer not to say": the average of the two equations.
   if (sex === 'unspecified') return base - 78
   return null
 }
@@ -284,7 +284,7 @@ const MALE_MICROS = {
   molybdenum: { '14-18': 43, '19-30': 45, '31-50': 45, '51+': 45 },
 }
 
-// "Prefer not to say": the average of the female and male tables (plan task H8).
+// "Prefer not to say": the average of the female and male tables.
 const AVERAGE_MICROS = Object.fromEntries(
   Object.entries(FEMALE_MICROS).map(([id, bands]) => [
     id,

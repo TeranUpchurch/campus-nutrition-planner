@@ -1,35 +1,46 @@
 # Campus Nutrition Planner: start here
 
-Short on purpose. `AGENT_PLAN.md` (plan, rules, progress log) and `AGENT_NOTES.md`
-(numbered issues, research) are long: search them for what a task needs
-(`grep -n "issue 56" AGENT_NOTES.md`) instead of reading them whole.
+## What this is for
+
+A student opens it on a phone, sees what their dining hall serves today that fits their
+goals, and logs a meal in a tap. The owner wants it top-tier and intuitive, but "easily
+maintainable and free and smooth": skip a small feature if it would cause a lot of hassle.
+A simpler app that works beats a bigger one. Prefer removing to adding.
+
+`AGENT_PLAN.md` (owner decisions, open tasks, releases) and `AGENT_NOTES.md` (numbered
+issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 
 ## Layout
 
 - `client/`: Vite + React app. `server/`: Express + MongoDB API (CommonJS).
-  `shared/`: ES modules used by both (targets, food log, planner, profile).
+  `shared/`: ES modules used by both (targets, food log, planner, profile), imported as
+  `@shared/...` in the client, or by relative path in modules that `node --test` runs.
 - Dining sources: `server/src/services/` (`openMenuSources.js`, `campusMenuSources.js`,
   `bonAppetitParser.js`), schools in `shared/diningSchools.js`, hosts checked in `docs/DATA_SOURCES.md`.
 - Nutrition targets: `shared/requirements.js` (`personalizedGoals` feeds Today, Trends and
   Meal Plan); profile fields and validation: `shared/profile.js`. Help page copy must match.
+- App text is written in place, in English. Page titles: `PAGE_INFO` in `client/src/utils/navigation.js`.
 
-## Rules (full list: AGENT_PLAN.md section 2)
+## Rules
 
 - Work on `agent/*` branches cut from the latest `dev`; reach `dev` by pull request.
-  Do not stack a branch on another open PR unless it truly depends on it: stacked
-  branches conflict when the first merges. Never commit to `main` or `dev`.
+  Do not stack a branch on another open PR unless it truly depends on it. Never commit
+  to `main` or `dev`.
 - The live site (Netlify) and API (Render) deploy from `main`. A release is a PR
   `dev` -> `main` titled "Release <date>", then a tag `v<yyyy.mm.dd>`.
 - Push, merge, or change Netlify/Render settings only when the owner says so.
-- Never rename storage keys or data formats; add optional fields with defaults
-  and make `readStoredProfile`-style readers accept old data.
+- Never rename storage keys or data formats; add optional fields with defaults and make
+  readers accept old data (users keep their data in their browsers).
+- Logic changes: write the failing test first. Keep each PR revertible on its own.
 - Prettier only on files you changed. `AGENT_PLAN.md` and `AGENT_NOTES.md` are
   excluded: keep their tables unpadded (`| a | b |`).
-- Live site: single read-only GETs only. Never fetch school sites in tests.
+- Live site: single read-only GETs only; no accounts on production. Never fetch school
+  sites in tests.
 - Ask before: paid services or secrets, account migrations, enforcing CSP, deleting branches.
 - Health or safety wording: list every new or changed sentence in the PR for owner approval.
+- Comments say why, in words. Do not cite plan task IDs; issue numbers are fine.
 - PR body: What changed / Why / How verified / Risk and rollback, ending with the
-  Claude Code attribution line.
+  Claude Code attribution line. The PR is the record of a task: no progress log.
 
 ## Commands
 
@@ -47,9 +58,11 @@ Short on purpose. `AGENT_PLAN.md` (plan, rules, progress log) and `AGENT_NOTES.m
 - `ci.yml` runs on pull requests (not on pushes, not for docs-only changes):
   lint, format, unit tests in two time zones, Chrome e2e (builds the client), and
   Firefox and WebKit journeys as two parallel jobs. `secrets.yml` always runs.
+  `keep-awake.yml` pings the API every 10 minutes so Render's free instance never sleeps.
 - Page checks enforce 44 px tap targets at 320 px. Fonts render taller on Windows,
   so a target can pass locally and fail in CI: give small controls 44 px of height.
 
-## Progress log
+## Keeping the docs short
 
-Add one row at the end of AGENT_PLAN.md section 6 per finished task, unpadded.
+- Remove finished rows from AGENT_PLAN.md section 4; add a line to section 6 only for a release.
+- A fixed issue keeps its one-line row in the AGENT_NOTES.md status index; delete its long write-up.

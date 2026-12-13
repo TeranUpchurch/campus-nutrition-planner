@@ -1,4 +1,4 @@
-// Prerendered public pages and icons (plan task Q10, issue 97).
+// Prerendered public pages and icons (issue 97).
 import { test, expect } from './fixtures.js'
 
 test('public pages are served as real HTML with their own title and canonical link', async ({

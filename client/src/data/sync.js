@@ -1,19 +1,23 @@
-// Device sync in the browser (plan task D3, docs/SYNC_DESIGN.md): pure functions
+// Device sync in the browser (docs/SYNC_DESIGN.md): pure functions
 // over a Storage-like object, so they can be tested without a browser. The
 // network and timing live in components/SyncProvider.jsx.
 //
 // Local formats and keys are never changed: entries stay exactly where the app
 // keeps them. Bookkeeping lives in one approved key, cnp.sync.v1.user.<id>.
 import { accountStorageKey } from './accountStorage.js'
-import { EXERCISE_STORAGE_KEY, readExercise } from './exercise.js'
-import { FOOD_LOG_STORAGE_KEY, readFoodLog } from './foodLog.js'
-import { NOTES_STORAGE_KEY, readNotes } from './notes.js'
-import { PROFILE_STORAGE_KEY } from './profile.js'
-import { SAVED_FOODS_STORAGE_KEY, readSavedFoods } from './savedFoods.js'
-import { SCHEDULE_STORAGE_KEY, normalizeScheduleEvent, validateScheduleEvent } from './schedule.js'
-import { checkSyncRecord, oldestSyncedDay } from './syncRecords.js'
-import { WATER_STORAGE_KEY, readWater } from './water.js'
-import { WEIGHT_STORAGE_KEY, readWeight } from './weight.js'
+import { EXERCISE_STORAGE_KEY, readExercise } from '../../../shared/exercise.js'
+import { FOOD_LOG_STORAGE_KEY, readFoodLog } from '../../../shared/foodLog.js'
+import { NOTES_STORAGE_KEY, readNotes } from '../../../shared/notes.js'
+import { PROFILE_STORAGE_KEY } from '../../../shared/profile.js'
+import { SAVED_FOODS_STORAGE_KEY, readSavedFoods } from '../../../shared/savedFoods.js'
+import {
+  SCHEDULE_STORAGE_KEY,
+  normalizeScheduleEvent,
+  validateScheduleEvent,
+} from '../../../shared/schedule.js'
+import { checkSyncRecord, oldestSyncedDay } from '../../../shared/syncRecords.js'
+import { WATER_STORAGE_KEY, readWater } from '../../../shared/water.js'
+import { WEIGHT_STORAGE_KEY, readWeight } from '../../../shared/weight.js'
 import { newId } from '../utils/id.js'
 
 export const SYNC_STORAGE_KEY = 'cnp.sync.v1'
@@ -217,7 +221,7 @@ export function readSyncState(storage, userId) {
     lastFullPullAt: valid && typeof parsed.lastFullPullAt === 'string' ? parsed.lastFullPullAt : '',
     known: valid && parsed.known && typeof parsed.known === 'object' ? parsed.known : {},
     pending: valid && parsed.pending && typeof parsed.pending === 'object' ? parsed.pending : {},
-    // Guest entries card (plan task D4): 'never', a snooze date, or guest keys
+    // Guest entries card: 'never', a snooze date, or guest keys
     // to remove once the merged entries have synced.
     guestImport:
       valid && parsed.guestImport && typeof parsed.guestImport === 'object'
@@ -351,7 +355,7 @@ export function syncedBase(storageKey, userId) {
   return AREAS.find((area) => accountStorageKey(area.base, userId) === storageKey)?.base ?? ''
 }
 
-// Guest entries (plan task D4): entries saved in this browser before signing in
+// Guest entries: entries saved in this browser before signing in
 // live in the unprefixed keys. Adding them to the account never overwrites
 // anything the account already has.
 

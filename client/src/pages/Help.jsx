@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
 import useSyncAvailable from '@/hooks/useSyncAvailable'
-import { t } from '@/i18n'
 import './InfoPage.css'
 
 /**
- * Help (plan task Q15): how targets are worked out and where the numbers come
- * from. Long-form copy lives here rather than in i18n keys, like a document.
+ * Help: how targets are worked out and where the numbers come
+ * from. Long-form copy, written like a document.
  * Approved by the owner with H8 (2026-12-08); targets moved to current
  * sports-nutrition evidence at the owner's request (2026-12-11). Numbers
  * checked against shared/requirements.js on 2026-12-11. Keep the two in step.
@@ -105,9 +104,11 @@ export default function Help() {
         <p>
           Your food log, profile, schedule, notes, water, weight and activity are saved in this
           browser, separately for each account and for guests.{' '}
-          {syncOn ? t('sync.note') : 'They do not sync between devices yet.'} You can download a
-          copy from your <Link to={ROUTES.PROFILE}>profile</Link>. An account also stores your name,
-          email, a secure password hash and your sign-in sessions.
+          {syncOn
+            ? 'Your entries from the last 90 days are saved to your account, so they show up on any device where you sign in. Meal plans stay on each device.'
+            : 'They do not sync between devices yet.'}{' '}
+          You can download a copy from your <Link to={ROUTES.PROFILE}>profile</Link>. An account
+          also stores your name, email, a secure password hash and your sign-in sessions.
         </p>
       </section>
 

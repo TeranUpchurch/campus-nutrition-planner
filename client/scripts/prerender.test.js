@@ -6,7 +6,7 @@ import { escape, prerenderPage } from './prerender.mjs'
 const template = readFileSync(new URL('../index.html', import.meta.url), 'utf8')
 
 test('each prerendered page has its own title, description, share tags and canonical link', () => {
-  const html = prerenderPage(template, 'dining', '/dining')
+  const html = prerenderPage(template, '/dining')
   assert.match(html, /<title>Campus Dining · Campus Nutrition Planner<\/title>/)
   assert.match(html, /<meta\s+name="description"\s+content="Explore campus meals/)
   assert.match(html, /property="og:url" content="https:\/\/campus-nutrition\.netlify\.app\/dining"/)
@@ -18,7 +18,7 @@ test('each prerendered page has its own title, description, share tags and canon
 })
 
 test('the home page keeps the plain app name as its title', () => {
-  const html = prerenderPage(template, 'dashboard', '/')
+  const html = prerenderPage(template, '/')
   assert.match(html, /<title>Campus Nutrition Planner<\/title>/)
 })
 

@@ -2,13 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { TOAST_MS, ToastContext } from '@/data/toastContext'
 import './ToastProvider.css'
-import { t } from '@/i18n'
 
 let nextId = 1
 
 /**
  * One short message at a time, pinned to the bottom of the screen, with an
- * optional action such as Undo (plan task U9). It stays in view wherever the
+ * optional action such as Undo. It stays in view wherever the
  * page is scrolled, which an inline message at the top of a long page does not.
  *
  * - The message element is always in the page and is a polite live region, so
@@ -84,7 +83,7 @@ export default function ToastProvider({ children }) {
               ref={dismissRef}
               type="button"
               className="toast__dismiss"
-              aria-label={t('toast.dismiss')}
+              aria-label={'Dismiss notification'}
               onClick={close}
             >
               ×

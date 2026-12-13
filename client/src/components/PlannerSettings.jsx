@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
 
 export default function PlannerSettings({ planner }) {
   return (
@@ -8,7 +7,7 @@ export default function PlannerSettings({ planner }) {
       <div className="planner__settings-main">
         {/* Guests can't use AI, so one link instead of a disabled box and its
           notice (docs/UX_PLAN.md, U10). Signed in, the notice stays next to the
-          choice: it says what the AI receives (plan task S9). */}
+          choice: it says what the AI receives. */}
         {planner.user ? (
           <>
             <label className="planner__ai">
@@ -22,7 +21,9 @@ export default function PlannerSettings({ planner }) {
               Use AI recommendations
             </label>
             <p id="planner-ai-notice" className="planner__ai-notice">
-              {t('planner.aiNotice')}
+              {
+                'With AI on, your daily targets, eating pattern and focus, meal times and the day’s menu are sent to Anthropic’s Claude AI to choose meals. Your name, email, body measurements and schedule details are not sent.'
+              }
             </p>
           </>
         ) : (

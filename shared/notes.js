@@ -1,4 +1,4 @@
-// Daily notes (plan task M9). Approved by the owner on 2026-12-08 as a new
+// Daily notes. Approved by the owner on 2026-12-08 as a new
 // storage key, per account like the food log: { "2026-12-07": "Felt hungry after lunch" }.
 // Notes stay in this browser; nothing sends them to the server or the AI planner.
 import { validLogDate } from './foodLog.js'

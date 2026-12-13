@@ -8,8 +8,8 @@ import {
   estimateCalories,
   exerciseTotals,
   validateExercise,
-} from '@/data/exercise'
-import { formatCalories } from '@/data/foodLog'
+} from '@shared/exercise'
+import { formatCalories } from '@shared/foodLog'
 import { useBodyWeight } from '@/hooks/useBodyWeight'
 import { useExercise } from '@/hooks/useExercise'
 import { useToast } from '@/hooks/useToast'
@@ -17,14 +17,14 @@ import { ROUTES } from '@/utils/navigation'
 import { newId } from '@/utils/id'
 import { FieldError } from './fields'
 import { exerciseTotalText } from './exerciseText'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 const OTHER = 'other'
 const EMPTY = { activity: ACTIVITIES[0].id, name: '', minutes: '', calories: '' }
 const whole = (text) => (String(text).trim() === '' ? null : Number(text))
 
 /**
- * Activity for the day shown (plan task M11). Calories burned are shown for
+ * Activity for the day shown. Calories burned are shown for
  * information only and are never added to the day's calorie target (the
  * owner's choice on 2026-12-08), so there is no "earn your food" framing.
  */
@@ -70,8 +70,8 @@ export default function ExerciseLog({ date, today }) {
     const index = items.indexOf(item)
     if (!removeItem(item.id)) return
     showToast({
-      message: t('exercise.removed', { name: item.name }),
-      actionLabel: t('toast.undo'),
+      message: `Removed ${item.name}.`,
+      actionLabel: 'Undo',
       onAction: () => restoreItem(item, index),
     })
   }
@@ -98,7 +98,7 @@ export default function ExerciseLog({ date, today }) {
         <span className="log-food__exercise-icon" aria-hidden="true">
           <AppIcon name="activity" size={18} />
         </span>
-        <h3 id="exercise-heading">{t('exercise.heading')}</h3>
+        <h3 id="exercise-heading">{'Activity'}</h3>
         {totals.count > 0 && (
           <p className="log-food__exercise-total">{exerciseTotalText(totals)}</p>
         )}
@@ -110,19 +110,13 @@ export default function ExerciseLog({ date, today }) {
               <span>
                 <strong>{item.name}</strong>{' '}
                 {item.calories === null
-                  ? t('exercise.itemMinutes', { count: item.minutes })
+                  ? `· ${formatNumber(item.minutes)} min`
                   : item.estimated
-                    ? t('exercise.itemAbout', {
-                        count: item.minutes,
-                        calories: formatCalories(item.calories),
-                      })
-                    : t('exercise.item', {
-                        count: item.minutes,
-                        calories: formatCalories(item.calories),
-                      })}
+                    ? `· ${formatNumber(item.minutes)} min · about ${formatCalories(item.calories)} kcal`
+                    : `· ${formatNumber(item.minutes)} min · ${formatCalories(item.calories)} kcal`}
               </span>
               <button type="button" className="log-food__secondary" onClick={() => remove(item)}>
-                {t('exercise.remove')}
+                {'Remove'}
                 <span className="log-food__sr-only"> ({item.name})</span>
               </button>
             </li>
@@ -133,20 +127,20 @@ export default function ExerciseLog({ date, today }) {
         <form className="log-food__exercise-form" onSubmit={submit} noValidate>
           {field(
             'activity',
-            t('exercise.activity'),
+            'Activity',
             <select id="exercise-activity" value={form.activity} onChange={set('activity')}>
               {ACTIVITIES.map((item) => (
                 <option key={item.id} value={item.id}>
                   {item.label}
                 </option>
               ))}
-              <option value={OTHER}>{t('exercise.other')}</option>
+              <option value={OTHER}>{'Other…'}</option>
             </select>,
           )}
           {form.activity === OTHER &&
             field(
               'name',
-              t('exercise.name'),
+              'Activity name',
               <input
                 id="exercise-name"
                 value={form.name}
@@ -159,7 +153,7 @@ export default function ExerciseLog({ date, today }) {
             )}
           {field(
             'minutes',
-            t('exercise.minutes'),
+            'Minutes',
             <input
               id="exercise-minutes"
               type="number"
@@ -176,7 +170,7 @@ export default function ExerciseLog({ date, today }) {
           )}
           {field(
             'calories',
-            t('exercise.calories'),
+            'Calories burned (optional)',
             <input
               id="exercise-calories"
               type="number"
@@ -190,14 +184,14 @@ export default function ExerciseLog({ date, today }) {
             />,
             errors.calories,
             form.activity === OTHER
-              ? t('exercise.hintOther')
+              ? 'Leave blank if you are not sure.'
               : kg
-                ? t('exercise.hintEstimate')
-                : t('exercise.hintNoWeight'),
+                ? 'Leave blank for an estimate from your weight.'
+                : 'Add your weight to your profile or weight log for an estimate.',
           )}
           <div className="log-food__exercise-actions">
             <button type="submit" className="log-food__primary">
-              {t('exercise.add')}
+              {'Add activity'}
             </button>
             <button
               type="button"
@@ -210,7 +204,7 @@ export default function ExerciseLog({ date, today }) {
                 )
               }}
             >
-              {t('exercise.cancel')}
+              {'Cancel'}
             </button>
           </div>
         </form>
@@ -225,13 +219,14 @@ export default function ExerciseLog({ date, today }) {
           }}
           disabled={full || date > today}
         >
-          {t('exercise.open')}
+          {'Add activity'}
         </button>
       )}
       <FieldError error={storageWarning} id="exercise-storage-error" />
       <p className="log-food__exercise-note">
-        {t('exercise.note')} {t('support.line')}{' '}
-        {!kg && <Link to={ROUTES.WEIGHT}>{t('exercise.addWeight')}</Link>}
+        {'Calories burned are shown for information and are not added to your daily target.'}{' '}
+        {'If food, weight or exercise worries you, campus health services can help.'}{' '}
+        {!kg && <Link to={ROUTES.WEIGHT}>{'Add a weight'}</Link>}
       </p>
     </section>
   )

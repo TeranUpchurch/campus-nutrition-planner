@@ -1,4 +1,4 @@
-// Logging streaks (plan task M12), written to the human-factors notes in
+// Logging streaks, written to the human-factors notes in
 // AGENT_NOTES: progress is visible but never punitive. A run counts days with
 // any food logged (never amounts), is shown only from 2 days, and nothing is
 // ever said when a run ends. Logging again after a break gets a welcome back,

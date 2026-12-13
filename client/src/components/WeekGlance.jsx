@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
-import { formatTotal } from '@/data/foodLog'
+import { formatTotal } from '@shared/foodLog'
 import { fullDayName, weekOf, weekdayInitial } from '@/data/logDay'
 import { averageDays, dailySummaries, niceMaximum } from '@/data/trends'
 import { ROUTES } from '@/utils/navigation'
-import { formatNumber } from '@/utils/format'
+import { formatNumber } from '@shared/locale'
 import './WeekGlance.css'
 
 const dayClass = (day, date, today) =>

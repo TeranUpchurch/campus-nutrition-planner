@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import { chosenDiningSchool } from '@/data/dining'
-import { isProfileComplete } from '@/data/profile'
+import { isProfileComplete } from '@shared/profile'
 import { ROUTES } from '@/utils/navigation'
 import './PlanSetup.css'
 

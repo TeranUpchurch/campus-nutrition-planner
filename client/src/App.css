@@ -265,7 +265,7 @@
     display: none;
   }
 }
-/* Phones: keep the header actions on one row (AGENT_NOTES issue 54, plan task H9).
+/* Phones: keep the header actions on one row (AGENT_NOTES issue 54).
    The signed-in name is hidden visually but still read by screen readers; the
    initial in the avatar and the name's tooltip still show who is signed in. */
 @media (max-width: 700px) {
@@ -335,7 +335,7 @@
   }
 }
 
-/* Sign out, with the choice to remove this account's entries (plan task S17). */
+/* Sign out, with the choice to remove this account's entries. */
 .sign-out-dialog {
   width: min(26rem, calc(100vw - 32px));
   max-height: calc(100dvh - 32px);

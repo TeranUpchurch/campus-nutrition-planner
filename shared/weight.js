@@ -1,4 +1,4 @@
-// Weight log (plan task M10). Approved by the owner on 2026-12-08: a new
+// Weight log. Approved by the owner on 2026-12-08: a new
 // per-account key holding { unit: 'kg' | 'lb', days: { "YYYY-MM-DD": kg } }.
 // Neutral by design (AGENT_NOTES human factors): no goal weight, no praise or
 // colour for up or down, just the numbers and a smoothed trend.

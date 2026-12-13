@@ -1,4 +1,4 @@
-import { feetInchesToCm, kgToLb, lbToKg } from './profile.js'
+import { feetInchesToCm, kgToLb, lbToKg } from '../../../shared/profile.js'
 
 /**
  * Pure helpers for the Profile form (AGENT_NOTES issue 29). The form keeps

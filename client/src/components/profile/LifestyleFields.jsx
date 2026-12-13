@@ -1,9 +1,8 @@
-import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@/data/profile'
-import { t } from '@/i18n'
+import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@shared/profile'
 
 /** Activity level, training and weight goal. `set(key)` returns a change handler for that field. */
 export default function LifestyleFields({ form, set }) {
-  // No weight-loss target under 18 (plan task H8); an older "lose" choice shows,
+  // No weight-loss target under 18; an older "lose" choice shows,
   // and is saved, as "maintain".
   const minor = isMinor(form.age)
   const goal = minor && form.goal === 'lose' ? 'maintain' : form.goal
@@ -56,7 +55,9 @@ export default function LifestyleFields({ form, set }) {
       </div>
       {minor && (
         <p id="profile-goal-minor" className="profile__field-hint">
-          {t('profile.minorGoal')}
+          {
+            'Under 18 your body is still growing, so targets are set to support that and weight-loss targets are not offered. A doctor, school nurse or campus health service can help with any questions about weight.'
+          }
         </p>
       )}
     </fieldset>

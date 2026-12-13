@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { campusToday } from '@/data/dining'
-import { EXTRA_NUTRIENTS, emptyManualFood, validateFoodEntry } from '@/data/foodLog'
+import { EXTRA_NUTRIENTS, emptyManualFood, validateFoodEntry } from '@shared/foodLog'
 import AppIcon from '@/components/AppIcon'
 import { FieldError, NutrientFields, ServingsField } from './fields'
 

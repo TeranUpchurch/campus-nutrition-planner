@@ -12,7 +12,7 @@
 
 /**
  * Sex matters for DRI tables (iron, zinc, vitamin A/C/K, magnesium, ...).
- * "Prefer not to say" uses the average of the two (plan task H8).
+ * "Prefer not to say" uses the average of the two.
  */
 export const SEX_OPTIONS = [
   { value: 'female', label: 'Female' },
@@ -21,7 +21,7 @@ export const SEX_OPTIONS = [
 ]
 const SEX_VALUES = new Set(SEX_OPTIONS.map((option) => option.value))
 
-/** Under this age no weight-loss target is offered (plan task H8). */
+/** Under this age no weight-loss target is offered. */
 export const ADULT_AGE = 18
 
 /** True for a known age under 18. */
@@ -331,7 +331,7 @@ export function isProfileComplete(raw = {}) {
 
 /**
  * The stored profile as form state, keeping only known fields with sensible
- * values (plan task D5). A corrupted or hand-edited entry falls back to blanks
+ * values. A corrupted or hand-edited entry falls back to blanks
  * and defaults instead of breaking pages; the stored value is untouched until
  * the student saves again.
  */

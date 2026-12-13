@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { CUSTOM_TARGETS } from '@/data/profile'
+import { CUSTOM_TARGETS } from '@shared/profile'
 import { invalidProps } from '@/data/profileForm'
-import { calorieAndMacroTargets } from '@/data/requirements'
-import { formatNumber } from '@/utils/format'
+import { calorieAndMacroTargets } from '@shared/requirements'
+import { formatNumber } from '@shared/locale'
 import FieldError from './FieldError'
 
 /**

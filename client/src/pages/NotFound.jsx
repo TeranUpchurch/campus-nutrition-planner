@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import { NAV_LINKS, ROUTES } from '@/utils/navigation'
 import './NotFound.css'
-import { t } from '@/i18n'
 
 /**
  * Shown for any address the app does not know. Netlify serves the app for every
@@ -22,15 +21,15 @@ function NotFound() {
   return (
     <main className="not-found" aria-labelledby="not-found-title">
       <h2 id="not-found-title" className="not-found__title">
-        {t('notFound.heading')}
+        {'There is no page at this address'}
       </h2>
       <p className="not-found__message">
-        {t('notFound.lead')} <Link to={ROUTES.DASHBOARD}>{t('notFound.dashboardLink')}</Link>{' '}
-        {t('notFound.rest')}
+        {'The link may be mistyped or out of date.'}{' '}
+        <Link to={ROUTES.DASHBOARD}>{'Go to Today'}</Link> {'or choose a page from the navigation.'}
       </p>
       {/* The main pages as large targets, so a dead link is one tap from
           somewhere useful (docs/REDESIGN_PLAN.md, phase H). */}
-      <nav className="not-found__places" aria-label={t('notFound.places')}>
+      <nav className="not-found__places" aria-label={'Quick links'}>
         {NAV_LINKS.map((link) => (
           <Link key={link.to} to={link.to}>
             <AppIcon name={link.icon} size={20} />

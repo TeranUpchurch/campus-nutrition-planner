@@ -84,7 +84,6 @@ export const NUTRIENTS = {
     group: 'energy',
     unit: 'kcal',
     defaultGoal: 2200,
-    goalNote: 'Placeholder general target; replaced by profile TDEE later.',
   },
   protein: {
     id: 'protein',
@@ -92,15 +91,14 @@ export const NUTRIENTS = {
     group: 'macros',
     unit: 'g',
     defaultGoal: 120,
-    goalNote: 'Placeholder; later derived from body weight + activity.',
   },
   carbs: {
     id: 'carbs',
     label: 'Carbs',
     group: 'macros',
     unit: 'g',
-    defaultGoal: 275,
-    goalNote: 'Placeholder; later derived from calorie budget.',
+    // The rest of 2200 kcal after protein and fat: (2200 - 120*4 - 73*9) / 4.
+    defaultGoal: 266,
   },
   fat: {
     id: 'fat',
@@ -108,7 +106,6 @@ export const NUTRIENTS = {
     group: 'macros',
     unit: 'g',
     defaultGoal: 73,
-    goalNote: 'Placeholder; later derived from calorie budget.',
   },
   vitaminB1: {
     id: 'vitaminB1',
@@ -305,7 +302,7 @@ export const NUTRIENTS = {
     group: 'traceMinerals',
     unit: 'mg',
     defaultGoal: 4,
-    goalNote: 'Adequate Intake for adult men.',
+    goalNote: 'Adequate Intake (AI).',
   },
   chromium: {
     id: 'chromium',

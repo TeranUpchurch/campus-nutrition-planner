@@ -4,7 +4,7 @@ const { DINING_SCHOOLS } = require('../data/diningSchools')
 const { campusDate } = require('./diningService')
 
 /**
- * A short-lived cache of finished plans (plan task R6, AGENT_NOTES issue 47).
+ * A short-lived cache of finished plans (AGENT_NOTES issue 47).
  *
  * The same student often asks for the same plan several times in a row (opening
  * the page again, a second tab, a retry). Identical requests within the TTL get the

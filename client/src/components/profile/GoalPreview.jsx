@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
-import { isProfileComplete, normalizeProfile } from '@/data/profile'
-import { calorieAndMacroTargets, energyBreakdown, microTargets } from '@/data/requirements'
-import { NUTRIENTS } from '@/data/nutrients'
-import { formatNumber } from '@/utils/format'
+import { isProfileComplete, normalizeProfile } from '@shared/profile'
+import { calorieAndMacroTargets, energyBreakdown, microTargets } from '@shared/requirements'
+import { NUTRIENTS } from '@shared/nutrients'
+import { formatNumber } from '@shared/locale'
 
 const PREVIEW_IDS = ['protein', 'fat', 'carbs', 'iron', 'calcium', 'vitaminD', 'vitaminC', 'sodium']
 

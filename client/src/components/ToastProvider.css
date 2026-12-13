@@ -1,4 +1,4 @@
-/* Toast (plan task U9): one message pinned to the bottom of the screen. */
+/* Toast: one message pinned to the bottom of the screen. */
 
 .toast-region {
   position: fixed;

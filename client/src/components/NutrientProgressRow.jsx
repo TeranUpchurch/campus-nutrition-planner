@@ -15,9 +15,9 @@
  * Props accept raw numbers; formatting keeps fractional amounts when needed so
  * "120 g" stays clean while "0.7 mg" and "0.0024 mg" keep their precision.
  */
-import { getProgressFraction } from '@/data/nutrients'
+import { getProgressFraction } from '@shared/nutrients'
 import './NutrientProgressRow.css'
-import { formatNumber } from '@/utils/format'
+import { formatNumber } from '@shared/locale'
 
 // 2 decimals, like the Dashboard's stat cards ("0.93 g", not "0.9324 g"), but 3
 // significant digits for small amounts so "0.0024 mg" keeps its meaning.

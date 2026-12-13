@@ -1,9 +1,9 @@
 import { useId } from 'react'
 import AppIcon from '@/components/AppIcon'
 import useCountUp from '@/hooks/useCountUp'
-import { formatTotal } from '@/data/foodLog'
-import { getProgressFraction } from '@/data/nutrients'
-import { formatNumber } from '@/utils/format'
+import { formatTotal } from '@shared/foodLog'
+import { getProgressFraction } from '@shared/nutrients'
+import { formatNumber } from '@shared/locale'
 import './NutritionSummary.css'
 
 const RING_RADIUS = 52

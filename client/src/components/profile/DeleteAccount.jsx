@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import useAuth from '@/hooks/useAuth'
 import { removeAccountData } from '@/data/accountStorage'
 import { ROUTES } from '@/utils/navigation'
-import { t } from '@/i18n'
 
 /**
  * "Delete my account", the last block of Profile → Account. Self-service, so
@@ -30,7 +29,7 @@ export default function DeleteAccount() {
   const submit = async (event) => {
     event.preventDefault()
     if (!password) {
-      setProblem(t('deleteAccount.missing'))
+      setProblem('Enter your password to delete your account.')
       input.current?.focus()
       return
     }
@@ -41,7 +40,11 @@ export default function DeleteAccount() {
       await deleteAccount(password)
     } catch (error) {
       setBusy(false)
-      setProblem(error.data?.fields?.password || error.message || t('deleteAccount.failed'))
+      setProblem(
+        error.data?.fields?.password ||
+          error.message ||
+          'Your account could not be deleted. Please try again.',
+      )
       input.current?.focus()
       return
     }
@@ -56,8 +59,12 @@ export default function DeleteAccount() {
 
   return (
     <div className="profile__account-delete">
-      <h3>{t('deleteAccount.heading')}</h3>
-      <p>{t('deleteAccount.note')}</p>
+      <h3>{'Delete my account'}</h3>
+      <p>
+        {
+          'Deletes your account, the entries saved to it and every sign-in, then removes this account’s entries from this browser. Download a copy first if you want to keep them. This cannot be undone.'
+        }
+      </p>
       {open ? (
         <form className="profile__account-form" onSubmit={submit} noValidate>
           <input
@@ -70,7 +77,7 @@ export default function DeleteAccount() {
           />
           <div className="profile__field">
             <label htmlFor="account-delete-password" className="profile__label">
-              {t('deleteAccount.password')}
+              {'Enter your password to confirm'}
             </label>
             <input
               ref={input}
@@ -91,15 +98,15 @@ export default function DeleteAccount() {
             )}
           </div>
           <button type="submit" className="profile__reset" disabled={busy}>
-            {busy ? t('deleteAccount.busy') : t('deleteAccount.confirm')}
+            {busy ? 'Deleting…' : 'Delete my account'}
           </button>
           <button type="button" className="profile__reset" onClick={close}>
-            {t('account.cancel')}
+            {'Cancel'}
           </button>
         </form>
       ) : (
         <button ref={opener} type="button" className="profile__reset" onClick={() => setOpen(true)}>
-          {t('deleteAccount.open')}
+          {'Delete my account…'}
         </button>
       )}
     </div>

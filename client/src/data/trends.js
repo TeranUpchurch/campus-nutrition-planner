@@ -1,4 +1,4 @@
-// The nutrition report (plan task M6): daily totals and averages over the last
+// The nutrition report: daily totals and averages over the last
 // 7 or 30 days, from the food log as it is. Pure, so it runs under `node --test`.
 import { entriesForDate, summarizeFoodLog } from '../../../shared/foodLog.js'
 import { shiftDay } from './logDay.js'

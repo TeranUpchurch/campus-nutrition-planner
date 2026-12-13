@@ -1,4 +1,4 @@
-import { DIET_PREFERENCES, FOCUS_OPTIONS, RESTRICTION_OPTIONS } from '@/data/profile'
+import { DIET_PREFERENCES, FOCUS_OPTIONS, RESTRICTION_OPTIONS } from '@shared/profile'
 
 /** Eating pattern, health focus and restrictions. */
 export default function DietaryNeedsFields({ form, set, onToggleRestriction }) {

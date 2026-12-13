@@ -1,4 +1,4 @@
-/* About and Help: readable long-form text (plan tasks Q8, Q15). */
+/* About and Help: readable long-form text. */
 .info-page {
   display: grid;
   gap: var(--space-5);

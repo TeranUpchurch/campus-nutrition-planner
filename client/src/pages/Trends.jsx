@@ -4,10 +4,10 @@ import AppIcon from '@/components/AppIcon'
 import CaloriesChart from '@/components/CaloriesChart'
 import MicronutrientSection from '@/components/MicronutrientSection'
 import NutritionSummary from '@/components/NutritionSummary'
-import { MAIN_NUTRIENTS, formatCalories, formatTotal } from '@/data/foodLog'
+import { MAIN_NUTRIENTS, formatCalories, formatTotal } from '@shared/foodLog'
 import { shortDayName } from '@/data/logDay'
-import { buildMacroSections, buildNutrientSections } from '@/data/nutrients'
-import { personalizedGoals } from '@/data/requirements'
+import { buildMacroSections, buildNutrientSections } from '@shared/nutrients'
+import { personalizedGoals } from '@shared/requirements'
 import {
   TREND_RANGES,
   activitySummary,
@@ -17,7 +17,7 @@ import {
   trendRange,
   waterSummary,
 } from '@/data/trends'
-import { CUP_ML } from '@/data/water'
+import { CUP_ML } from '@shared/water'
 import { exerciseTotalText } from '@/components/logFood/exerciseText'
 import { useExercise } from '@/hooks/useExercise'
 import { useWater } from '@/hooks/useWater'
@@ -25,11 +25,11 @@ import { useCampusToday } from '@/hooks/useCampusToday'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useProfile } from '@/hooks/useProfile'
 import { ROUTES } from '@/utils/navigation'
+import { formatNumber } from '@shared/locale'
 import './Trends.css'
-import { t } from '@/i18n'
 
 /**
- * The nutrition report (plan task M6): averages over the last 7 or 30 days, a
+ * The nutrition report: averages over the last 7 or 30 days, a
  * chart of calories per day, and every nutrient's average against its target.
  * Only days with food logged count; nothing here judges a day, it only sums.
  */
@@ -44,7 +44,7 @@ export default function Trends() {
     [entries, today, range],
   )
   const { loggedDays, averages, knownDays } = useMemo(() => averageDays(days), [days])
-  // Water and activity over the same range (no goals: plan tasks M8, M11).
+  // Water and activity over the same range (no goals:).
   const { days: waterDays } = useWater()
   const { items: activities } = useExercise()
   const rangeDates = days.map((day) => day.date)
@@ -74,7 +74,7 @@ export default function Trends() {
   return (
     <main className="trends" aria-labelledby="page-title">
       <div className="trends__toolbar">
-        <div className="trends__range" role="group" aria-label={t('trends.range')}>
+        <div className="trends__range" role="group" aria-label={'Time range'}>
           {TREND_RANGES.map((option) => (
             <button
               key={option}
@@ -82,12 +82,14 @@ export default function Trends() {
               aria-pressed={range === option}
               onClick={() => chooseRange(option)}
             >
-              {t('trends.lastDays', { count: option })}
+              {option === 1
+                ? `Last ${formatNumber(option)} day`
+                : `Last ${formatNumber(option)} days`}
             </button>
           ))}
         </div>
         <p className="trends__logged" aria-live="polite">
-          {t('trends.loggedDays', { count: loggedDays, days: range })}
+          {`Food logged on ${formatNumber(loggedDays)} of the last ${formatNumber(range)} days`}
         </p>
       </div>
       {loggedDays === 0 ? (
@@ -95,42 +97,42 @@ export default function Trends() {
           <span>
             <AppIcon name="log" size={27} />
           </span>
-          <h2>{t('trends.emptyHeading')}</h2>
-          <p>{t('trends.emptyText')}</p>
+          <h2>{'Nothing logged in this time yet'}</h2>
+          <p>{'Averages and a chart appear here once you log food on at least one day.'}</p>
           <Link to={ROUTES.LOG} className="trends__empty-link">
-            {t('trends.logFood')} <AppIcon name="arrow" size={16} />
+            {'Log food'} <AppIcon name="arrow" size={16} />
           </Link>
         </section>
       ) : (
         <>
           <section aria-labelledby="averages-heading">
             <h2 id="averages-heading" className="trends__heading">
-              {t('trends.averagesHeading')}
+              {'Daily averages'}
             </h2>
             <NutritionSummary items={macros} as="div" />
           </section>
           <section className="trends__panel" aria-labelledby="calories-heading">
             <h2 id="calories-heading" className="trends__heading">
-              {t('trends.caloriesHeading')}
+              {'Calories per day'}
             </h2>
             <CaloriesChart
               days={days}
               target={calorieTarget}
-              summary={t('trends.chartSummary', {
-                days: range,
-                count: loggedDays,
-                average: formatCalories(averages.calories ?? 0),
-              })}
+              summary={
+                loggedDays === 1
+                  ? `Bar chart of calories per day over the last ${formatNumber(range)} days. ${formatNumber(loggedDays)} day with food logged; average ${formatCalories(averages.calories ?? 0)} kcal. The table below lists each day.`
+                  : `Bar chart of calories per day over the last ${formatNumber(range)} days. ${formatNumber(loggedDays)} days with food logged; average ${formatCalories(averages.calories ?? 0)} kcal. The table below lists each day.`
+              }
             />
             <details className="trends__table">
-              <summary>{t('trends.showTable')}</summary>
+              <summary>{'Show each day as a table'}</summary>
               <div className="trends__table-scroll">
                 <table>
-                  <caption>{t('trends.tableCaption', { days: range })}</caption>
+                  <caption>{`Totals for each of the last ${formatNumber(range)} days, newest first`}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">{t('trends.day')}</th>
-                      <th scope="col">{t('trends.foods')}</th>
+                      <th scope="col">{'Day'}</th>
+                      <th scope="col">{'Foods'}</th>
                       {MAIN_NUTRIENTS.map((item) => (
                         <th scope="col" key={item.id}>
                           {item.label} ({item.unit})
@@ -163,40 +165,41 @@ export default function Trends() {
           </section>
           <section className="trends__panel" aria-labelledby="micros-heading">
             <h2 id="micros-heading" className="trends__heading">
-              {t('trends.microsHeading')}
+              {'Average vitamins and minerals'}
             </h2>
             <MicronutrientSection sections={micros} defaultOpen={false} />
           </section>
-          <p className="trends__note">{t('trends.note')}</p>
+          <p className="trends__note">
+            {
+              'Averages count only days with food logged, and each nutrient only on days when a food listed it. Amounts not listed on a food are left out.'
+            }
+          </p>
         </>
       )}
       {(water.days > 0 || activity.days > 0) && (
         <section className="trends__panel" aria-labelledby="water-activity-heading">
           <h2 id="water-activity-heading" className="trends__heading">
-            {t('trends.waterActivityHeading')}
+            {'Water and activity'}
           </h2>
           <dl className="trends__facts">
             <div>
-              <dt>{t('water.heading')}</dt>
+              <dt>{'Water'}</dt>
               <dd>
                 {water.days
-                  ? t('trends.waterAverage', {
-                      cups: water.averageCups,
-                      ml: Math.round(water.averageCups * CUP_ML),
-                      count: water.days,
-                    })
-                  : t('trends.noneLogged')}
+                  ? water.days === 1
+                    ? `${formatNumber(water.averageCups)} cups (${formatNumber(Math.round(water.averageCups * CUP_ML))} ml) on the ${formatNumber(water.days)} day with water logged`
+                    : `An average of ${formatNumber(water.averageCups)} cups (${formatNumber(Math.round(water.averageCups * CUP_ML))} ml) on the ${formatNumber(water.days)} days with water logged`
+                  : 'Nothing logged in these days'}
               </dd>
             </div>
             <div>
-              <dt>{t('exercise.heading')}</dt>
+              <dt>{'Activity'}</dt>
               <dd>
                 {activity.days
-                  ? t('trends.activityTotal', {
-                      total: exerciseTotalText(activity),
-                      count: activity.days,
-                    })
-                  : t('trends.noneLogged')}
+                  ? activity.days === 1
+                    ? `${exerciseTotalText(activity)} on ${formatNumber(activity.days)} day`
+                    : `${exerciseTotalText(activity)} over ${formatNumber(activity.days)} days`
+                  : 'Nothing logged in these days'}
               </dd>
             </div>
           </dl>

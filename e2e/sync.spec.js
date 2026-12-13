@@ -1,4 +1,4 @@
-// Device sync API (plan task D2) against the real server, real sign-in and a
+// Device sync API against the real server, real sign-in and a
 // throwaway MongoDB: what the in-memory tests cannot show is the database's own
 // behavior (the newer-wins write is one atomic step on a unique index).
 import { test, expect } from '@playwright/test'
