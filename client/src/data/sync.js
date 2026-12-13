@@ -5,15 +5,19 @@
 // Local formats and keys are never changed: entries stay exactly where the app
 // keeps them. Bookkeeping lives in one approved key, cnp.sync.v1.user.<id>.
 import { accountStorageKey } from './accountStorage.js'
-import { EXERCISE_STORAGE_KEY, readExercise } from './exercise.js'
-import { FOOD_LOG_STORAGE_KEY, readFoodLog } from './foodLog.js'
-import { NOTES_STORAGE_KEY, readNotes } from './notes.js'
-import { PROFILE_STORAGE_KEY } from './profile.js'
-import { SAVED_FOODS_STORAGE_KEY, readSavedFoods } from './savedFoods.js'
-import { SCHEDULE_STORAGE_KEY, normalizeScheduleEvent, validateScheduleEvent } from './schedule.js'
-import { checkSyncRecord, oldestSyncedDay } from './syncRecords.js'
-import { WATER_STORAGE_KEY, readWater } from './water.js'
-import { WEIGHT_STORAGE_KEY, readWeight } from './weight.js'
+import { EXERCISE_STORAGE_KEY, readExercise } from '../../../shared/exercise.js'
+import { FOOD_LOG_STORAGE_KEY, readFoodLog } from '../../../shared/foodLog.js'
+import { NOTES_STORAGE_KEY, readNotes } from '../../../shared/notes.js'
+import { PROFILE_STORAGE_KEY } from '../../../shared/profile.js'
+import { SAVED_FOODS_STORAGE_KEY, readSavedFoods } from '../../../shared/savedFoods.js'
+import {
+  SCHEDULE_STORAGE_KEY,
+  normalizeScheduleEvent,
+  validateScheduleEvent,
+} from '../../../shared/schedule.js'
+import { checkSyncRecord, oldestSyncedDay } from '../../../shared/syncRecords.js'
+import { WATER_STORAGE_KEY, readWater } from '../../../shared/water.js'
+import { WEIGHT_STORAGE_KEY, readWeight } from '../../../shared/weight.js'
 import { newId } from '../utils/id.js'
 
 export const SYNC_STORAGE_KEY = 'cnp.sync.v1'

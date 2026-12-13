@@ -5,7 +5,7 @@ import {
   normalizeFoodEntry,
   readFoodLog,
   validateFoodEntry,
-} from '@/data/foodLog'
+} from '@shared/foodLog'
 import { campusToday } from '@/data/dining'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'

@@ -9,10 +9,10 @@ import {
   formatCalories,
   formatTotal,
   validLogDate,
-} from '@/data/foodLog'
+} from '@shared/foodLog'
 import { useState } from 'react'
 import { shiftDay, shortDayName } from '@/data/logDay'
-import { SAVED_NAME_LIMIT, suggestedMealName } from '@/data/savedFoods'
+import { SAVED_NAME_LIMIT, suggestedMealName } from '@shared/savedFoods'
 import { FieldError } from '@/components/logFood/fields'
 import StarToggle from './StarToggle'
 import WaterTracker from '@/components/WaterTracker'

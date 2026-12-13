@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { NOTE_LIMIT } from '@/data/notes'
+import { NOTE_LIMIT } from '@shared/notes'
 import { useNotes } from '@/hooks/useNotes'
 import { FieldError } from './fields'
 import { t } from '@/i18n'

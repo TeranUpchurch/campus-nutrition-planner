@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
-import { WATER_STORAGE_KEY, changeCups, readWater } from '@/data/water'
+import { WATER_STORAGE_KEY, changeCups, readWater } from '@shared/water'
 import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function readStored(storageKey) {

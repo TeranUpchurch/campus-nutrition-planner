@@ -1,4 +1,4 @@
-import { latestWeight } from '@/data/weight'
+import { latestWeight } from '@shared/weight'
 import { useProfile } from '@/hooks/useProfile'
 import { useWeight } from '@/hooks/useWeight'
 

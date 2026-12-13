@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { MAIN_NUTRIENTS, QUICK_ADD_MAX_CALORIES, quickAddEntry } from '@/data/foodLog'
+import { MAIN_NUTRIENTS, QUICK_ADD_MAX_CALORIES, quickAddEntry } from '@shared/foodLog'
 import { FieldError } from './fields'
 import { t } from '@/i18n'
 

@@ -7,7 +7,7 @@ import { ROUTES, WIDE_SIDEBAR_QUERY } from '@/utils/navigation'
 import { todayTimezone } from '@/data/dining'
 import usePageTitle from '@/hooks/usePageTitle'
 import useMediaQuery from '@/hooks/useMediaQuery'
-import { formatDate } from '@/utils/format'
+import { formatDate } from '@shared/locale'
 import { t } from '@/i18n'
 
 const PAGE_INFO = {

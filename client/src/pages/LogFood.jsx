@@ -11,12 +11,12 @@ import {
   repeatFoodEntry,
   summarizeFoodLog,
   validateFoodEntry,
-} from '@/data/foodLog'
+} from '@shared/foodLog'
 import { initialLogFoodState, logFoodReducer } from '@/data/logFoodState'
 import { isLoggableDay, logDayFromParam, shiftDay, shortDayName } from '@/data/logDay'
 import { useFoodLog } from '@/hooks/useFoodLog'
 import { useSavedFoods } from '@/hooks/useSavedFoods'
-import { foodItem, mealItem, savedItemDrafts, starredItem } from '@/data/savedFoods'
+import { foodItem, mealItem, savedItemDrafts, starredItem } from '@shared/savedFoods'
 import { newId } from '@/utils/id'
 import { useToast } from '@/hooks/useToast'
 import AppIcon from '@/components/AppIcon'

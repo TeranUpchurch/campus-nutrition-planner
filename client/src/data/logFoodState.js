@@ -1,4 +1,4 @@
-import { MEALS, repeatFoodEntry } from './foodLog.js'
+import { MEALS, repeatFoodEntry } from '../../../shared/foodLog.js'
 import { logDayFromParam } from './logDay.js'
 import { t } from '../i18n/index.js'
 

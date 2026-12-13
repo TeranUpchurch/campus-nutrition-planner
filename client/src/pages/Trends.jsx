@@ -4,10 +4,10 @@ import AppIcon from '@/components/AppIcon'
 import CaloriesChart from '@/components/CaloriesChart'
 import MicronutrientSection from '@/components/MicronutrientSection'
 import NutritionSummary from '@/components/NutritionSummary'
-import { MAIN_NUTRIENTS, formatCalories, formatTotal } from '@/data/foodLog'
+import { MAIN_NUTRIENTS, formatCalories, formatTotal } from '@shared/foodLog'
 import { shortDayName } from '@/data/logDay'
-import { buildMacroSections, buildNutrientSections } from '@/data/nutrients'
-import { personalizedGoals } from '@/data/requirements'
+import { buildMacroSections, buildNutrientSections } from '@shared/nutrients'
+import { personalizedGoals } from '@shared/requirements'
 import {
   TREND_RANGES,
   activitySummary,
@@ -17,7 +17,7 @@ import {
   trendRange,
   waterSummary,
 } from '@/data/trends'
-import { CUP_ML } from '@/data/water'
+import { CUP_ML } from '@shared/water'
 import { exerciseTotalText } from '@/components/logFood/exerciseText'
 import { useExercise } from '@/hooks/useExercise'
 import { useWater } from '@/hooks/useWater'

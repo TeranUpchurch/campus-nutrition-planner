@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { campusMinute, mealIsLogged, optionTotals } from '@/data/planning'
-import { formatCalories } from '@/data/foodLog'
+import { formatCalories } from '@shared/foodLog'
 import { formatDiningDate } from '@/data/dining'
 import { mealTimeLabel } from '@/data/mealTimes'
 import { upcomingDates, weekDates } from '../../../shared/planningWeek.js'

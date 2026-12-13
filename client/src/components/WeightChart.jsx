@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { fullDayName } from '@/data/logDay'
-import { displayWeight } from '@/data/weight'
+import { displayWeight } from '@shared/weight'
 import './WeightChart.css'
 import { t } from '@/i18n'
 

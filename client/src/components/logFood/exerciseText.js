@@ -1,4 +1,4 @@
-import { formatAmount } from '@/data/foodLog'
+import { formatAmount } from '@shared/foodLog'
 import { t } from '@/i18n'
 
 /** "45 min · about 320 kcal burned" for a day's totals (plan task M11). */

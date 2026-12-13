@@ -1,5 +1,5 @@
 import AppIcon from '@/components/AppIcon'
-import { servingText } from '@/data/foodLog'
+import { servingText } from '@shared/foodLog'
 import StarToggle from './StarToggle'
 
 /**

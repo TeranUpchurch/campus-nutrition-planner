@@ -1,4 +1,4 @@
-import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@/data/profile'
+import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@shared/profile'
 import { t } from '@/i18n'
 
 /** Activity level, training and weight goal. `set(key)` returns a change handler for that field. */

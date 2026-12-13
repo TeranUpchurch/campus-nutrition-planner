@@ -10,7 +10,7 @@ import {
   latestWeight,
   parseWeight,
   weightTrend,
-} from '@/data/weight'
+} from '@shared/weight'
 import { useCampusToday } from '@/hooks/useCampusToday'
 import { useProfile } from '@/hooks/useProfile'
 import { useToast } from '@/hooks/useToast'

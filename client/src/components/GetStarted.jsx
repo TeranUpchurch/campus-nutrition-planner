@@ -15,9 +15,9 @@ import {
   isProfileComplete,
   normalizeProfile,
   validateProfile,
-} from '@/data/profile'
+} from '@shared/profile'
 import { invalidProps } from '@/data/profileForm'
-import { estimateTDEE, proteinTargetG } from '@/data/requirements'
+import { estimateTDEE, proteinTargetG } from '@shared/requirements'
 import { useProfile } from '@/hooks/useProfile'
 import { useToast } from '@/hooks/useToast'
 import { focusFirstInvalid } from '@/utils/formFocus'

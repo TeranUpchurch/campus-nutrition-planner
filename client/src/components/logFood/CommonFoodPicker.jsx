@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { formatCalories } from '@/data/foodLog'
+import { formatCalories } from '@shared/foodLog'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
 import AppIcon from '@/components/AppIcon'
 import api from '@/services/api'

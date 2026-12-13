@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { formatTotal } from '@/data/foodLog'
+import { formatTotal } from '@shared/foodLog'
 import { fullDayName, weekdayInitial } from '@/data/logDay'
 import { niceMaximum } from '@/data/trends'
-import { formatNumber } from '@/utils/format'
+import { formatNumber } from '@shared/locale'
 import './CaloriesChart.css'
 import { t } from '@/i18n'
 

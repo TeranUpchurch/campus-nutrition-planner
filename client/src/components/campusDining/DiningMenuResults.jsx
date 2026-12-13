@@ -1,6 +1,6 @@
 import { memo, useState } from 'react'
 import DiningFoodCard from '@/components/DiningFoodCard'
-import { foodLogLink } from '@/data/foodLog'
+import { foodLogLink } from '@shared/foodLog'
 import { t } from '@/i18n'
 
 /**

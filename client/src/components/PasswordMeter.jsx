@@ -1,4 +1,4 @@
-import { passwordStrength } from '@/data/passwordStrength'
+import { passwordStrength } from '@shared/passwordStrength'
 import './PasswordMeter.css'
 
 /**

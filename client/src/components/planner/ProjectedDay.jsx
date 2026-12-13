@@ -1,4 +1,4 @@
-import { formatAmount, formatTotal } from '@/data/foodLog'
+import { formatAmount, formatTotal } from '@shared/foodLog'
 import { PLAN_STATS, knownTotal, partlyKnown } from '@/data/plannerView'
 
 const showTotal = (summary, stat) => {

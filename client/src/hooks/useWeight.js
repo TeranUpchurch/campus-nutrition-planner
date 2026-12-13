@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
-import { WEIGHT_STORAGE_KEY, readWeight, withWeight, withoutWeight } from '@/data/weight'
+import { WEIGHT_STORAGE_KEY, readWeight, withWeight, withoutWeight } from '@shared/weight'
 import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function readStored(storageKey) {

@@ -1,4 +1,4 @@
-import { MAIN_NUTRIENTS, EXTRA_NUTRIENTS } from '@/data/foodLog'
+import { MAIN_NUTRIENTS, EXTRA_NUTRIENTS } from '@shared/foodLog'
 
 export function FieldError({ error, id }) {
   return error ? (

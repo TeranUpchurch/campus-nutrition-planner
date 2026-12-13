@@ -7,7 +7,7 @@ import {
   findScheduleConflicts,
   formatScheduleTime,
   validateScheduleEvent,
-} from '@/data/schedule'
+} from '@shared/schedule'
 import { useSchedule } from '@/hooks/useSchedule'
 import { useToast } from '@/hooks/useToast'
 import AppIcon from '@/components/AppIcon'

@@ -1,8 +1,8 @@
 import AppIcon from '@/components/AppIcon'
-import { CUP_ML, WATER_MAX_CUPS, cupsOn } from '@/data/water'
+import { CUP_ML, WATER_MAX_CUPS, cupsOn } from '@shared/water'
 import { isLoggableDay } from '@/data/logDay'
 import { useWater } from '@/hooks/useWater'
-import { formatNumber } from '@/utils/format'
+import { formatNumber } from '@shared/locale'
 import './WaterTracker.css'
 import { t } from '@/i18n'
 

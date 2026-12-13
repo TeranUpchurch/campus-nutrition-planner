@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { useDiningFood } from '@/hooks/useDiningFood'
-import { foodPageUrl } from '@/data/foodLog'
+import { foodPageUrl } from '@shared/foodLog'
 
 // Calories sit under the name, like a menu line; the three macros follow in one
 // row (docs/REDESIGN_PLAN.md, phase D).

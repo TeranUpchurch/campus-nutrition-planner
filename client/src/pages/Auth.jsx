@@ -7,7 +7,7 @@ import usePageTitle from '@/hooks/usePageTitle'
 import { ROUTES } from '@/utils/navigation'
 import './Auth.css'
 import PasswordMeter from '@/components/PasswordMeter'
-import { passwordProblem } from '@/data/passwordStrength'
+import { passwordProblem } from '@shared/passwordStrength'
 import useSyncAvailable from '@/hooks/useSyncAvailable'
 import { t } from '@/i18n'
 

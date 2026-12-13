@@ -19,7 +19,7 @@ import MenuFilters from '@/components/campusDining/MenuFilters'
 import DiningMenuResults from '@/components/campusDining/DiningMenuResults'
 import DiningSidebar from '@/components/campusDining/DiningSidebar'
 import SkeletonCards from '@/components/SkeletonCards'
-import { formatDate } from '@/utils/format'
+import { formatDate } from '@shared/locale'
 import './CampusDining.css'
 
 function storedSchool() {

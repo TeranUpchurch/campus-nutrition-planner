@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { formatCalories } from '@/data/foodLog'
+import { formatCalories } from '@shared/foodLog'
 import useAuth from '@/hooks/useAuth'
 import api from '@/services/api'
 import { ROUTES } from '@/utils/navigation'

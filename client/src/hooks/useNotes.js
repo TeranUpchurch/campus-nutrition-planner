@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
-import { NOTES_STORAGE_KEY, readNotes, validateNote, withNote } from '@/data/notes'
+import { NOTES_STORAGE_KEY, readNotes, validateNote, withNote } from '@shared/notes'
 import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function readStored(storageKey) {

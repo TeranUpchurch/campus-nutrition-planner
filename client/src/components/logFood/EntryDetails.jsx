@@ -1,5 +1,5 @@
 import { formatDiningDate } from '@/data/dining'
-import { EXTRA_NUTRIENTS, MAIN_NUTRIENTS, formatAmount } from '@/data/foodLog'
+import { EXTRA_NUTRIENTS, MAIN_NUTRIENTS, formatAmount } from '@shared/foodLog'
 import { t } from '@/i18n'
 
 function EntryDetails({ entry }) {

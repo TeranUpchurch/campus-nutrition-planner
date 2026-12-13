@@ -8,8 +8,8 @@ import {
   estimateCalories,
   exerciseTotals,
   validateExercise,
-} from '@/data/exercise'
-import { formatCalories } from '@/data/foodLog'
+} from '@shared/exercise'
+import { formatCalories } from '@shared/foodLog'
 import { useBodyWeight } from '@/hooks/useBodyWeight'
 import { useExercise } from '@/hooks/useExercise'
 import { useToast } from '@/hooks/useToast'

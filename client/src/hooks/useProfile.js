@@ -11,7 +11,7 @@ import {
   PROFILE_STORAGE_KEY,
   normalizeProfile,
   readStoredProfile as readProfile,
-} from '@/data/profile'
+} from '@shared/profile'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
 import { announceSaved, saveWithRoom } from '@/data/storageSpace'

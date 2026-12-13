@@ -1,6 +1,6 @@
 import AppIcon from '@/components/AppIcon'
-import { formatCalories, servingText } from '@/data/foodLog'
-import { savedItemCalories } from '@/data/savedFoods'
+import { formatCalories, servingText } from '@shared/foodLog'
+import { savedItemCalories } from '@shared/savedFoods'
 import { t } from '@/i18n'
 
 /**

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
-import { EXERCISE_LIMIT, EXERCISE_STORAGE_KEY, readExercise } from '@/data/exercise'
+import { EXERCISE_LIMIT, EXERCISE_STORAGE_KEY, readExercise } from '@shared/exercise'
 import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function readStored(storageKey) {

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import AppIcon from '@/components/AppIcon'
-import { normalizeBarcode } from '@/data/barcode'
+import { normalizeBarcode } from '@shared/barcode'
 import api from '@/services/api'
 import { t } from '@/i18n'
 

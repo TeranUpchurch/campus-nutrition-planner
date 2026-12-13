@@ -7,7 +7,7 @@ import {
   filterDiningMeals,
   formatDiningDate,
 } from '@/data/dining'
-import { foodFromDining, formatCalories, validLogDate } from '@/data/foodLog'
+import { foodFromDining, formatCalories, validLogDate } from '@shared/foodLog'
 import { useDiningMenu } from '@/hooks/useDiningMenu'
 import { ROUTES } from '@/utils/navigation'
 import AppIcon from '@/components/AppIcon'

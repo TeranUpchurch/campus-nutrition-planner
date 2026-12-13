@@ -7,7 +7,7 @@ import {
   SAVED_ITEMS_LIMIT,
   readSavedFoods,
   validateSavedItem,
-} from '@/data/savedFoods'
+} from '@shared/savedFoods'
 
 function readStored(storageKey) {
   try {
