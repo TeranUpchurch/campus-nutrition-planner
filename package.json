@@ -35,9 +35,9 @@
   "packageManager": "npm@11.19.0",
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "concurrently": "^10.0.5",
-    "eslint-config-prettier": "^10.1.9",
+    "eslint-config-prettier": "^10.2.0",
     "mongodb-memory-server-core": "^11.4.0",
     "prettier": "^3.10.2"
   },
