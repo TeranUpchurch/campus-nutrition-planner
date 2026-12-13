@@ -1,4 +1,4 @@
-// Device sync in the browser (plan task D3, docs/SYNC_DESIGN.md): pure functions
+// Device sync in the browser (docs/SYNC_DESIGN.md): pure functions
 // over a Storage-like object, so they can be tested without a browser. The
 // network and timing live in components/SyncProvider.jsx.
 //
@@ -221,7 +221,7 @@ export function readSyncState(storage, userId) {
     lastFullPullAt: valid && typeof parsed.lastFullPullAt === 'string' ? parsed.lastFullPullAt : '',
     known: valid && parsed.known && typeof parsed.known === 'object' ? parsed.known : {},
     pending: valid && parsed.pending && typeof parsed.pending === 'object' ? parsed.pending : {},
-    // Guest entries card (plan task D4): 'never', a snooze date, or guest keys
+    // Guest entries card: 'never', a snooze date, or guest keys
     // to remove once the merged entries have synced.
     guestImport:
       valid && parsed.guestImport && typeof parsed.guestImport === 'object'
@@ -355,7 +355,7 @@ export function syncedBase(storageKey, userId) {
   return AREAS.find((area) => accountStorageKey(area.base, userId) === storageKey)?.base ?? ''
 }
 
-// Guest entries (plan task D4): entries saved in this browser before signing in
+// Guest entries: entries saved in this browser before signing in
 // live in the unprefixed keys. Adding them to the account never overwrites
 // anything the account already has.
 

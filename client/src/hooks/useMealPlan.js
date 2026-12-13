@@ -109,7 +109,7 @@ export function useMealPlan(date, today, { automatic = true } = {}) {
   const ready = Boolean(inputs[date])
   const weekReady = upcoming.some((day) => inputs[day])
   // Only the day being viewed is planned automatically; other days are planned when
-  // opened or with "Plan all 7 days" (plan task R6, AGENT_NOTES issue 47).
+  // opened or with "Plan all 7 days" (AGENT_NOTES issue 47).
   const autoDays = automatic ? automaticPlanDays([], date, inputs, savedByDate, changedMenuId) : []
   const attemptKey = (day) =>
     JSON.stringify([inputs[day].contextKey, useAI, day === date ? changedMenuId : null])

@@ -12,7 +12,7 @@ function readStored(storageKey) {
   }
 }
 
-/** Cups of water per day for the account or guest (plan task M8). */
+/** Cups of water per day for the account or guest. */
 export function useWater() {
   const { user } = useAuth()
   const storageKey = accountStorageKey(WATER_STORAGE_KEY, user?.id)

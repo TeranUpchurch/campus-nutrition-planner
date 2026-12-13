@@ -20,7 +20,7 @@ import { formatNumber } from '@shared/locale'
 import './Weight.css'
 
 /**
- * The optional weight log (plan task M10), reached from the Profile page.
+ * The optional weight log, reached from the Profile page.
  * Neutral on purpose (AGENT_NOTES human factors and the owner's choices on
  * 2026-12-08): no goal weight, no praise or colour for up or down, and the
  * calorie targets change only if the student chooses to copy a weight into

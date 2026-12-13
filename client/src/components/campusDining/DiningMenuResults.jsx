@@ -69,7 +69,7 @@ function DiningMenuResults({
 
 /**
  * One station. Stations collapse to a name and count so a long menu can be
- * scanned (issue 56, plan task H3); they open when there are only a few, or when
+ * scanned (issue 56); they open when there are only a few, or when
  * a search or label filter is narrowing the list.
  *
  * A closed station's food cards are not built until it is opened: a big hall's

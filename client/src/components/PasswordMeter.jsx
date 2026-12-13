@@ -2,7 +2,7 @@ import { passwordStrength } from '@shared/passwordStrength'
 import './PasswordMeter.css'
 
 /**
- * Password guidance under a new-password field (plan task S8): a 4-step bar,
+ * Password guidance under a new-password field: a 4-step bar,
  * a label and tips. It is advice only; easy-to-guess passwords are refused
  * when the form is sent. `id` is the field's aria-describedby target.
  */

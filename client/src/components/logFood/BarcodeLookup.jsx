@@ -11,7 +11,7 @@ const canScan = () =>
   Boolean(navigator.mediaDevices?.getUserMedia)
 
 /**
- * Scan or type a packaged food's barcode (plan task M13). The camera starts only
+ * Scan or type a packaged food's barcode. The camera starts only
  * after "Scan with camera" and stops as soon as a code is read, on Stop, or when
  * leaving. Browsers without a built-in barcode reader (Safari, Firefox) show
  * only the typed field. A found product fills in the manual form below for the

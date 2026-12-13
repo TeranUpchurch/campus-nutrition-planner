@@ -1,4 +1,4 @@
-// Prerendered public pages (plan task Q10). After `vite build`, writes
+// Prerendered public pages. After `vite build`, writes
 // dist/<route>.html for each page in the sitemap, with that page's own
 // title, description, share tags and canonical link, and a short static
 // heading, text and links inside #root for crawlers and link previews. The app

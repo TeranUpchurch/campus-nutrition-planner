@@ -22,9 +22,9 @@ import { ROUTES } from '@/utils/navigation'
 import { formatNumber } from '@shared/locale'
 
 /**
- * The chosen day's log: totals and each food by meal (plan task U11). On a past
+ * The chosen day's log: totals and each food by meal. On a past
  * day, a meal or the whole day can be copied to today; an empty meal can be
- * copied from the day before (plan task M2).
+ * copied from the day before.
  */
 export default function FoodJournal({
   date,
@@ -40,7 +40,7 @@ export default function FoodJournal({
   onEdit,
   onRemove,
 }) {
-  // The meal being named for saving (plan task M7), its name and any error.
+  // The meal being named for saving, its name and any error.
   const [naming, setNaming] = useState(null)
   const [mealLabel, setMealLabel] = useState('')
   const [nameError, setNameError] = useState('')

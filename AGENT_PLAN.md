@@ -4,15 +4,9 @@ Rules and commands are in `CLAUDE.md`. Findings are numbered in `AGENT_NOTES.md`
 feature ideas are lettered there ("group B"). Finished tasks were removed on 2026-12-11; the
 history is in git, pull requests and release tags.
 
-## 0. Goals (from the user)
-
-1. Smooth, intuitive experience: clear next steps, real buttons, no dead ends, helpful empty/loading/error states.
-2. Proper security: headers, abuse limits, safe sessions, privacy of health data, dependency hygiene.
-3. Responsive and reactive: works 320 px to desktop, feels instant (optimistic updates, skeletons, offline tolerance), stays fresh across tabs/devices.
-
 ## 1. Protected core features (must never regress)
 
-These work today (verified by tests and by driving the UI). Every PR must leave them working. The "smoke test" in section 3 checks them.
+Every PR must leave these working. Rules and checks are in `CLAUDE.md`.
 
 | Core feature | How it is protected today | Do not change without |
 | --- | --- | --- |
@@ -24,30 +18,10 @@ These work today (verified by tests and by driving the UI). Every PR must leave 
 | Campus dining sources for 27 schools, 5-minute cache, stale fallback | `npm run test:dining` + fixtures | Adding/adjusting fixtures per school; never fetch live sites in unit tests |
 | Planner: eligibility is conservative (positive labels required for vegan, halal, kosher, allergen-free) | `shared/planner.test.js` | Never relax `planningEligibility.js` rules; add tests when touching |
 | Schedule add/edit/delete, overlap warnings | `schedule.test.js` | - |
-| Theme (light/dark/system) applied before paint | inline script in `client/index.html` | Moving it only together with CSP work (task S2) and a test that there is no flash |
+| Theme (light/dark/system) applied before paint | inline script in `client/index.html` | A test that there is no flash |
 | Calorie floor (1200/1500 kcal) and no extreme goals in `shared/requirements.js` | requirements tests | Never lower floors; add tests for any new goal logic; minors rules (issue 57) |
-| Resilience: corrupt localStorage never blanks a page; triple-click Add saves one entry; `?meal=`/odd URLs cause no errors or redirects (all verified in round 5) | `extra.mjs corrupt | double`, tests | Re-running those checks after touching storage, providers or routing |
+| Resilience: corrupt localStorage never blanks a page; triple-click Add saves one entry; odd URLs cause no errors | e2e tests | Re-running them after touching storage, providers or routing |
 | Public dining and common-food search work without MongoDB | server tests | Keeping those routes independent of `authStore.ready()` |
-
-## 2. Rules of engagement for the agent
-
-- **Branch flow (owner, 2026-12-06):** agent work goes on `agent/*` branches (one commit per task) and reaches `dev` by pull request. `dev` is for testing; releases go `dev` -> **`main`, the branch the live site (Netlify) and API (Render) deploy from** (owner, 2026-12-11; `web-server` is no longer used). Never commit directly to `main` or `dev`. Do not push, merge, or change Render/Netlify settings or env vars unless the user says so in this conversation.
-- **Never delete or rewrite existing user data formats.** Add fields, do not rename keys. If a change needs a migration, write it, test it with old fixtures, and keep reading the old format for at least two releases.
-- **No changes outside the task's listed files** unless the PR explains why. Do not reformat unrelated files (the format check is strict; run `npx prettier --write <only your files>`).
-- **Tests first for logic changes** (write the failing test, then the fix). UI changes need the visual check in section 3.
-- **Do not hit the live site with anything but single read-only GETs.** Use the local API (`PORT=5000 node server/src/server.js`) and `npx vite preview --port 4173` (proxies `/api`). Do not create accounts on production.
-- **Ask the user before:** adding paid services or secrets (email provider, Sentry, CAPTCHA), data-model changes that need migrating accounts, enabling a CSP in enforcing mode, changing copy about health/safety, deleting branches.
-- Keep each PR description in this format: _What changed / Why (issue numbers) / How verified (commands + smoke test result) / Risk and rollback_.
-- Rollback = `git revert <merge commit>`. Keep every change revertible on its own; ship risky changes behind a small flag (a constant in `client/src/utils/constants.js` or an env var) when feasible.
-- When a task is done, remove its row from section 4 (mark a partly done one **(part)**). Add any new issue you find to `AGENT_NOTES.md` with a number.
-
-## 3. Verification checklist (every PR)
-
-- `npm run lint`, `npm run format:check`, `npm test`.
-- Browser tests for what you touched (`npx playwright test <file> -g "<name>"`), then the
-  whole Chrome suite once before opening the PR. CI adds Firefox and WebKit.
-- UI changes: look at screenshots at 390 px and 1280 px, in light and dark.
-- Say in the PR what was and was not run; never claim a check that did not run.
 
 ## 4. Task list (ordered; do not start a task before its dependencies are done)
 
@@ -62,13 +36,6 @@ Open tasks only; **(part)** means partly done. Risk: **L** low (copy/CSS/config)
 | S18 (part) | Real `robots.txt`, `/.well-known/security.txt` (owner: contact), 404 status for missing assets/dotfiles ✓, noindex not-found page ✓ | 67 | `client/public/`, `_redirects`, `PlaceholderPage.jsx` | - | L | `curl -I` shows 404 for `/.env` and `/assets/missing.js` |
 | S19 (part) | (Optional) secret header injected by Netlify and required by Express for non-GET (owner); trim root JSON ✓ | 68 | `netlify.toml`/`_redirects`, `app.js` | S3 | M (misconfig breaks writes; stage carefully, ask the user) | Direct calls to Render without the header get 403 for writes; site works |
 | S20 (part) | Repo/deploy hygiene (user actions + docs): deploy only after CI passes, 2FA, `CODEOWNERS`, pre-push hook, gitleaks in CI, SHA-pinned Actions, `npm ci --ignore-scripts` ✓ (CI) | 69,39 | `.github/`, hooks, docs | C2 | L | CI includes gitleaks; docs list settings the user must toggle |
-
-### Phase R: Reliability and cold-start UX (about 3-4 days; can interleave with S)
-
-| ID | Task | Issues | Files | Depends | Risk | Done when |
-| --- | --- | --- | --- | --- | --- | --- |
-| R1 | Render the app shell and public pages immediately; show a small "checking account" chip instead of the full-screen gate | 24 | `App.jsx`, `AuthProvider.jsx` | S5 | M | Guest pages usable while `/auth/me` is slow (simulate 8 s delay in a test) |
-| R2 | Keep last-known user as a hint while the check is unresolved; block saves with a banner if the session is unknown; never write to guest keys for a signed-in user | 25 | `AuthProvider.jsx`, providers | R1 | H (data safety; careful tests) | Test: failed first check then success keeps the account's data visible and writes to the right key |
 
 ### Phase Q: Quality, compliance and operations (round 5 findings; Q1-Q3 are core stability, do them early)
 
@@ -92,10 +59,9 @@ See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs
 
 ## 5. Open decisions for the owner
 
-1. Render plan: stay on the free instance (cold starts) or pay for always-on.
-2. Email provider and sender domain for password reset and verification (S14): "decide later".
-3. Who checks each new school's data terms (Q9; robots.txt checks are in `docs/DATA_SOURCES.md`).
-4. Paperpillar-derived design: confirm the template licence allows public use before launch.
+1. Email provider and sender domain for password reset and verification (S14): "decide later".
+2. Who checks each new school's data terms (Q9; robots.txt checks are in `docs/DATA_SOURCES.md`).
+3. Paperpillar-derived design: confirm the template licence allows public use before launch.
 
 ## 5b. Owner to-do list (kept up to date by the agent; nothing here is started without the owner)
 
@@ -127,16 +93,16 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 
 **Hosting and account settings (only the owner can change these)**
 
-- Render: free instance (cold starts) or paid always-on (decision 1). Render auto-deploy only after CI passes (S20).
+- Render auto-deploy only after CI passes (S20). Cold starts: `keep-awake.yml` pings the API every 10 minutes (free; about 744 of Render's 750 free hours a month, so it fits only if this is the account's only free service).
 - Render origin bypass (S19, issue 68): agree a secret header for Netlify to add and Express to require on writes; the agent writes the code, the owner sets the env var on both hosts.
 - Writes from deploy previews and `vite preview` (issue 91): allow-list extra origins in the Render env, or accept it.
 - GitHub: 2FA for collaborators; GitHub Pro or a public repo for branch protection and secret scanning (issue 69).
-- Uptime monitor on `/api/status`, error tracking and an Anthropic spend limit (Q14).
+- Error tracking and an Anthropic spend limit (Q14).
 - Optional: Render build command `npm ci --ignore-scripts` (CI already installs this way and passes; S20).
 
 **Security choices**
 
-- Email provider and sender domain for verification and password reset (decision 2; S14, issues 32, 60).
+- Email provider and sender domain for verification and password reset (decision 1; S14, issues 32, 60).
 
 **Wording to approve (Phase H and legal)**
 
@@ -144,11 +110,11 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 - "Recommended for you" shelf and desserts-last ordering on the dining page (H3, issue 56).
 - Legal pages, licence and attributions (Q8, issue 81), in-product help and feedback (Q15, issue 88).
 - `security.txt` contact address (S18, issue 67).
-- Confirm the Paperpillar template licence (decision 4).
+- Confirm the Paperpillar template licence (decision 3).
 
 **Data and features**
 
-- Which schools next and who checks each school's data terms (decision 3, Q9).
+- Which schools next and who checks each school's data terms (decision 2, Q9).
 
 **Housekeeping**
 

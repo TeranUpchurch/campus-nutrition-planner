@@ -3,7 +3,7 @@ import { logDayFromParam } from './logDay.js'
 import { formatNumber } from '../../../shared/locale.js'
 
 /**
- * State of the Log Food page (plan task U11): which date, meal and food source
+ * State of the Log Food page: which date, meal and food source
  * are chosen, the form errors, the status message, the last change that can be
  * undone, and whether an entry is being edited or a recent food logged again.
  *
@@ -18,7 +18,7 @@ export function initialLogFoodState({ params, today, defaultMeal }) {
   const requestedMeal = params.get('meal')
   const requestedSource = params.get('source')
   return {
-    // A link can choose a past day (?date=2026-12-05, plan task M1); otherwise today.
+    // A link can choose a past day (?date=2026-12-05); otherwise today.
     date: logDayFromParam(params.get('date'), today),
     // A link can choose the meal (?meal=lunch); otherwise it comes from the time of day.
     meal: MEALS.some((item) => item.id === requestedMeal) ? requestedMeal : defaultMeal,
@@ -68,7 +68,7 @@ export function logFoodReducer(state, action) {
             ? `${formatNumber(action.ids.length)} food copied to ${action.day}.`
             : `${formatNumber(action.ids.length)} foods copied to ${action.day}.`,
       }
-    // Saved meals and favorites (plan task M7).
+    // Saved meals and favorites.
     case 'savedLogged':
       return {
         ...state,

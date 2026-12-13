@@ -1,4 +1,4 @@
-// The day being logged or reviewed on Log Food and the Dashboard (plan tasks M1, M3, M4). Pure and clock-free: callers
+// The day being logged or reviewed on Log Food and the Dashboard. Pure and clock-free: callers
 // pass `today` (the campus date), so it runs under plain `node --test`.
 // Relative imports for the same reason.
 import { validLogDate } from '../../../shared/foodLog.js'

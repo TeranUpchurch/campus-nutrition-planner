@@ -48,7 +48,7 @@ app.use(express.json({ limit: '16kb' }))
 
 // --- Routes ----------------------------------------------------------------
 // The Render origin is public (AGENT_NOTES issue 68), so the root says only that
-// the API is up; it no longer lists endpoints for scanners (plan task S19).
+// the API is up; it no longer lists endpoints for scanners.
 app.get('/', (req, res) => {
   res.json({ message: 'API is running.' })
 })

@@ -24,7 +24,7 @@ function DiningFoodCard({ item: preview, location, logTo }) {
   ].filter(Boolean)
   return (
     <article className="dining-food">
-      {/* Compact card (plan task H3): name and the Log button share the top row. */}
+      {/* Compact card: name and the Log button share the top row. */}
       <div className="dining-food__heading">
         <div className="dining-food__title">
           <h5>{item.name}</h5>

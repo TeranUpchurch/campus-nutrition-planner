@@ -12,7 +12,7 @@ function readStored(storageKey) {
   }
 }
 
-/** Daily notes for the account or guest (plan task M9). */
+/** Daily notes for the account or guest. */
 export function useNotes() {
   const { user } = useAuth()
   const storageKey = accountStorageKey(NOTES_STORAGE_KEY, user?.id)

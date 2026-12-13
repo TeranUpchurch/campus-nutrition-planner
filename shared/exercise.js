@@ -1,4 +1,4 @@
-// Exercise log (plan task M11). Approved by the owner on 2026-12-08: a new
+// Exercise log. Approved by the owner on 2026-12-08: a new
 // per-account key holding [{ id, date, name, minutes, calories, estimated }].
 // Calories burned are shown for information only and never added to the
 // day's calorie target (owner's choice; avoids "earning" food).

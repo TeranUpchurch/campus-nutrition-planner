@@ -21,7 +21,7 @@ const authStore = {
   findUserByEmail: (email) => User.findOne({ email }).select('+passwordHash'),
   createSession: (data) => Session.create(data),
   deleteSession: (tokenHash) => Session.deleteOne({ tokenHash }),
-  // Account session controls (plan task S7).
+  // Account session controls.
   findUserById: (id) => User.findById(id).select('+passwordHash'),
   updatePasswordHash: (id, passwordHash) => User.updateOne({ _id: id }, { $set: { passwordHash } }),
   /** Ends every session of the user, except the one with `keepTokenHash` if given. */

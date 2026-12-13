@@ -12,7 +12,7 @@ export default function MenuFilters({
 }) {
   return (
     <div className="dining__filters">
-      {/* One tap per meal instead of a dropdown (plan task H3). */}
+      {/* One tap per meal instead of a dropdown. */}
       <div className="dining__field dining__meal-tabs-field">
         <span id="dining-meal-label" className="dining__label">
           Meal period

@@ -9,7 +9,7 @@ import './InfoPage.css'
 const PRIVACY_EFFECTIVE = 'December 9, 2026'
 
 /**
- * Privacy (plan task Q8), from the owner-approved docs/PRIVACY_DRAFT.md.
+ * Privacy, from the owner-approved docs/PRIVACY_DRAFT.md.
  * The sync section appears only while the server has sync switched on.
  */
 export default function Privacy() {

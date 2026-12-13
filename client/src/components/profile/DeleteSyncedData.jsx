@@ -2,7 +2,7 @@ import { useState } from 'react'
 import useSync from '@/hooks/useSync'
 
 /**
- * "Delete my synced data" (plan task D4), last in Profile → Account: the one
+ * "Delete my synced data", last in Profile → Account: the one
  * destructive choice comes after the everyday ones (docs/UX_PLAN.md, U16).
  */
 export default function DeleteSyncedData() {

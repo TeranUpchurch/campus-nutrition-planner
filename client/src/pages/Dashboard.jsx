@@ -28,7 +28,7 @@ function Dashboard() {
   const { profile } = useProfile()
   const { entries, storageWarning } = useFoodLog()
   const { today } = useOutletContext()
-  // Any past day can be reviewed (plan task M3). The day lives in the address
+  // Any past day can be reviewed. The day lives in the address
   // (`/?date=2026-12-05`), replaced rather than pushed; today is the default.
   const [params, setParams] = useSearchParams()
   const paramDate = params.get('date')
@@ -50,7 +50,7 @@ function Dashboard() {
   const foodCounts = useMemo(() => foodCountsByDay(entries), [entries])
   const { items: activities } = useExercise()
   const activity = exerciseTotals(activities, date)
-  // Shown for today only; never anything about a run that ended (plan task M12).
+  // Shown for today only; never anything about a run that ended.
   const logging = useMemo(() => loggingMessage(entries, today), [entries, today])
   const day = shortDayName(date, today)
   const dayEntries = useMemo(() => entriesForDate(entries, date), [entries, date])

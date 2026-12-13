@@ -90,7 +90,7 @@ async function answerMessages(request, response) {
   // Sampling parameters are rejected on this API version; the planner must not send them.
   if (!request.headers['anthropic-version'] || 'temperature' in body || 'top_p' in body)
     return reply(response, 400, { type: 'error', error: { type: 'invalid_request_error' } })
-  // AI food logging (plan task M14): known foods from the description, or none.
+  // AI food logging: known foods from the description, or none.
   if (body.output_config?.format?.schema?.properties?.foods) {
     const text = String(body.messages[0].content).toLowerCase()
     const foods = [

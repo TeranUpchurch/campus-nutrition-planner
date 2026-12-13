@@ -11,7 +11,7 @@ import api from '@/services/api'
 const EMPTY = { currentPassword: '', newPassword: '', confirmPassword: '' }
 
 /**
- * Account controls on Profile for signed-in students (plan task S7): change
+ * Account controls on Profile for signed-in students: change
  * the password (other devices are signed out) and sign out everywhere.
  */
 export default function AccountSettings() {

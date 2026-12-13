@@ -33,7 +33,7 @@ function storedSchool() {
 }
 
 /**
- * First-visit setup on the Dashboard (plan task H5): pick a school for instant
+ * First-visit setup on the Dashboard: pick a school for instant
  * menus and plans, then an optional short profile with a live preview of the
  * targets. Shown until both are done; "Not now" hides it for this visit only
  * (no new stored setting).

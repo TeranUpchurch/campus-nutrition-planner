@@ -17,7 +17,7 @@ export default function DataExport() {
     try {
       const exportedAt = new Date().toISOString()
       const data = buildDataExport(localStorage, user?.id, exportedAt)
-      // With device sync, the account's server copy is included too (plan task D4).
+      // With device sync, the account's server copy is included too.
       if (syncOn) {
         try {
           data.serverCopy = await fetchServerCopy()

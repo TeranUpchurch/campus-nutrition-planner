@@ -2,7 +2,7 @@ import { ACTIVITY_LEVELS, TRAINING_OPTIONS, goalOptionsFor, isMinor } from '@sha
 
 /** Activity level, training and weight goal. `set(key)` returns a change handler for that field. */
 export default function LifestyleFields({ form, set }) {
-  // No weight-loss target under 18 (plan task H8); an older "lose" choice shows,
+  // No weight-loss target under 18; an older "lose" choice shows,
   // and is saved, as "maintain".
   const minor = isMinor(form.age)
   const goal = minor && form.goal === 'lose' ? 'maintain' : form.goal

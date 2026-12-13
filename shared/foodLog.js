@@ -259,7 +259,7 @@ export function entriesForDate(entries, date) {
 
 /**
  * The same food whatever the day, meal or servings: used to list recent foods once
- * and to tell whether a food is starred (plan task M7).
+ * and to tell whether a food is starred.
  */
 export function foodIdentity(entry) {
   return JSON.stringify([
@@ -299,7 +299,7 @@ export function repeatFoodEntry(entry, date, meal) {
 export const QUICK_ADD_MAX_CALORIES = 10000
 
 /**
- * A quick add (plan task M5): calories, and macros if known, with no food to look
+ * A quick add: calories, and macros if known, with no food to look
  * up. It is an ordinary manual entry of one serving, so it needs no new format;
  * `name` and `serving` come from the caller's text catalog.
  */
@@ -329,7 +329,7 @@ export function quickAddEntry(values, { date, meal, today, name, serving }) {
 
 /**
  * New entries copying one day's foods (or one meal's) to another day, with the
- * same foods, meals, servings and nutrition (plan task M2). The copies have no
+ * same foods, meals, servings and nutrition. The copies have no
  * ID, so saving gives them new ones and the originals stay as they are.
  */
 export function copyFoodEntries(entries, fromDate, toDate, meal) {

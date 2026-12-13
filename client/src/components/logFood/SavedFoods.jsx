@@ -4,7 +4,7 @@ import { savedItemCalories } from '@shared/savedFoods'
 import { formatNumber } from '@shared/locale'
 
 /**
- * Saved meals and starred foods (plan task M7), shown above recent foods once
+ * Saved meals and starred foods, shown above recent foods once
  * there are any. "Log to <meal>" adds every food to the day and meal chosen
  * above in one tap, with Undo in the toast.
  */

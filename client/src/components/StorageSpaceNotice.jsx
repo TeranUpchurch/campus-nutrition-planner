@@ -3,7 +3,7 @@ import { STORAGE_FREED_EVENT } from '@/data/storageSpace'
 import { useToast } from '@/hooks/useToast'
 import { formatNumber } from '@shared/locale'
 
-/** Says so when old meal plans were cleared to make room in a full browser (plan task D5). */
+/** Says so when old meal plans were cleared to make room in a full browser. */
 export default function StorageSpaceNotice() {
   const { showToast } = useToast()
   useEffect(() => {

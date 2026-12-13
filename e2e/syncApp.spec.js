@@ -1,4 +1,4 @@
-// Device sync in the app (plan task D3): two browsers signed in to one account,
+// Device sync in the app: two browsers signed in to one account,
 // against the real API and a throwaway MongoDB with sync turned on.
 import { test, expect } from './fixtures.js'
 

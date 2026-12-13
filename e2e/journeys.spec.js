@@ -349,7 +349,7 @@ test.describe('Header', () => {
     await page.goto('/log')
     const actions = page.locator('.app__header-actions')
     await expect(actions).toBeVisible()
-    // One row of 44-46 px buttons (two rows measured about 100 px before plan task H9).
+    // One row of 44-46 px buttons (two rows measured about 100 px before).
     expect((await actions.boundingBox()).height).toBeLessThan(60)
     await page.getByRole('combobox', { name: 'Color theme' }).selectOption('dark')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

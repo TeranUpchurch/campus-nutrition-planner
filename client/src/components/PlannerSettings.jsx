@@ -7,7 +7,7 @@ export default function PlannerSettings({ planner }) {
       <div className="planner__settings-main">
         {/* Guests can't use AI, so one link instead of a disabled box and its
           notice (docs/UX_PLAN.md, U10). Signed in, the notice stays next to the
-          choice: it says what the AI receives (plan task S9). */}
+          choice: it says what the AI receives. */}
         {planner.user ? (
           <>
             <label className="planner__ai">

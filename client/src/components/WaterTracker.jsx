@@ -6,7 +6,7 @@ import { formatNumber } from '@shared/locale'
 import './WaterTracker.css'
 
 /**
- * Cups of water on the day shown (plan task M8), on the Dashboard and Log Food.
+ * Cups of water on the day shown, on the Dashboard and Log Food.
  * Minus is the undo. No goal is shown: goal wording waits for the owner (Phase H).
  */
 export default function WaterTracker({ date, today, id = 'water', className = '' }) {

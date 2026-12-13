@@ -59,7 +59,7 @@ function FoodLogger({ params, setSearchParams }) {
   const changeDate = (next) => dispatch({ type: 'date', date: next })
   const today = campusToday()
   // The day lives in the address (`?date=`), replaced rather than pushed, so a
-  // reload or a shared link keeps it and Back still leaves the page (plan task M1).
+  // reload or a shared link keeps it and Back still leaves the page.
   // Today is the default and is left out of the address.
   const paramDate = params.get('date')
   useEffect(() => {
@@ -99,7 +99,7 @@ function FoodLogger({ params, setSearchParams }) {
       )
   }
   const dayEntries = entriesForDate(entries, date)
-  // The day before, for "Copy from yesterday" on its empty meals (plan task M2).
+  // The day before, for "Copy from yesterday" on its empty meals.
   const previousEntries = isLoggableDay(date, today)
     ? entriesForDate(entries, shiftDay(date, -1))
     : []
@@ -114,9 +114,9 @@ function FoodLogger({ params, setSearchParams }) {
   // Copies already made from this page, so a second tap cannot copy a meal twice
   // (like the triple-click check on Add). Undo makes a copy possible again.
   const [copied, setCopied] = useState(() => new Set())
-  // A packaged food found by barcode, shown in the manual form to check (plan task M13).
+  // A packaged food found by barcode, shown in the manual form to check.
   const [prefill, setPrefill] = useState(null)
-  // Copy a meal or a whole day (plan task M2): new entries, with Undo in the toast.
+  // Copy a meal or a whole day: new entries, with Undo in the toast.
   const copyFoods = (fromDate, toDate, meal) => {
     const key = `${fromDate}>${toDate}>${meal ?? 'day'}`
     if (copied.has(key) || copied.has(`${fromDate}>${toDate}>day`)) return
@@ -140,7 +140,7 @@ function FoodLogger({ params, setSearchParams }) {
     })
   }
   // Runs against the current log, so changes made since are kept.
-  // Saved meals and favorites (plan task M7).
+  // Saved meals and favorites.
   const saved = useSavedFoods()
   const logSaved = (item) => {
     const added = meal && saveEntries(savedItemDrafts(item, date, meal))
@@ -208,7 +208,7 @@ function FoodLogger({ params, setSearchParams }) {
   })
   const { showToast, dismissToast } = useToast()
   // Each change gets a new message and Undo, shown as a toast so it is in view
-  // wherever the change was made (plan task U9). A cleared message closes it.
+  // wherever the change was made. A cleared message closes it.
   useEffect(() => {
     if (!message) return dismissToast()
     showToast({
@@ -226,7 +226,7 @@ function FoodLogger({ params, setSearchParams }) {
     focusEditor()
     requestAnimationFrame(() => document.getElementById('food-servings')?.focus())
   }
-  // One tap from Recent foods (plan task H6): the same servings, to the meal and
+  // One tap from Recent foods: the same servings, to the meal and
   // date chosen above. Anything that would not save as-is opens the review instead.
   const quickLog = (entry) => {
     const draft = repeatFoodEntry(entry, date, meal)

@@ -1,8 +1,7 @@
 /**
- * The one place that decides how dates and numbers are shown (plan task Q16,
- * AGENT_NOTES issue 89). All app text is English for now, so display formatting
- * uses a fixed English locale to match it; when translations arrive, choose the
- * locale here (for example from navigator.languages) and every screen follows.
+ * The one place that decides how dates and numbers are shown (AGENT_NOTES
+ * issue 89). The app is in English, so numbers and dates use a fixed English
+ * locale to match the text.
  *
  * Code that reads date *parts* (campus "today", minutes since midnight) must keep
  * its own fixed locale: it parses the output, it does not display it.

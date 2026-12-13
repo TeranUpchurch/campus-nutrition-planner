@@ -364,7 +364,7 @@
   flex-wrap: wrap;
   align-items: center;
 }
-/* Quick add (plan task M5): a compact box above the full manual form. */
+/* Quick add: a compact box above the full manual form. */
 .log-food__quick-add {
   display: grid;
   gap: 12px;
@@ -542,7 +542,7 @@
   color: var(--muted);
   font-size: var(--text-xs);
 }
-/* Barcode lookup (plan task M13). */
+/* Barcode lookup. */
 .log-food__barcode {
   display: grid;
   gap: 10px;
@@ -587,7 +587,7 @@
 .log-food__barcode-credit a {
   color: var(--accent);
 }
-/* AI estimate from a description (plan task M14). */
+/* AI estimate from a description. */
 .log-food__ai {
   display: grid;
   gap: 10px;
@@ -649,7 +649,7 @@
 .log-food__ai-list button {
   flex: none;
 }
-/* Activity (plan task M11). */
+/* Activity. */
 .log-food__exercise {
   display: grid;
   gap: 12px;
@@ -725,7 +725,7 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
-/* Daily notes (plan task M9). */
+/* Daily notes. */
 .log-food__note {
   display: grid;
   gap: 8px;
@@ -744,7 +744,7 @@
   font-size: 0.75rem;
   color: var(--muted);
 }
-/* Saved meals and favorites (plan task M7). */
+/* Saved meals and favorites. */
 .log-food__meal-tools {
   display: flex;
   flex-wrap: wrap;
@@ -793,7 +793,7 @@
   flex: none;
   color: var(--accent);
 }
-/* Copy a meal or a day (plan task M2): quiet text buttons, 44 px tall. */
+/* Copy a meal or a day: quiet text buttons, 44 px tall. */
 .log-food__copy {
   display: inline-flex;
   align-items: center;

@@ -5,7 +5,7 @@ import './GuestImportCard.css'
 
 /**
  * Asks once whether entries saved in this browser before signing in should be
- * added to the account (plan task D4). Nothing is added without "Add them".
+ * added to the account. Nothing is added without "Add them".
  */
 export default function GuestImportCard() {
   const { enabled, guestCount, answerGuestCard } = useSync()

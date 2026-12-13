@@ -16,7 +16,7 @@ function readStored(storageKey) {
   }
 }
 
-/** The weight log for the account or guest (plan task M10). */
+/** The weight log for the account or guest. */
 export function useWeight() {
   const { user } = useAuth()
   const storageKey = accountStorageKey(WEIGHT_STORAGE_KEY, user?.id)

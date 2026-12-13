@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-/** `{ showToast, dismissToast }` from ToastProvider (plan task U9). */
+/** `{ showToast, dismissToast }` from ToastProvider. */
 export const ToastContext = createContext(null)
 
 /** How long a toast stays when the pointer and keyboard focus are elsewhere. */

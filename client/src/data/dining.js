@@ -59,7 +59,7 @@ export function selectedDiningSchool() {
 /**
  * The zone that decides "today" for logging and the header date: the saved
  * school's, or this device's before any school is chosen (AGENT_NOTES issue 85,
- * plan task Q12). Before, guests always got Pacific time, so an East-coast
+ *). Before, guests always got Pacific time, so an East-coast
  * student logging after 9 pm got yesterday's date.
  */
 export function todayTimezoneFor(storedSchoolId, deviceZone) {

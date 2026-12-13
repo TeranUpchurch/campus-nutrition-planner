@@ -5,7 +5,7 @@ import { FieldError } from './fields'
 import { formatNumber } from '@shared/locale'
 
 /**
- * A private note for the day shown (plan task M9), such as "felt hungry after
+ * A private note for the day shown, such as "felt hungry after
  * lunch". Saved when the box is left or with Save, so switching days keeps it.
  * Notes stay in this browser and are never sent anywhere.
  */

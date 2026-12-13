@@ -26,7 +26,7 @@ function sinceText(iso, now = Date.now()) {
 }
 
 /**
- * Device sync state in Profile → Account (plan task D3): when it last synced,
+ * Device sync state in Profile → Account: when it last synced,
  * why it is paused, and "Sync now". Saving never waits on sync.
  */
 export default function SyncStatus() {

@@ -24,7 +24,7 @@ const EMPTY = { activity: ACTIVITIES[0].id, name: '', minutes: '', calories: '' 
 const whole = (text) => (String(text).trim() === '' ? null : Number(text))
 
 /**
- * Activity for the day shown (plan task M11). Calories burned are shown for
+ * Activity for the day shown. Calories burned are shown for
  * information only and are never added to the day's calorie target (the
  * owner's choice on 2026-12-08), so there is no "earn your food" framing.
  */

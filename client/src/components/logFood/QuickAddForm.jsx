@@ -5,7 +5,7 @@ import { FieldError } from './fields'
 const EMPTY = { calories: '', protein: '', carbs: '', fat: '' }
 
 /**
- * Quick add (plan task M5): log calories, and macros if known, without naming a
+ * Quick add: log calories, and macros if known, without naming a
  * food, like MyFitnessPal's Quick Add. Saved as an ordinary manual entry called
  * "Quick add", so it can be edited or removed like any other.
  */

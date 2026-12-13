@@ -15,13 +15,13 @@ export const ROUTES = {
   LOG: '/log',
   SCHEDULE: '/schedule',
   PROFILE: '/profile',
-  // The nutrition report (plan task M6); linked from the Dashboard, not the menu.
+  // The nutrition report; linked from the Dashboard, not the menu.
   TRENDS: '/trends',
   WEIGHT: '/weight',
-  // About and Help (plan tasks Q8, Q15), linked from the footer.
+  // About and Help, linked from the footer.
   ABOUT: '/about',
   HELP: '/help',
-  // Privacy (plan task Q8), linked from the footer and sign-up.
+  // Privacy, linked from the footer and sign-up.
   PRIVACY: '/privacy',
   LOGIN: '/login',
   SIGNUP: '/signup',
@@ -78,7 +78,7 @@ export const PAGE_INFO = {
 
 /**
  * The real route for a mistyped-case path such as `/PROFILE` or `/Log/`, or
- * null when there is none (AGENT_NOTES issue 85, plan task Q12).
+ * null when there is none (AGENT_NOTES issue 85).
  */
 export function canonicalRoute(pathname) {
   const lower = pathname.toLowerCase().replace(/\/+$/, '') || '/'

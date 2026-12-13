@@ -31,7 +31,7 @@
   background: var(--surface);
   color: var(--text-heading);
 }
-/* Phones and tablets (AGENT_NOTES issue 54, plan task H9): an icon-sized button instead of a
+/* Phones and tablets (AGENT_NOTES issue 54): an icon-sized button instead of a
    labelled pill, so the header actions fit on one row. The native select stays on
    top, invisible, so a tap still opens the system picker and screen readers still
    hear "Color theme" and the current choice; the icon shows the current theme. */

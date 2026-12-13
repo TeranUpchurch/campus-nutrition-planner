@@ -6,7 +6,7 @@ import './WeightChart.css'
 const toUnit = (kg, unit) => Number(displayWeight(kg, unit).replace(/,/g, ''))
 
 /**
- * Weights as dots and their smoothed trend as a line (plan task M10). Neutral
+ * Weights as dots and their smoothed trend as a line. Neutral
  * on purpose: one accent colour, no colour for up or down, no goal line. Two
  * series, so a legend names them. Hovering or tapping a day shows its numbers;
  * the table below the chart has the same numbers for screen readers.

@@ -15,7 +15,7 @@ function readStored(storageKey) {
   }
 }
 
-/** The activity log for the account or guest (plan task M11). */
+/** The activity log for the account or guest. */
 export function useExercise() {
   const { user } = useAuth()
   const storageKey = accountStorageKey(EXERCISE_STORAGE_KEY, user?.id)

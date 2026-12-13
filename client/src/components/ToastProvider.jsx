@@ -7,7 +7,7 @@ let nextId = 1
 
 /**
  * One short message at a time, pinned to the bottom of the screen, with an
- * optional action such as Undo (plan task U9). It stays in view wherever the
+ * optional action such as Undo. It stays in view wherever the
  * page is scrolled, which an inline message at the top of a long page does not.
  *
  * - The message element is always in the page and is a polite live region, so

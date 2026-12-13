@@ -3,7 +3,7 @@ import { servingText } from '@shared/foodLog'
 import StarToggle from './StarToggle'
 
 /**
- * Foods logged before (plan task H6). "Log to <meal>" saves the same servings to
+ * Foods logged before. "Log to <meal>" saves the same servings to
  * the meal and date chosen above in one tap, with Undo; "Change" opens the review
  * form first. Without a chosen meal, the one-tap button opens the review instead.
  */

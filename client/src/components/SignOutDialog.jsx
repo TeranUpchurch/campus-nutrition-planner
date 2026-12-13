@@ -7,7 +7,7 @@ import { ROUTES } from '@/utils/navigation'
 
 /**
  * Sign out, asking each time whether to also remove this account's entries
- * from the browser (plan task S17, for shared computers). Nothing is removed
+ * from the browser (for shared computers). Nothing is removed
  * unless the box is ticked and the sign-out succeeded.
  */
 export default function SignOutDialog({ open, onClose }) {

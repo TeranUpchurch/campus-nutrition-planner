@@ -29,7 +29,7 @@ import { formatNumber } from '@shared/locale'
 import './Trends.css'
 
 /**
- * The nutrition report (plan task M6): averages over the last 7 or 30 days, a
+ * The nutrition report: averages over the last 7 or 30 days, a
  * chart of calories per day, and every nutrient's average against its target.
  * Only days with food logged count; nothing here judges a day, it only sums.
  */
@@ -44,7 +44,7 @@ export default function Trends() {
     [entries, today, range],
   )
   const { loggedDays, averages, knownDays } = useMemo(() => averageDays(days), [days])
-  // Water and activity over the same range (no goals: plan tasks M8, M11).
+  // Water and activity over the same range (no goals:).
   const { days: waterDays } = useWater()
   const { items: activities } = useExercise()
   const rangeDates = days.map((day) => day.date)

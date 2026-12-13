@@ -37,7 +37,7 @@ Totals: 63 fixed (plus 98 and 99, found and fixed), 1 verified OK, 10 partly fix
 | 21 | Bottom tab bar is tight on small phones | Fixed | U6 |
 | 22 | Meal Plan page reports layout overflow | Fixed | U7 |
 | 23 | Form controls use different font sizes on mobile | Fixed | U7 |
-| 24 | Whole app is blocked behind the account check | Parked (owner: R1/R2 not now) | H5 (open), R1 (open) |
+| 24 | Whole app is blocked behind the account check | Mostly fixed: `keep-awake.yml` (option 1 of issue 100) keeps the API awake, so the check answers in under a second; the gate stays (owner: R1/R2 not now) | - |
 | 25 | A failed first account check makes signed-in data look gone | Parked (owner: R1/R2 not now) | R2 (open) |
 | 26 | Extra background requests on every window focus | Fixed | R3 |
 | 27 | Browser storage growth and multi-tab overwrites | Mostly fixed (D5 storage-full handling, export, sync); a tiny two-tab race is accepted | D1 (open), D3 (open), D5 (open) |
@@ -113,7 +113,7 @@ Totals: 63 fixed (plus 98 and 99, found and fixed), 1 verified OK, 10 partly fix
 | 97 | The favicon is still the Vite starter logo | Proposed: the app's leaf logo (`agent/q10-prerender-favicon`); owner to approve | - |
 | 98 | Meal Plan's "Official dining menu" link had no address | Fixed | - |
 | 99 | End-to-end tests needed paid or outside services; accounts and AI plans were untested | Fixed | - |
-| 100 | What R1 and R2 would change, measured before building them | Reference (owner decision: options in the issue) | R1, R2 |
+| 100 | What R1 and R2 would change, measured before building them | Reference; option 1 (keep the API awake) done 2026-12-13 | - |
 
 ## Issues, most important first
 

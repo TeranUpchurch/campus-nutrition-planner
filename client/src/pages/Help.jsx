@@ -4,7 +4,7 @@ import useSyncAvailable from '@/hooks/useSyncAvailable'
 import './InfoPage.css'
 
 /**
- * Help (plan task Q15): how targets are worked out and where the numbers come
+ * Help: how targets are worked out and where the numbers come
  * from. Long-form copy, written like a document.
  * Approved by the owner with H8 (2026-12-08); targets moved to current
  * sports-nutrition evidence at the owner's request (2026-12-11). Numbers

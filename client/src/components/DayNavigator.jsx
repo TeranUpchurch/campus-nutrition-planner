@@ -15,7 +15,7 @@ import './DayNavigator.css'
 
 /**
  * The day being shown, with arrows to step a day at a time, like the date bar in
- * MyFitnessPal's diary (plan tasks M1, M3), and the week around it (M4). The date
+ * MyFitnessPal's diary, and the week around it (M4). The date
  * field stays: its calendar button is the browser's own picker, which works the
  * same with a keyboard, a screen reader and on phones. Nothing goes past today;
  * a food log cannot be in the future.
@@ -104,7 +104,7 @@ export default function DayNavigator({
   )
 }
 
-/** The chosen day's Monday-Sunday week; a dot marks days with food (plan task M4). */
+/** The chosen day's Monday-Sunday week; a dot marks days with food. */
 function WeekStrip({ date, today, foodCounts, onChange }) {
   const listRef = useRef(null)
   // On the narrowest phones the week scrolls sideways: keep the chosen day in view

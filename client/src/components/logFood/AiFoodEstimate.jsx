@@ -9,7 +9,7 @@ import { formatNumber } from '@shared/locale'
 const TEXT_LIMIT = 300
 
 /**
- * Describe a meal and get AI estimates (plan task M14, text only, by the owner's
+ * Describe a meal and get AI estimates (text only, by the owner's
  * choice). Signed-in students only. Each estimate fills in the manual form to
  * check before it is logged, so nothing the AI says is saved unseen. The notice
  * says what is sent and to whom (S9); its wording waits for the owner's approval.

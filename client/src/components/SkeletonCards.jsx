@@ -1,7 +1,7 @@
 import './SkeletonCards.css'
 
 /**
- * Grey placeholder cards shaped like the content that is loading (plan task U9),
+ * Grey placeholder cards shaped like the content that is loading,
  * so the page does not jump when it arrives. Hidden from screen readers: the
  * loading message next to it says what is happening.
  */

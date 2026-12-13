@@ -1,6 +1,6 @@
 import AppIcon from '@/components/AppIcon'
 
-/** Star a food to keep it in Saved meals and favorites (plan task M7). */
+/** Star a food to keep it in Saved meals and favorites. */
 export default function StarToggle({ entry, starred, onToggle }) {
   return (
     <button

@@ -1,5 +1,5 @@
 /**
- * A random v4 UUID for new log entries and events (plan task Q11, issue 84).
+ * A random v4 UUID for new log entries and events (issue 84).
  * `crypto.randomUUID` only exists on HTTPS pages and in newer browsers (Safari
  * 15.4+); a page opened over plain HTTP on a phone, such as a LAN dev server, or
  * an older browser would otherwise fail to save anything.

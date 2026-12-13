@@ -1,4 +1,4 @@
-/* The nutrition report (plan task M6). */
+/* The nutrition report. */
 .trends {
   display: grid;
   gap: var(--page-gap);

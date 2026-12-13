@@ -1,4 +1,4 @@
-// Water tracking (plan task M8). Approved by the owner on 2026-12-07 as a new
+// Water tracking. Approved by the owner on 2026-12-07 as a new
 // storage key, per account like the food log: { "2026-12-07": 3, ... } in cups.
 // No daily goal: goal wording is health copy and waits for the owner (Phase H).
 import { validLogDate } from './foodLog.js'

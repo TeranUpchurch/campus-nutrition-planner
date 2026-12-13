@@ -58,7 +58,7 @@ export default function Auth({ mode }) {
     if (busy) return
     setError('')
     setFields({})
-    // The same easy-to-guess check the server makes (plan task S8), before sending.
+    // The same easy-to-guess check the server makes, before sending.
     const problem =
       signup && form.password.length >= 12
         ? passwordProblem(form.password, { email: form.email, name: form.name })
@@ -277,7 +277,7 @@ export default function Auth({ mode }) {
               {signup ? 'Sign in' : 'Create an account'}
             </Link>
           </p>
-          {/* An account is optional (plan task H1): everything works as a guest. */}
+          {/* An account is optional: everything works as a guest. */}
           <p className="auth__guest">
             <Link to={destination}>
               Continue without an account <AppIcon name="arrow" size={16} />
