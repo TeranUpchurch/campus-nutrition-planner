@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { useDiningFood } from '@/hooks/useDiningFood'
-import { foodPageUrl } from '@shared/foodLog'
+import { foodPageUrl, formatPublished } from '@shared/foodLog'
 
 // Calories sit under the name, like a menu line; the three macros follow in one
 // row (docs/REDESIGN_PLAN.md, phase D).
@@ -32,8 +32,8 @@ function DiningFoodCard({ item: preview, location, logTo, onLog }) {
   const nutrients = item.nutrition.filter((nutrient) => nutrient.id !== 'servingSize')
   const calories = nutrients.find((nutrient) => nutrient.id === 'calories')
   const subtitle = [
-    calories && `${calories.value} ${calories.unit || 'kcal'}`,
-    serving && `${serving.value} ${serving.unit} serving`,
+    calories && formatPublished(calories),
+    serving && `${formatPublished(serving)} serving`,
   ].filter(Boolean)
   return (
     <article className="dining-food">
@@ -85,7 +85,9 @@ function DiningFoodCard({ item: preview, location, logTo, onLog }) {
               <div key={meta.id}>
                 <dt>{meta.label}</dt>
                 <dd>
-                  {nutrient ? `${nutrient.value} ${nutrient.unit || meta.unit}` : 'Not listed'}
+                  {nutrient
+                    ? formatPublished({ ...nutrient, unit: nutrient.unit || meta.unit })
+                    : 'Not listed'}
                 </dd>
               </div>
             )
@@ -118,11 +120,7 @@ function DiningFoodCard({ item: preview, location, logTo, onLog }) {
           <h6>Ingredients</h6>
           <p>{item.ingredients || 'Ingredients not published for this item.'}</p>
           <h6>Published nutrition</h6>
-          {serving && (
-            <p>
-              Per {serving.value} {serving.unit} serving
-            </p>
-          )}
+          {serving && <p>Per {formatPublished(serving)} serving</p>}
           {nutrients.length > 0 ? (
             <table className="dining-food__nutrition">
               <caption className="dining__sr-only">Published nutrition for {item.name}</caption>
@@ -136,9 +134,7 @@ function DiningFoodCard({ item: preview, location, logTo, onLog }) {
                 {nutrients.map((nutrient) => (
                   <tr key={nutrient.id}>
                     <th scope="row">{nutrient.label}</th>
-                    <td>
-                      {nutrient.value} {nutrient.unit || (nutrient.id === 'calories' ? 'kcal' : '')}
-                    </td>
+                    <td>{formatPublished(nutrient)}</td>
                   </tr>
                 ))}
               </tbody>

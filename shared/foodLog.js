@@ -388,6 +388,18 @@ export function formatTotal(value, unit) {
 }
 
 /**
+ * One published nutrition line for display, rounded like the totals so a menu
+ * never shows "398.596 kcal". Anything that is not a plain number ("< 5") is
+ * shown as the school wrote it.
+ */
+export function formatPublished(nutrient) {
+  const unit = nutrient.unit || (nutrient.id === 'calories' ? 'kcal' : '')
+  const amount = exactNumber(nutrient.value)
+  const value = amount === null ? String(nutrient.value) : formatTotal(amount, unit)
+  return unit ? `${value} ${unit}` : value
+}
+
+/**
  * The log meal for a dining meal period: the planner's reading of its name
  * (brunch counts as lunch), or the time of day for names like "Grill".
  */

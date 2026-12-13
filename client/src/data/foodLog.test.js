@@ -7,6 +7,7 @@ import {
   foodFromCommon,
   foodFromDining,
   foodLogLink,
+  formatPublished,
   mealForPeriod,
   quickDiningEntry,
   normalizeFoodEntry,
@@ -288,4 +289,14 @@ test('one tap logs one serving of a dining food, unless a review is needed', () 
     quickDiningEntry(item, menu, dinner, station, { ...options, today: '2026-10-10' }),
     null,
   )
+})
+
+test('published amounts show like the totals: whole calories, sensible grams, text as written', () => {
+  assert.equal(formatPublished({ id: 'calories', value: '398.596', unit: '' }), '399 kcal')
+  assert.equal(formatPublished({ id: 'proteinContent', value: '35.874', unit: 'g' }), '35.9 g')
+  assert.equal(formatPublished({ id: 'fatContent', value: '0.5', unit: 'g' }), '0.5 g')
+  assert.equal(formatPublished({ id: 'sodiumContent', value: '650', unit: 'mg' }), '650 mg')
+  assert.equal(formatPublished({ id: 'ironContent', value: '< 5', unit: 'mg' }), '< 5 mg')
+  assert.equal(formatPublished({ id: 'servingSize', value: '4.6', unit: 'oz' }), '4.6 oz')
+  assert.equal(formatPublished({ id: 'calciumContent', value: '20', unit: '%' }), '20 %')
 })
