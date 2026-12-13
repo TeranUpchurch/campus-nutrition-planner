@@ -1,9 +1,6 @@
 .nutrient-row {
   padding: 12px 0;
 }
-.nutrition__row + .nutrition__row {
-  border-top: 1px solid var(--border-subtle);
-}
 .nutrient-row__top {
   display: flex;
   align-items: baseline;
