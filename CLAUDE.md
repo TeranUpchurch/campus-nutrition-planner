@@ -23,11 +23,13 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 
 ## Rules
 
-- Work on `agent/*` branches cut from the latest `dev`; reach `dev` by pull request.
+- Work on `agent/*` branches cut from the latest `main`; reach `main` by pull request.
   Do not stack a branch on another open PR unless it truly depends on it. Never commit
-  to `main` or `dev`.
-- The live site (Netlify) and API (Render) deploy from `main`. A release is a PR
-  `dev` -> `main` titled "Release <date>", then a tag `v<yyyy.mm.dd>`.
+  to `main`. `dev` is kept but unused.
+- The live site (Netlify) and API (Render) deploy from `main`, so every merged PR is a
+  release: tag the merge `v<yyyy.mm.dd>` (`.2`, `.3` for more that day). Each PR gets a
+  Netlify deploy preview; accounts and AI fail there (issue 91: the API accepts
+  writes only from the live site's origin), everything else works.
 - Push, merge, or change Netlify/Render settings only when the owner says so.
 - Never rename storage keys or data formats; add optional fields with defaults and make
   readers accept old data (users keep their data in their browsers).
@@ -64,5 +66,5 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 
 ## Keeping the docs short
 
-- Remove finished rows from AGENT_PLAN.md section 4; add a line to section 6 only for a release.
+- Remove finished rows from AGENT_PLAN.md section 4.
 - A fixed issue keeps its one-line row in the AGENT_NOTES.md status index; delete its long write-up.

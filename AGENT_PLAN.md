@@ -122,8 +122,8 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 
 ## 6. Release history
 
-Each release is a pull request from `dev` to `main`; its description lists what changed and
-how it was checked. Details of earlier work are in git history and the merged pull requests.
+Until 2026-12-13 each release was a pull request from `dev` to `main`. Since then every pull
+request goes straight to `main`, and the `v<date>` tags list the releases.
 
 - 2026-12-09: #2 Release 2026-12-09
 - 2026-12-09: #7 Release 2026-12-09 (2): allergen notes, sign-in and sign-out sync wording
@@ -133,6 +133,4 @@ how it was checked. Details of earlier work are in git history and the merged pu
 - 2026-12-10: #33 Release 2026-12-10 (3): the redesign (phases A to J)
 - 2026-12-11: #39 Release 2026-12-11: design part 2, 27 schools, review pass, evidence-based targets
 - 2026-12-11: #42 Release 2026-12-11 (2): custom calorie and macro targets, faster CI
-
-When you finish a task, add one line here only if it is a release; otherwise the pull request
-description is the record.
+- 2026-12-13: #45 Release 2026-12-13: no cold start, targets that add up, simpler code
