@@ -427,10 +427,8 @@ So R1 makes half the app instant. The other half (menus, plans and food search) 
 
 ### B. Logging food faster (the daily-use loop)
 
-- **P1 One-tap "Add" buttons everywhere food appears.** Dining cards, plan meals, and recent foods should have a visible
-  **+ Add to Breakfast/Lunch/Dinner/Snack** split button that logs the default serving immediately with an **Undo** toast
-  (undo already exists for removals), instead of navigating to a review page each time. Keep the review page as "Adjust".
-  Where: `DiningFoodCard.jsx`, `MealCard.jsx`, `LogFood.jsx`, `FoodLogProvider.jsx`.
+- **Done for dining cards (#52), recent foods already had it: one-tap Add with Undo.** Still open: plan meals
+  (see the next item).
 - **P1 "Log this meal as planned" button** on each planned meal in Meal Plan (adds all its foods in one tap), plus
   "Mark as skipped". Today users must review portions food by food.
 - **P2 Quick servings stepper** (-/+ buttons and presets 1/2, 1, 1 1/2, 2) in place of typing numbers; large tap targets on mobile.
