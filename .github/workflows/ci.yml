@@ -1,7 +1,7 @@
 name: CI
 
-# Pull requests only: a PR's run already tests the merged result, and the
-# release PR (dev -> main) tests dev again, so runs on push repeated work.
+# Pull requests only: a PR's run already tests the merged result, so a run on
+# push would repeat it.
 # "Run workflow" on the Actions tab runs it on any branch by hand.
 # Docs-only changes skip these jobs; the secret scan (secrets.yml) always runs.
 on:

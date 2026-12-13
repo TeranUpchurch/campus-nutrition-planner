@@ -1,6 +1,6 @@
 # Operations: releasing, rolling back, monitoring
 
-How the live site is built and deployed, how to release `dev` to production, and what to do when something breaks. Security incidents have their own checklist in [SECURITY.md](SECURITY.md). Background: AGENT_NOTES issues 39, 69 and 87; plan task Q14.
+How the live site is built and deployed, how a change reaches production, and what to do when something breaks. Security incidents have their own checklist in [SECURITY.md](SECURITY.md). Background: AGENT_NOTES issues 39, 69 and 87.
 
 ## How the site is hosted
 
@@ -18,8 +18,8 @@ Profiles, schedules, food logs and plans are stored **in each student's browser*
 
 | Branch                      | Purpose                                                                        |
 | --------------------------- | ------------------------------------------------------------------------------ |
-| `agent/*`, feature branches | Work in progress. Reach `dev` by pull request.                                 |
-| `dev`                       | Integration and testing. CI runs on every push and pull request.               |
+| `agent/*`, feature branches | Work in progress. Reach `main` by pull request; each gets a deploy preview.    |
+| `dev`                       | Unused since 2026-12-13; kept in case a staging branch is needed again.        |
 | `main`                      | **Production** and GitHub's default branch. Netlify and Render deploy from it. |
 
 ### Settings to confirm in the dashboards
@@ -30,7 +30,7 @@ These live outside the repository, so check them once and record the answers her
 - [ ] Render: branch `main`; build command `npm ci`; start command `npm start`; health check path `/api/health`.
 - [ ] Render and Netlify: **auto-deploy only after CI passes** (Render: "Auto-Deploy: After CI Checks Pass"; Netlify: lock auto-publishing or require checks). Without this, a commit that fails CI can still go live (issue 69).
 - [ ] Node version: both read `.nvmrc` (24). Render needs `NODE_VERSION` or `.nvmrc` support enabled.
-- [ ] GitHub branch protection for `dev` and `main`: require pull requests, require the CI checks (including "Secret scan"), require review from Code Owners, and no force pushes. Turn on two-factor authentication for the account.
+- [ ] GitHub branch protection for `main`: require pull requests, require the CI checks (including "Secret scan"), require review from Code Owners, and no force pushes. Turn on two-factor authentication for the account.
 
 ## Environment variables (Render)
 
@@ -49,25 +49,23 @@ Never put these in the repository or in client code. Defaults are in `server/src
 
 The client has no environment variables.
 
-## Releasing `dev` to production
+## Releasing to production
 
-1. **Check `dev` is green:** the latest CI run on `dev` passed (both jobs).
-2. **Smoke test** `dev` locally at 375 px and 1280 px (AGENT_PLAN section 3, about 10 minutes). Record the result in the release pull request.
-3. **Open a pull request from `dev` into `main`.** Title it with the date, for example `Release 2026-12-15`, and list the user-visible changes (the plan's progress log is a good source). Wait for CI.
-4. **Merge** with a merge commit (not squash), so `dev` and `main` keep the same history and the next release stays a simple fast-forward.
-5. **Tag the release** so it is easy to find and roll back to:
+Every pull request into `main` is a release.
+
+1. **Open the pull request into `main`** and wait for CI. Netlify builds a deploy preview (`deploy-preview-<N>--campus-nutrition.netlify.app`); check the change there at 375 px and 1280 px. Accounts and AI fail on previews (issue 91: the API accepts writes only from the live origin), so check those after the deploy.
+2. **Merge** it.
+3. **Tag the merge** so it is easy to find and roll back to (add `.2`, `.3` for more releases that day):
    ```sh
    git fetch origin
-   git tag -a v2026.12.15 origin/main -m "Release 2026-12-15"
+   git tag v2026.12.15 origin/main
    git push origin v2026.12.15
    ```
-6. **Watch the deploys** in Netlify and Render until both are live, then check the live site:
+4. **Watch the deploys** in Netlify and Render until both are live, then check the live site:
    - `https://campus-nutrition.netlify.app/api/health` answers `{"status":"ok","database":"connected"}`.
    - Open Dashboard, Campus Dining (pick a school), Log Food (log and undo a common food) and Meal Plan.
    - Sign in with your own account and sign out.
-7. If anything is wrong, **roll back first, investigate second** (next section).
-
-Hotfixes: branch from `main`, open a pull request into `main`, then merge `main` back into `dev` so the fix is not lost at the next release.
+5. If anything is wrong, **roll back first, investigate second** (next section).
 
 ## Rolling back
 

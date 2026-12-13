@@ -10,7 +10,6 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
-    target-branch: dev
     groups:
       production:
         dependency-type: production
@@ -26,7 +25,6 @@ updates:
     schedule:
       interval: weekly
       day: monday
-    target-branch: dev
     groups:
       actions:
         patterns: ['*']

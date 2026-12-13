@@ -28,12 +28,6 @@ function AppIcon({ name, size = 22, className = '' }) {
         <path d="M4 21v-2c0-4 16-4 16 0v2" />
       </>
     ),
-    search: (
-      <>
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path d="m16 16 5 5" />
-      </>
-    ),
     arrow: <path d="M5 12h14m-5-5 5 5-5 5" />,
     check: <path d="m5 12 5 5 9-10" />,
     chevronDown: <path d="m6 9 6 6 6-6" />,
