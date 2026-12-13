@@ -18,9 +18,10 @@ function DiningMenuResults({
   dietaryLabel,
   onClearFilters,
 }) {
+  const published = menu.meals.length > 0
   return (
     <>
-      <p className="dining__result-count" role="status">
+      <p className="dining__result-count" role="status" hidden={!published}>
         {summary.itemCount === 1
           ? `${formatNumber(summary.itemCount)} menu item`
           : `${formatNumber(summary.itemCount)} menu items`}
@@ -28,15 +29,13 @@ function DiningMenuResults({
       </p>
       {meals.length === 0 && (
         <div className="dining__empty">
-          <h5>
-            {menu.meals.length === 0 ? 'No menu published for this date' : 'No matching foods'}
-          </h5>
+          <h5>{published ? 'No matching foods' : 'No menu published for this date'}</h5>
           <p>
-            {menu.meals.length === 0
-              ? 'Dining hours may still be listed. Check the official site or select another date.'
-              : 'Try another meal period, dietary label, or search.'}
+            {published
+              ? 'Try another meal period, dietary label, or search.'
+              : 'Dining hours may still be listed. Check the official site or select another date.'}
           </p>
-          {filtered && (
+          {published && filtered && (
             <button type="button" className="dining__secondary" onClick={onClearFilters}>
               Clear filters
             </button>

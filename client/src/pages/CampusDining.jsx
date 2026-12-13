@@ -293,15 +293,18 @@ function CampusDining() {
               <div className="dining__layout">
                 <section className="dining__menu" aria-labelledby="dining-menu-heading">
                   <h4 id="dining-menu-heading">Menu for {formatDiningDate(date)}</h4>
-                  <MenuFilters
-                    meals={menu.meals}
-                    selectedMeal={selectedMeal}
-                    onMeal={setMealId}
-                    dietaryLabel={dietaryLabel}
-                    onDietaryLabel={setDietaryLabel}
-                    search={search}
-                    onSearch={setSearch}
-                  />
+                  {/* Nothing to filter on a day without a menu. */}
+                  {menu.meals.length > 0 && (
+                    <MenuFilters
+                      meals={menu.meals}
+                      selectedMeal={selectedMeal}
+                      onMeal={setMealId}
+                      dietaryLabel={dietaryLabel}
+                      onDietaryLabel={setDietaryLabel}
+                      search={search}
+                      onSearch={setSearch}
+                    />
+                  )}
                   <DiningMenuResults
                     menu={menu}
                     school={school}
