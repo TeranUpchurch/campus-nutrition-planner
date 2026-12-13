@@ -3,9 +3,11 @@
 ## What this is for
 
 A student opens it on a phone, sees what their dining hall serves today that fits their
-goals, and logs a meal in a tap. The owner wants it top-tier and intuitive, but "easily
-maintainable and free and smooth": skip a small feature if it would cause a lot of hassle.
-A simpler app that works beats a bigger one. Prefer removing to adding.
+goals, and logs a meal in a tap. Since 2026-12-13 it is the owner's long-term personal
+project, not a class project: it should impress recruiters and interviewers, and grow
+toward real users. Keep accounts, sync and MongoDB. Keep features that are good; remove
+only what is genuinely useless. It must stay free to run, easy to maintain, and smooth.
+The version before the 2026-12-13 audit is kept as `archive/before-audit-2026-12-13`.
 
 `AGENT_PLAN.md` (owner decisions, open tasks, releases) and `AGENT_NOTES.md` (numbered
 issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
