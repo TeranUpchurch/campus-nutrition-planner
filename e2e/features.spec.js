@@ -148,6 +148,42 @@ test.describe('Food flows between pages', () => {
     await expect(page.getByRole('button', { name: 'Add to food log' })).toBeVisible()
   })
 
+  test('Dining picks foods for your targets, logs one in a tap, and respects your diet', async ({
+    page,
+    errors,
+  }) => {
+    await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+    await page.goto('/dining')
+    await page.getByRole('button', { name: 'Dinner', exact: true }).click()
+    const picks = page.getByRole('region', { name: 'Picks for your targets' })
+    // Salmon is the dinner protein; roasted vegetables are a side, not a pick.
+    await expect(picks.getByRole('heading', { name: 'Test salmon' })).toBeVisible()
+    await expect(picks.getByRole('heading', { name: 'Test roasted vegetables' })).toHaveCount(0)
+    await expect(picks).toContainText('Using general targets.')
+    await picks.getByRole('link', { name: 'Log Test salmon' }).click()
+    await expect(page.locator('.toast')).toContainText('Test salmon added to dinner.')
+    // Logging a pick leaves the picks where they were.
+    await expect(picks.getByRole('heading', { name: 'Test salmon' })).toBeVisible()
+    // Searching hides the picks: the student is looking for something else.
+    await page.getByLabel('Search foods or ingredients').fill('rice')
+    await expect(picks).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
+
+  test('Dining picks only foods labeled for a vegan diet, so none here', async ({ page }) => {
+    await page.addInitScript(
+      (profile) => {
+        localStorage.setItem('cnp.school.v1', 'pacific')
+        localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+      },
+      { ...VALID_PROFILE, dietPreference: 'vegan' },
+    )
+    await page.goto('/dining')
+    await page.getByRole('button', { name: 'Lunch', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Test grilled chicken' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Picks for your targets' })).toHaveCount(0)
+  })
+
   test('a log entry can be moved to yesterday, but not to a future day', async ({ page }) => {
     await page.goto('/log?meal=breakfast')
     const today = campusToday()
