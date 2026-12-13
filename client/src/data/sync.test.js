@@ -15,7 +15,7 @@ import {
   guestEntryCount,
   shouldAskAboutGuest,
 } from './sync.js'
-import { readFoodLog } from './foodLog.js'
+import { readFoodLog } from '../../../shared/foodLog.js'
 
 const USER = 'u1'
 const today = '2026-12-08'

@@ -1,4 +1,4 @@
-// Saved meals and starred foods (plan task M7). Approved by the owner on
+// Saved meals and starred foods. Approved by the owner on
 // 2026-12-07 as a new storage key, per account like the food log. Each saved
 // food is a food-log entry without its id, date and meal, so logging it again is
 // the same as repeating an entry and goes through the same validation.

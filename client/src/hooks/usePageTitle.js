@@ -8,7 +8,7 @@ function setHeadValue(selector, attribute, value) {
 /**
  * Give each screen its own tab title, e.g. "Log Food · Campus Nutrition Planner",
  * and, when `path` is given, point the canonical link and share URL at that page
- * (plan task Q10), so search engines do not treat every page as the home page.
+ *, so search engines do not treat every page as the home page.
  */
 export default function usePageTitle(title, path, description) {
   useEffect(() => {

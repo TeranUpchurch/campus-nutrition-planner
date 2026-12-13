@@ -282,6 +282,23 @@ test.describe('Campus Dining', () => {
     await expect(page.locator('#log-school')).toHaveValue('pacific')
     expect(errors).toEqual([])
   })
+
+  test('a day without a menu says so, with nothing to filter', async ({ page, errors }) => {
+    await page.clock.setFixedTime(new Date('2026-10-12T15:21:00-07:00'))
+    await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+    await page.route('**/api/dining/pacific*', async (route) => {
+      const menu = testMenu(new URL(route.request().url()).searchParams.get('date') || undefined)
+      await route.fulfill({ json: { ...menu, meals: [] } })
+    })
+    await page.goto('/dining')
+    await expect(
+      page.getByRole('heading', { name: 'No menu published for this date' }),
+    ).toBeVisible()
+    await expect(page.getByRole('group', { name: 'Meal period' })).toHaveCount(0)
+    await expect(page.getByRole('searchbox')).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Clear filters' })).toHaveCount(0)
+    expect(errors).toEqual([])
+  })
 })
 
 test.describe('Resilience', () => {
@@ -349,7 +366,7 @@ test.describe('Header', () => {
     await page.goto('/log')
     const actions = page.locator('.app__header-actions')
     await expect(actions).toBeVisible()
-    // One row of 44-46 px buttons (two rows measured about 100 px before plan task H9).
+    // One row of 44-46 px buttons (two rows measured about 100 px before).
     expect((await actions.boundingBox()).height).toBeLessThan(60)
     await page.getByRole('combobox', { name: 'Color theme' }).selectOption('dark')
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')

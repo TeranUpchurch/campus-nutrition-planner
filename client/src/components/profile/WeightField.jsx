@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { WEIGHT_UNITS } from '@/data/profile'
+import { WEIGHT_UNITS } from '@shared/profile'
 import { invalidProps, weightForDisplay, weightInputToKg } from '@/data/profileForm'
 import FieldError from './FieldError'
 

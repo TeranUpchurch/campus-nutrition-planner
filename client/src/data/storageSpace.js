@@ -1,4 +1,4 @@
-// Full browser storage (plan task D5). Old meal plans are the only data the app
+// Full browser storage. Old meal plans are the only data the app
 // may clear on its own: plans are saved per day, only this week's and the next
 // week's are ever shown, and a new plan can always be made. Anything else the
 // student entered is never removed automatically.
@@ -6,7 +6,7 @@
 const PLAN_KEY = /^cnp\.plan\.v1(?:\.user\.[^.]+)?\.date\.(\d{4}-\d{2}-\d{2})$/
 const KEEP_PLAN_DAYS = 14
 export const STORAGE_FREED_EVENT = 'cnp:storage-freed'
-/** Sent after the app saves or removes a key, so device sync notices (plan task D3). */
+/** Sent after the app saves or removes a key, so device sync notices. */
 export const SAVED_EVENT = 'cnp:saved'
 
 /** Tells this page that `key` changed. */

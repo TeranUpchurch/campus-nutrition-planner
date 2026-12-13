@@ -16,7 +16,7 @@ function createPlanningRouter({
   const router = express.Router()
   // A generous first limit protects parsing and account checks. Repeats answered
   // from the plan cache stop there; only real planning work reaches `limiter`
-  // (plan task R6), so students sharing a campus IP do not block each other.
+  //, so students sharing a campus IP do not block each other.
   const burstLimiter = rateLimit({
     windowMs: 60000,
     limit: burstLimit,

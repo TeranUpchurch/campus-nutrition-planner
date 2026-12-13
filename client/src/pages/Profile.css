@@ -307,7 +307,7 @@
   }
 }
 
-/* Link to the optional weight log (plan task M10). */
+/* Link to the optional weight log. */
 .profile__weight-link {
   display: inline-flex;
   align-items: center;
@@ -340,7 +340,7 @@
   min-height: 44px;
 }
 
-/* Account controls (plan task S7). */
+/* Account controls. */
 .profile__account h3 {
   margin: 0;
   font-size: 0.875rem;

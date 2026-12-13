@@ -3,7 +3,7 @@ import { matchingSchools } from '@/data/dining'
 import './SchoolCards.css'
 
 /**
- * One tap to a menu on a first visit (AGENT_NOTES issue 55, plan task H2). With
+ * One tap to a menu on a first visit (AGENT_NOTES issue 55). With
  * more than a handful of schools a filter keeps the list short on a phone.
  */
 export default function SchoolCards({ onSelect }) {

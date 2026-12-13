@@ -1,4 +1,4 @@
-// Barcode lookups (plan task M13). Open Food Facts (ODbL) products become a
+// Barcode lookups. Open Food Facts (ODbL) products become a
 // prefilled manual food the student checks before logging, so nothing new is
 // stored: the entry is a normal manual entry.
 

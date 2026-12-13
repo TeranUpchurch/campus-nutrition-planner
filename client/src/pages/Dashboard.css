@@ -8,7 +8,7 @@
   gap: 16px;
   margin-bottom: 12px;
 }
-/* Logging streak or welcome back (plan task M12): quiet, never urgent. */
+/* Logging streak or welcome back: quiet, never urgent. */
 .dashboard__streak {
   display: flex;
   align-items: center;
@@ -198,7 +198,7 @@
   margin: var(--space-3) 0 0;
   padding-inline: var(--space-1);
 }
-/* The day's private note (plan task M9), with a link to change it. */
+/* The day's private note, with a link to change it. */
 .dashboard__note {
   align-items: flex-start;
   overflow-wrap: anywhere;
@@ -212,7 +212,7 @@
   line-height: 44px;
 }
 
-/* First-visit setup (plan task H5). */
+/* First-visit setup. */
 .get-started {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

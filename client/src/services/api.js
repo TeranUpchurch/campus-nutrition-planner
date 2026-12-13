@@ -59,7 +59,7 @@ async function request(
         headers: HEADERS,
         body: body === undefined ? undefined : JSON.stringify(body),
         signal: controller.signal,
-        // Lets a last sync push finish while the page closes (plan task D3).
+        // Lets a last sync push finish while the page closes.
         ...(keepalive ? { keepalive: true } : {}),
       })
     } catch {

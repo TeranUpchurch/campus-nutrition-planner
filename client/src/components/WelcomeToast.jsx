@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import useAuth from '@/hooks/useAuth'
 import { useToast } from '@/hooks/useToast'
-import { t } from '@/i18n'
 
 /**
  * A short "you're signed in" after sign-up or sign-in (docs/UX_PLAN.md, U17),
@@ -19,13 +18,13 @@ export default function WelcomeToast() {
   const welcome = location.state?.welcome
   const deleted = location.state?.accountDeleted
   useEffect(() => {
-    if (deleted && !user) showToast({ message: t('deleteAccount.done') })
+    if (deleted && !user) showToast({ message: 'Your account was deleted.' })
     else if (welcome && user)
       showToast({
         message:
           welcome === 'signup'
-            ? t('auth.welcomeNew', { name: user.name })
-            : t('auth.welcomeBack', { name: user.name }),
+            ? `Account created. Welcome, ${user.name}.`
+            : `Signed in. Welcome back, ${user.name}.`,
       })
     else return
     const rest = { ...location.state }

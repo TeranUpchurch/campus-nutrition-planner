@@ -5,7 +5,7 @@ const SyncCounter = require('../models/SyncCounter')
 const PUBLIC_FIELDS = 'kind recordId data changedAt seq -_id'
 
 /**
- * MongoDB storage for device sync (plan task D2). Routes take the store as an
+ * MongoDB storage for device sync. Routes take the store as an
  * option so tests can use an in-memory one with the same methods.
  */
 const syncStore = {

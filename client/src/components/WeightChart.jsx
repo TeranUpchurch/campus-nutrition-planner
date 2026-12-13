@@ -1,13 +1,12 @@
 import { useState } from 'react'
 import { fullDayName } from '@/data/logDay'
-import { displayWeight } from '@/data/weight'
+import { displayWeight } from '@shared/weight'
 import './WeightChart.css'
-import { t } from '@/i18n'
 
 const toUnit = (kg, unit) => Number(displayWeight(kg, unit).replace(/,/g, ''))
 
 /**
- * Weights as dots and their smoothed trend as a line (plan task M10). Neutral
+ * Weights as dots and their smoothed trend as a line. Neutral
  * on purpose: one accent colour, no colour for up or down, no goal line. Two
  * series, so a legend names them. Hovering or tapping a day shows its numbers;
  * the table below the chart has the same numbers for screen readers.
@@ -32,11 +31,11 @@ export default function WeightChart({ points, unit, summary }) {
       <ul className="weight-chart__legend">
         <li>
           <span className="weight-chart__key weight-chart__key--dot" aria-hidden="true" />
-          {t('weight.legendLogged')}
+          {'Logged weight'}
         </li>
         <li>
           <span className="weight-chart__key weight-chart__key--line" aria-hidden="true" />
-          {t('weight.legendTrend')}
+          {'Trend'}
         </li>
       </ul>
       <div
@@ -77,12 +76,10 @@ export default function WeightChart({ points, unit, summary }) {
           >
             <strong>{fullDayName(shown.date)}</strong>
             {shown.kg !== undefined && (
-              <span>{t('weight.tipLogged', { weight: displayWeight(shown.kg, unit), unit })}</span>
+              <span>{`Logged: ${displayWeight(shown.kg, unit)} ${unit}`}</span>
             )}
             {shown.trend !== null && (
-              <span>
-                {t('weight.tipTrend', { weight: displayWeight(shown.trend, unit), unit })}
-              </span>
+              <span>{`Trend: ${displayWeight(shown.trend, unit)} ${unit}`}</span>
             )}
           </div>
         )}

@@ -11,12 +11,12 @@ import {
   PROFILE_STORAGE_KEY,
   normalizeProfile,
   readStoredProfile as readProfile,
-} from '@/data/profile'
+} from '@shared/profile'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
 import { announceSaved, saveWithRoom } from '@/data/storageSpace'
 
-// Only known fields with sensible values reach the pages (plan task D5).
+// Only known fields with sensible values reach the pages.
 function readStoredProfile(storageKey) {
   try {
     return readProfile(localStorage.getItem(storageKey))

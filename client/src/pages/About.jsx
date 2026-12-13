@@ -4,7 +4,7 @@ import { ROUTES } from '@/utils/navigation'
 import './InfoPage.css'
 
 /**
- * About and credits (plan task Q8, owner-approved scope: About, Help and
+ * About and credits (owner-approved scope: About, Help and
  * Attributions; Privacy and Terms wait for legal review). DRAFT for review.
  */
 export default function About() {

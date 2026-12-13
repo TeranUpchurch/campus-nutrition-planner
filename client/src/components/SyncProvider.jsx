@@ -56,7 +56,7 @@ function createLock(name) {
 }
 
 /**
- * Device sync for signed-in students (plan task D3, docs/SYNC_DESIGN.md).
+ * Device sync for signed-in students (docs/SYNC_DESIGN.md).
  * Saving never waits on the network: entries are saved in the browser as
  * before, marked as changed, and sent a few seconds later; other devices'
  * changes are pulled on sign-in, on returning to the tab and every few minutes.

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
-import { NOTES_STORAGE_KEY, readNotes, validateNote, withNote } from '@/data/notes'
+import { NOTES_STORAGE_KEY, readNotes, validateNote, withNote } from '@shared/notes'
 import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
 function readStored(storageKey) {
@@ -12,7 +12,7 @@ function readStored(storageKey) {
   }
 }
 
-/** Daily notes for the account or guest (plan task M9). */
+/** Daily notes for the account or guest. */
 export function useNotes() {
   const { user } = useAuth()
   const storageKey = accountStorageKey(NOTES_STORAGE_KEY, user?.id)

@@ -12,7 +12,7 @@ const CACHE_SIZE = 500
 const MAX_ACTIVE = 4
 
 /**
- * Looks up packaged foods by barcode on Open Food Facts (plan task M13). The
+ * Looks up packaged foods by barcode on Open Food Facts. The
  * server makes the request so students' browsers never contact a third party
  * and the client's security policy stays closed. Results are cached, and at
  * most a few lookups run at once, to stay well inside OFF's 100 reads a minute.

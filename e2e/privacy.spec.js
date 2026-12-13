@@ -1,4 +1,4 @@
-// The Privacy page (plan task Q8), from the approved docs/PRIVACY_DRAFT.md.
+// The Privacy page, from the approved docs/PRIVACY_DRAFT.md.
 import { test, expect } from './fixtures.js'
 
 test('the footer and sign-up link to Privacy; it covers the main choices', async ({ page }) => {

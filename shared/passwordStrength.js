@@ -1,4 +1,4 @@
-// Password guidance for sign-up and password changes (plan task S8). The
+// Password guidance for sign-up and password changes. The
 // owner chose a meter and a bundled list only: nothing is sent to an outside
 // service. Blocking is reserved for passwords that are easy to guess; the
 // meter itself is advice and never blocks.

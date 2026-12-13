@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import { ROUTES } from '@/utils/navigation'
-import { formatCalories } from '@/data/foodLog'
+import { formatCalories } from '@shared/foodLog'
 import './MealCard.css'
 
 const MEAL_ICONS = { breakfast: 'sun', lunch: 'dining', dinner: 'moon', snacks: 'apple' }

@@ -17,7 +17,7 @@ const CLOCK_SLACK_MS = 5 * 60 * 1000
 const HOUR_MS = 60 * 60 * 1000
 
 /**
- * Device sync (plan task D2, docs/SYNC_DESIGN.md), mounted at /api/sync:
+ * Device sync (docs/SYNC_DESIGN.md), mounted at /api/sync:
  * - GET  /status           { enabled }
  * - GET  /?after=<seq>     the account's records changed after `seq`, oldest first
  * - POST /  { changes }    stores each change unless a newer one is stored

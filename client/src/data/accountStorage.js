@@ -4,7 +4,7 @@ export function accountStorageKey(baseKey, userId) {
 }
 
 /**
- * Removes everything this browser saved for one account (plan task S17): keys
+ * Removes everything this browser saved for one account: keys
  * like `cnp.foodLog.v1.user.<id>` and `cnp.plan.v1.user.<id>.date.<day>`. Guest
  * data, other accounts and device settings (theme, school) stay. Returns the
  * number of entries removed.

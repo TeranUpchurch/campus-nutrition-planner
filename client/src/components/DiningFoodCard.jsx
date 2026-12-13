@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { useDiningFood } from '@/hooks/useDiningFood'
-import { foodPageUrl } from '@/data/foodLog'
+import { foodPageUrl } from '@shared/foodLog'
 
 // Calories sit under the name, like a menu line; the three macros follow in one
 // row (docs/REDESIGN_PLAN.md, phase D).
@@ -24,7 +24,7 @@ function DiningFoodCard({ item: preview, location, logTo }) {
   ].filter(Boolean)
   return (
     <article className="dining-food">
-      {/* Compact card (plan task H3): name and the Log button share the top row. */}
+      {/* Compact card: name and the Log button share the top row. */}
       <div className="dining-food__heading">
         <div className="dining-food__title">
           <h5>{item.name}</h5>

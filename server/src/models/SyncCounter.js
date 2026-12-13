@@ -1,6 +1,6 @@
 const mongoose = require('mongoose')
 
-/** The last sync sequence number handed out per account (plan task D2). */
+/** The last sync sequence number handed out per account. */
 const syncCounterSchema = new mongoose.Schema(
   {
     user: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, unique: true },

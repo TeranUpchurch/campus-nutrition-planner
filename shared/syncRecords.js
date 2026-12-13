@@ -1,5 +1,5 @@
 /**
- * Device sync records (plan tasks D1-D4, docs/SYNC_DESIGN.md). Each synced
+ * Device sync records (docs/SYNC_DESIGN.md). Each synced
  * thing is one record: a `kind`, a `recordId` (the entry's id, or the date for
  * per-day values) and its `data`. The browser and the server validate a record
  * with the same readers the browser already uses for its own storage, so a

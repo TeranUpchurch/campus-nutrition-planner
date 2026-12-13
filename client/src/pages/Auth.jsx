@@ -7,9 +7,8 @@ import usePageTitle from '@/hooks/usePageTitle'
 import { ROUTES } from '@/utils/navigation'
 import './Auth.css'
 import PasswordMeter from '@/components/PasswordMeter'
-import { passwordProblem } from '@/data/passwordStrength'
+import { passwordProblem } from '@shared/passwordStrength'
 import useSyncAvailable from '@/hooks/useSyncAvailable'
-import { t } from '@/i18n'
 
 export default function Auth({ mode }) {
   const signup = mode === 'signup'
@@ -59,7 +58,7 @@ export default function Auth({ mode }) {
     if (busy) return
     setError('')
     setFields({})
-    // The same easy-to-guess check the server makes (plan task S8), before sending.
+    // The same easy-to-guess check the server makes, before sending.
     const problem =
       signup && form.password.length >= 12
         ? passwordProblem(form.password, { email: form.email, name: form.name })
@@ -278,7 +277,7 @@ export default function Auth({ mode }) {
               {signup ? 'Sign in' : 'Create an account'}
             </Link>
           </p>
-          {/* An account is optional (plan task H1): everything works as a guest. */}
+          {/* An account is optional: everything works as a guest. */}
           <p className="auth__guest">
             <Link to={destination}>
               Continue without an account <AppIcon name="arrow" size={16} />
@@ -286,7 +285,7 @@ export default function Auth({ mode }) {
           </p>
           <p className="auth__storage-note">
             {syncOn ? (
-              t('sync.note')
+              'Your entries from the last 90 days are saved to your account, so they show up on any device where you sign in. Meal plans stay on each device.'
             ) : (
               <>
                 You can sign in on any device, but your food log, profile, schedule, notes and other

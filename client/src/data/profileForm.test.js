@@ -7,7 +7,7 @@ import {
   weightForDisplay,
   weightInputToKg,
 } from './profileForm.js'
-import { feetInchesToCm, lbToKg } from './profile.js'
+import { feetInchesToCm, lbToKg } from '../../../shared/profile.js'
 
 test('typed weight is stored in kg with one decimal, from kg or lb', () => {
   assert.equal(weightInputToKg('70', 'kg'), '70')

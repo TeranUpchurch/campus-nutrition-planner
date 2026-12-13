@@ -1,6 +1,15 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  ACTIVITY_LEVELS,
+  DIET_PREFERENCES,
+  FOCUS_OPTIONS,
+  GOAL_OPTIONS,
+  SEX_OPTIONS,
+  TRAINING_OPTIONS,
+} from './profile.js'
+import {
+  calorieAndMacroTargets,
   energyBreakdown,
   goalAdjustment,
   macroTargetsG,
@@ -66,4 +75,45 @@ test('endurance and team sports set carbohydrate per kg by training load', () =>
   assert.ok(tight.carbs < 8 * 75)
   // Keto keeps its own split.
   assert.ok(macroTargetsG({ ...runner, dietPreference: 'keto' }, 3400).carbs < 150)
+})
+
+test('protein, carbs and fat add up to the calorie target, with or without a profile', async () => {
+  const { NUTRIENTS } = await import('./nutrients.js')
+  const kcal = (p, c, f) => p * 4 + c * 4 + f * 9
+  const d = Object.fromEntries(
+    ['calories', 'protein', 'carbs', 'fat'].map((id) => [id, NUTRIENTS[id].defaultGoal]),
+  )
+  assert.ok(Math.abs(kcal(d.protein, d.carbs, d.fat) - d.calories) <= 5)
+
+  // Every combination of the profile's choices, at three body sizes and four ages.
+  const values = (options) => options.map((option) => option.value)
+  const choices = {
+    sex: values(SEX_OPTIONS),
+    activityLevel: values(ACTIVITY_LEVELS),
+    goal: values(GOAL_OPTIONS),
+    dietPreference: values(DIET_PREFERENCES),
+    focus: values(FOCUS_OPTIONS),
+    training: values(TRAINING_OPTIONS),
+  }
+  let profiles = [{}]
+  for (const [field, options] of Object.entries(choices)) {
+    profiles = profiles.flatMap((profile) =>
+      options.map((value) => ({ ...profile, [field]: value })),
+    )
+  }
+  let checked = 0
+  for (const base of profiles) {
+    for (const [age, heightCm, weightKg] of [
+      ['16', '160', '50'],
+      ['20', '175', '70'],
+      ['40', '190', '120'],
+      ['70', '165', '60'],
+    ]) {
+      const t = calorieAndMacroTargets({ ...base, age, heightCm, weightKg })
+      const off = Math.abs(kcal(t.protein, t.carbs, t.fat) - t.calories) / t.calories
+      assert.ok(off <= 0.01, `${JSON.stringify(base)} ${age}: ${JSON.stringify(t)}`)
+      checked++
+    }
+  }
+  assert.ok(checked > 1000)
 })

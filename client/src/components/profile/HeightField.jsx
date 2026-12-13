@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { HEIGHT_UNITS, cmToFtIn } from '@/data/profile'
+import { HEIGHT_UNITS, cmToFtIn } from '@shared/profile'
 import { heightFromFeetInches, invalidProps } from '@/data/profileForm'
 import FieldError from './FieldError'
 

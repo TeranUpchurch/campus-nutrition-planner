@@ -7,12 +7,12 @@ import {
   findScheduleConflicts,
   formatScheduleTime,
   validateScheduleEvent,
-} from '@/data/schedule'
+} from '@shared/schedule'
 import { useSchedule } from '@/hooks/useSchedule'
 import { useToast } from '@/hooks/useToast'
 import AppIcon from '@/components/AppIcon'
+import { formatNumber } from '@shared/locale'
 import './Schedule.css'
-import { t } from '@/i18n'
 
 function FieldError({ field, errors }) {
   if (!errors[field]) return null
@@ -93,11 +93,13 @@ function Schedule() {
     if (form.id === event.id) resetForm()
     setStatus('')
     showToast({
-      message: t(persisted ? 'schedule.removedSaved' : 'schedule.removed', { title: event.title }),
-      actionLabel: t('toast.undo'),
+      message: persisted
+        ? `${event.title} removed from all its scheduled days and saved.`
+        : `${event.title} removed from all its scheduled days.`,
+      actionLabel: 'Undo',
       onAction: () => {
         restoreRef.current(event, index)
-        showToast({ message: t('schedule.restored', { title: event.title }) })
+        showToast({ message: `${event.title} is back on your schedule.` })
       },
     })
   }
@@ -121,7 +123,11 @@ function Schedule() {
         <section className="schedule__week" aria-labelledby="week-heading">
           <div className="schedule__week-header">
             <h3 id="week-heading">Your week</h3>
-            <span className="schedule__count">{t('count.events', { count: events.length })}</span>
+            <span className="schedule__count">
+              {events.length === 1
+                ? `${formatNumber(events.length)} event`
+                : `${formatNumber(events.length)} events`}
+            </span>
             {/* Phones and tablets: the form is below the week, so a shortcut to it. */}
             <button
               type="button"

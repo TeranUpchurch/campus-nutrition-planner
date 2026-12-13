@@ -7,7 +7,7 @@ import { ROUTES } from '@/utils/navigation'
 export default function AccountControl() {
   const { user } = useAuth()
   const location = useLocation()
-  // Sign-out asks whether to remove this account's entries (plan task S17).
+  // Sign-out asks whether to remove this account's entries.
   const [asking, setAsking] = useState(false)
   return (
     <div className="account-control">

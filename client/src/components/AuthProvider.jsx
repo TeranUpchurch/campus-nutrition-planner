@@ -82,7 +82,7 @@ export default function AuthProvider({ children }) {
     announceChange()
     return data.user
   }
-  // `everywhere` ends every session of the account (plan task S7).
+  // `everywhere` ends every session of the account.
   const logout = async ({ everywhere = false } = {}) => {
     setAccountError('')
     try {

@@ -1,4 +1,4 @@
-/* The optional weight log (plan task M10). */
+/* The optional weight log. */
 .weight {
   display: grid;
   gap: var(--page-gap);

@@ -16,7 +16,7 @@ const { cleanName, nameProblem, isPlainEmail } = require('../utils/identity')
 const { passwordProblem } = require('../../../shared/passwordStrength.js')
 
 const SESSION_MAX_AGE = 7 * 24 * 60 * 60 * 1000
-// Sessions kept per account; signing in again ends the oldest (plan task S7).
+// Sessions kept per account; signing in again ends the oldest.
 const MAX_SESSIONS = 10
 
 function validateCredentials(body, signup) {
@@ -42,7 +42,7 @@ function validateCredentials(body, signup) {
       ? 'Use 12 to 128 characters for your password.'
       : 'Enter your password.'
   } else if (signup) {
-    // Easy-to-guess passwords are refused (plan task S8; bundled list, no outside service).
+    // Easy-to-guess passwords are refused (bundled list, no outside service).
     const problem = passwordProblem(password, { email, name })
     if (problem) fields.password = problem
   }
@@ -193,7 +193,7 @@ function createAuthRouter({
     res.status(204).end()
   })
 
-  // "Sign out everywhere" (plan task S7): ends every session of the account,
+  // "Sign out everywhere": ends every session of the account,
   // including this one.
   router.post('/logout-everywhere', async (req, res) => {
     const session = await currentSession(req)
@@ -203,7 +203,7 @@ function createAuthRouter({
     res.status(204).end()
   })
 
-  // Change password (plan task S7): needs the current password, follows the
+  // Change password: needs the current password, follows the
   // sign-up rules, and ends the account's other sessions (this one stays).
   router.post('/password', limiter, passwordLimiter, async (req, res) => {
     const session = await currentSession(req)

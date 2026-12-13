@@ -1,6 +1,6 @@
 const env = require('../config/env')
 
-// Text-only AI food logging (plan task M14). The owner chose a separate, cheaper
+// Text-only AI food logging. The owner chose a separate, cheaper
 // model for this (AI_LOG_MODEL, default Claude Haiku 5.5) and a separate daily cap.
 // Only the student's description is sent: never their name, email or account id.
 const SYSTEM = [

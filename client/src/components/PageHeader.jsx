@@ -3,67 +3,19 @@ import AppIcon from '@/components/AppIcon'
 import AccountControl from '@/components/AccountControl'
 import ThemeControl from '@/components/ThemeControl'
 import { APP_NAME } from '@/utils/constants'
-import { ROUTES, WIDE_SIDEBAR_QUERY } from '@/utils/navigation'
+import { PAGE_INFO, ROUTES, WIDE_SIDEBAR_QUERY } from '@/utils/navigation'
 import { todayTimezone } from '@/data/dining'
 import usePageTitle from '@/hooks/usePageTitle'
 import useMediaQuery from '@/hooks/useMediaQuery'
-import { formatDate } from '@/utils/format'
-import { t } from '@/i18n'
-
-const PAGE_INFO = {
-  [ROUTES.DASHBOARD]: {
-    title: t('page.dashboard.title'),
-    description: t('page.dashboard.description'),
-  },
-  [ROUTES.MEAL_PLAN]: {
-    title: t('page.mealPlan.title'),
-    description: t('page.mealPlan.description'),
-  },
-  [ROUTES.DINING]: {
-    title: t('page.dining.title'),
-    description: t('page.dining.description'),
-  },
-  [ROUTES.LOG]: {
-    title: t('page.log.title'),
-    description: t('page.log.description'),
-  },
-  [ROUTES.SCHEDULE]: {
-    title: t('page.schedule.title'),
-    description: t('page.schedule.description'),
-  },
-  [ROUTES.PROFILE]: {
-    title: t('page.profile.title'),
-    description: t('page.profile.description'),
-  },
-  [ROUTES.TRENDS]: {
-    title: t('page.trends.title'),
-    description: t('page.trends.description'),
-  },
-  [ROUTES.WEIGHT]: {
-    title: t('page.weight.title'),
-    description: t('page.weight.description'),
-  },
-  [ROUTES.ABOUT]: {
-    title: t('page.about.title'),
-    description: t('page.about.description'),
-  },
-  [ROUTES.HELP]: {
-    title: t('page.help.title'),
-    description: t('page.help.description'),
-  },
-  [ROUTES.PRIVACY]: {
-    title: t('page.privacy.title'),
-    description: t('page.privacy.description'),
-  },
-}
+import { formatDate } from '@shared/locale'
 
 function PageHeader() {
   const { pathname } = useLocation()
   const wide = useMediaQuery(WIDE_SIDEBAR_QUERY)
   const pagePath = pathname.replace(/\/+$/, '') || ROUTES.DASHBOARD
   const info = PAGE_INFO[pagePath] || {
-    title: t('page.notFound.title'),
-    description: t('page.notFound.description'),
+    title: 'Page not found',
+    description: 'Choose a page from the navigation to continue.',
   }
   usePageTitle(
     info.title,

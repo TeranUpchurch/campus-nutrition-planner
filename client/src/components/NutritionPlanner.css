@@ -852,7 +852,7 @@
     font-size: 1.0625rem;
   }
 }
-/* What the AI planner receives (plan task S9), on its own line under the settings. */
+/* What the AI planner receives, on its own line under the settings. */
 .planner__ai-notice {
   order: 10;
   flex-basis: 100%;

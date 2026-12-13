@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { formatCalories } from '@/data/foodLog'
+import { formatCalories } from '@shared/foodLog'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
 import AppIcon from '@/components/AppIcon'
 import api from '@/services/api'
 import FoodReview from './FoodReview'
-import { t } from '@/i18n'
+import { formatNumber } from '@shared/locale'
 
 function CommonFoodPicker({ date, meal, errors, setErrors, onSave, focusEditor, onManual }) {
   const [params] = useSearchParams()
@@ -116,7 +116,9 @@ function CommonFoodPicker({ date, meal, errors, setErrors, onSave, focusEditor, 
             {query
               ? result.more
                 ? `Showing the first ${result.foods.length} matches. Refine your search for more specific results.`
-                : t('count.matches', { count: result.foods.length })
+                : result.foods.length === 1
+                  ? `${formatNumber(result.foods.length)} match`
+                  : `${formatNumber(result.foods.length)} matches`
               : 'Quick picks'}
           </p>
           {result.foods.length === 0 && (

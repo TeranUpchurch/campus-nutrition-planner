@@ -1,4 +1,4 @@
-/* Water (plan task M8): a compact card with minus and plus around the count. */
+/* Water: a compact card with minus and plus around the count. */
 .water {
   display: grid;
   gap: 10px;

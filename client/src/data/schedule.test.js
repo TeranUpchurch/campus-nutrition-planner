@@ -8,7 +8,7 @@ import {
   normalizeScheduleEvent,
   restoreScheduleEvent,
   validateScheduleEvent,
-} from './schedule.js'
+} from '../../../shared/schedule.js'
 
 const lecture = {
   id: 'lecture',

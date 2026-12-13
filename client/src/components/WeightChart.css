@@ -1,4 +1,4 @@
-/* Weight log chart (plan task M10): dots for logged weights, a 2 px trend line,
+/* Weight log chart: dots for logged weights, a 2 px trend line,
    a recessive grid, and no colour for direction. */
 .weight-chart {
   margin: 0;

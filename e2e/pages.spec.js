@@ -6,20 +6,20 @@ const PAGES = [
   { path: '/meal-plan', heading: 'Meal Plan' },
   { path: '/dining', heading: 'Campus Dining' },
   { path: '/log', heading: 'Log Food' },
-  // The Manual entry tab: quick add and the full form (plan task M5).
+  // The Manual entry tab: quick add and the full form.
   { path: '/log?source=manual', heading: 'Log Food' },
-  // Log Food with a logged food, a saved meal and a favorite (plan task M7).
+  // Log Food with a logged food, a saved meal and a favorite.
   { path: '/log?meal=lunch&with=saved', heading: 'Log Food', seed: 'saved' },
   { path: '/?with=food', heading: 'Today', seed: 'saved' },
   { path: '/trends?with=food', heading: 'Trends', seed: 'saved' },
   { path: '/schedule', heading: 'Your Schedule' },
   { path: '/profile', heading: 'Your Profile' },
-  // The nutrition report with nothing logged (plan task M6); with data in features.spec.js.
+  // The nutrition report with nothing logged; with data in features.spec.js.
   { path: '/trends', heading: 'Trends' },
-  // The optional weight log (plan task M10), empty and with weights.
+  // The optional weight log, empty and with weights.
   { path: '/weight', heading: 'Weight log' },
   { path: '/weight?with=weights', heading: 'Weight log', seed: 'saved' },
-  // Help and About (plan tasks Q8, Q15).
+  // Help and About.
   { path: '/help', heading: 'Help' },
   { path: '/about', heading: 'About' },
   { path: '/privacy', heading: 'Privacy' },

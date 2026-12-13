@@ -6,7 +6,7 @@ import {
   normalizeScheduleEvent,
   restoreScheduleEvent,
   validateScheduleEvent,
-} from '@/data/schedule'
+} from '@shared/schedule'
 import { newId } from '@/utils/id'
 import { saveFailureMessage, saveWithRoom } from '@/data/storageSpace'
 
