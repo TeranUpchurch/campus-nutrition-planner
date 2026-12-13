@@ -345,11 +345,6 @@ export function confirmChange(state, change, { today }) {
   }
 }
 
-/** Every storage key sync reads or writes for an account. */
-export function syncedStorageKeys(userId) {
-  return AREAS.map((area) => accountStorageKey(area.base, userId))
-}
-
 /** The base key of an account storage key, or '' when sync does not cover it. */
 export function syncedBase(storageKey, userId) {
   return AREAS.find((area) => accountStorageKey(area.base, userId) === storageKey)?.base ?? ''

@@ -85,8 +85,6 @@ const KINDS = {
   },
 }
 
-export const SYNC_KINDS = Object.keys(KINDS)
-
 /**
  * Checks one record. Returns `{ data, day }` (day is '' for undated kinds), or
  * `{ error }` with 'kind', 'id', 'invalid', 'too-large' or 'too-old'. `data`

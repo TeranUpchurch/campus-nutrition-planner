@@ -543,10 +543,9 @@
   gap: var(--space-1) var(--space-3);
   margin-top: var(--space-3);
 }
-.dining-food__meta > :is(.dining-food__labels, .dining-food__serving) {
+.dining-food__meta > .dining-food__labels {
   margin: 0;
 }
-.dining-food__serving,
 .dining-food__missing {
   margin: var(--space-3) 0 0;
   font-size: 0.8rem;

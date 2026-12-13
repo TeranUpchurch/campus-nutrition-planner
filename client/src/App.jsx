@@ -18,7 +18,6 @@ import FoodLogProvider from '@/components/FoodLogProvider'
 import SyncProvider from '@/components/SyncProvider'
 import GuestImportCard from '@/components/GuestImportCard'
 import ToastProvider from '@/components/ToastProvider'
-import CommandPalette from '@/components/CommandPalette'
 import WelcomeToast from '@/components/WelcomeToast'
 import ErrorBoundary from '@/components/ErrorBoundary'
 import OfflineNotice from '@/components/OfflineNotice'
@@ -151,7 +150,6 @@ function App() {
         <ToastProvider>
           <WelcomeToast />
           <StorageSpaceNotice />
-          <CommandPalette />
           <div className="app">
             <a className="skip-link" href="#main-content">
               Skip to content
