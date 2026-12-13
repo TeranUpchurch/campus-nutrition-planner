@@ -197,7 +197,13 @@ test('today without hours opens on the meal named for the time of day', () => {
   assert.equal(defaultMealId(weekend, at('11:00')), 'br')
   assert.equal(defaultMealId(weekend, at('18:00')), 'd')
   // Names that say nothing about the time still start with the first meal.
-  const stations = { ...menu, meals: [{ id: 'g', name: 'Grill' }, { id: 'p', name: 'Pizza' }] }
+  const stations = {
+    ...menu,
+    meals: [
+      { id: 'g', name: 'Grill' },
+      { id: 'p', name: 'Pizza' },
+    ],
+  }
   assert.equal(defaultMealId(stations, at('18:00')), 'g')
 })
 
