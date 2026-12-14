@@ -5,6 +5,12 @@ nutrition, a food log, daily targets, and meal plans that fit around class times
 
 Live: https://campus-nutrition.netlify.app/
 
+|                                                            Dining: picks for your targets                                                             |                                                                 Today: what's left                                                                  |                                                                         Meal Plan: one tap to log                                                                          |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+| <img src="docs/screenshots/dining.png" width="260" alt="Dining page on a phone: lunch picks for your targets above the menu, each with a Log button"> | <img src="docs/screenshots/today.png" width="260" alt="Today page on a phone: calories left in a ring, and protein, carbs and fat against targets"> | <img src="docs/screenshots/meal-plan.png" width="260" alt="Meal Plan on a phone: a suggested breakfast from the menu with Log as planned, Log with changes and Swap meal"> |
+
+Screenshots use the app's synthetic test menu (`npm run screenshots` regenerates them).
+
 ## Features
 
 - **Campus Dining:** menus for 27 schools, read from each school's public menu pages or
@@ -63,6 +69,7 @@ Full walkthrough: [docs/SETUP.md](docs/SETUP.md).
 | `npm run lint` / `npm run format:check` | ESLint and Prettier                                                                                                                          |
 | `npm run build`                         | Production client build in `client/dist`                                                                                                     |
 | `npm run test:e2e`                      | Playwright in Chrome. It starts its own API with a throwaway database and an AI stand-in, so it needs no `.env` and contacts no school site. |
+| `npm run screenshots`                   | Regenerates the README screenshots in `docs/screenshots` from the synthetic test menu                                                        |
 
 ## Layout
 
