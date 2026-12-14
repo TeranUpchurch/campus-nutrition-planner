@@ -44,7 +44,7 @@ Totals: 63 fixed (plus 98 and 99, found and fixed), 1 verified OK, 10 partly fix
 | 28 | Stored profile is not re-validated when read | Fixed (D5: profile normalized on read) | D5 (open) |
 | 29 | Very large page components | Fixed | U11 |
 | 30 | Client has almost no component or end-to-end tests | Fixed | U10 |
-| 31 | Missing browser security headers on the live site | Partly fixed (needs owner) | S11 (open), S2, S3 |
+| 31 | Missing browser security headers on the live site | Fixed: headers in `_headers` and helmet; CSP enforced 2026-12-14, and every browser test runs under it | - |
 | 32 | Account enumeration and weak password rules | Partly fixed (S8 meter and common-password list); sign-up enumeration waits on S14 email | S14 (open), S8 (open) |
 | 33 | Login throttling is per IP only, and can lock out everyone | Fixed | S1, S15, S4 |
 | 34 | Session management gaps | Fixed (S7); a session list and `__Host-` cookie prefix are not planned | S7 (open) |
@@ -152,19 +152,6 @@ Fixed issues keep their row in the status index above; their full write-ups were
   `persist` before merging, or use a `BroadcastChannel`/versioned writes.
 
 ## Security review (read-only; nothing exploited, no attacks run against the live site)
-
-### 31. Missing browser security headers on the live site [confirmed with HEAD/GET requests]
-
-- `https://campus-nutrition.netlify.app/` returns only `Strict-Transport-Security`. **Absent:** `Content-Security-Policy`,
-  `X-Content-Type-Options: nosniff`, clickjacking protection (`frame-ancestors` / `X-Frame-Options`), `Referrer-Policy`,
-  `Permissions-Policy`. API responses (through the Netlify proxy) also lack them; the Express app uses no `helmet`
-  (`server/package.json` has no helmet).
-- Fix, client: add `client/public/_headers` (Netlify) with `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`,
-  `Permissions-Policy: camera=(), microphone=(), geolocation=()`, `X-Frame-Options: DENY` and a CSP. A strict CSP needs care:
-  `client/index.html` has an **inline theme script** (needs a hash or move it to a file) and loads CSS from **Fontshare**
-  (`api.fontshare.com`, `cdn.fontshare.com`: allow in `style-src`/`font-src` or, better, self-host General Sans, which also removes a third-party
-  dependency and a privacy leak of visitors' IPs). Start with `Content-Security-Policy-Report-Only`.
-- Fix, server: `app.use(helmet())` (JSON API CSP can be `default-src 'none'`).
 
 ### 32. Account enumeration and weak password rules [confirmed from code, low-medium]
 

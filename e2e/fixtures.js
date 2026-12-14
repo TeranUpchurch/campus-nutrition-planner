@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { test as base, expect } from '@playwright/test'
 
 // The synthetic menu lives in support/ so the test API (support/api-server.mjs)
@@ -30,6 +31,14 @@ const cancelledByWebKit = (text) =>
   /^Fetch API cannot load http:\s?\/\/?127\.0\.0\.1:\d+\/.* due to access control checks\.$/.test(
     text,
   )
+
+// The live site's Content-Security-Policy (client/public/_headers). `vite preview`
+// does not read that file, so every test page gets the policy here, enforced: a
+// change that the policy would block on the live site fails the tests (issue 31).
+// Tests run from the repository root (playwright.config.js).
+const CSP = readFileSync('client/public/_headers', 'utf8').match(
+  /Content-Security-Policy(?:-Report-Only)?: (.+)/,
+)[1]
 
 /**
  * `page` with dining menus mocked and console errors collected. Each test
@@ -69,12 +78,28 @@ export const test = base.extend({
     await use(errors)
   },
   page: async ({ page }, use) => {
+    await page.route(
+      (url) => !url.pathname.startsWith('/api/'),
+      async (route) => {
+        if (route.request().resourceType() !== 'document') return route.fallback()
+        const response = await route.fetch()
+        await route.fulfill({
+          response,
+          headers: { ...response.headers(), 'content-security-policy': CSP },
+        })
+      },
+    )
+    const blocked = []
+    page.on('console', (message) => {
+      if (/Content Security Policy/i.test(message.text())) blocked.push(message.text())
+    })
     await page.route('**/api/dining/*', async (route) => {
       const url = new URL(route.request().url())
       if (url.pathname.endsWith('/schools')) return route.fallback()
       await route.fulfill({ json: testMenu(url.searchParams.get('date') || undefined) })
     })
     await use(page)
+    expect(blocked, 'blocked by the live Content-Security-Policy').toEqual([])
   },
 })
 

@@ -22,6 +22,13 @@ test('the CSP allows every inline script in index.html by hash', () => {
   }
 })
 
+test('the CSP is enforced, not only reported (issue 31)', () => {
+  // Every browser test runs under this policy (e2e/fixtures.js), and the live site
+  // reported no violations on any page before it was enforced.
+  assert.match(headers, /^\s+Content-Security-Policy: /m)
+  assert.doesNotMatch(headers, /Content-Security-Policy-Report-Only/)
+})
+
 test('fonts are self-hosted: no outside stylesheet or font server', () => {
   assert.doesNotMatch(indexHtml, /fontshare/)
   assert.match(headers, /style-src 'self';/)
