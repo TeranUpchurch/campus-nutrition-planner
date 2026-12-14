@@ -505,58 +505,28 @@ So R1 makes half the app instant. The other half (menus, plans and food search) 
 - **P2 API versioning and input validation** (e.g. Zod) for the new sync endpoints; per-route rate limits (issue 13).
 - **P3 Analytics (privacy-friendly)** to learn which pages and buttons students actually use before building the larger items.
 
-## H11: agent usability walkthrough (2026-12-08)
+## H11: automated usability round (2026-12-14)
 
-**This is not a usability test.** The agent walked the first-visit tasks at
-360 x 740 (a common Android size) as a new guest. It reviewed screenshots of
-Dashboard, Log Food, Campus Dining (before and after picking a school), Meal
-Plan, Schedule, Trends, Profile, Sign up and Help. An agent knows the app's
-structure and can't show where real students get confused, hesitate or give up.
-The plan item (5 students, think-aloud, on their own phones) is still open.
+The owner chose an automated round instead of student sessions.
+`e2e/usability.spec.js` plays a first-time student at 390 x 844 doing the kit's
+tasks (`docs/USABILITY_TEST.md`), finding everything by its visible label, with a
+tap budget per task. It runs with the Chrome suite, so a path that breaks or grows
+fails CI. A second test checks seven pages for text under 12 px and sideways
+scrolling (none found).
 
-What worked:
+| Task | Taps | Note |
+|---|---|---|
+| First look | 0 | "Get started" and "Show my dining hall" are on the first screen |
+| Find your dining hall | 2 | choose the school, Show my dining hall |
+| Log lunch | 1 | Log on a dining card (#52) |
+| Fix a portion | 4 | Today, the food, servings, Save. **Was impossible from Today:** foods there were plain text; now each opens Log Food to edit it |
+| Set your targets | 6 | Profile, four answers, Save |
+| Get a meal plan | 1 | opening Plan makes one |
+| Add a class | 6 | schedule button, name, day, start, end, Add |
 
-- **Get started card:** first on the Dashboard, so the first action is clear.
-- **Bottom navigation:** short labels; the active tab is obvious.
-- **Campus Dining:**
-  - a school list with the dining hall under each name;
-  - after picking a school, meal period chips and macros per item are easy to scan.
-- **Empty states** are encouraging and say what to do (Log Food "Your day starts
-  here", Meal Plan).
+Still open, for a real student to confirm (an automated run can't tell):
 
-Findings, most important first (none fixed yet):
-
-1. **Fixed (2026-12-08):** **Meal Plan, first visit:**
-   - "Refresh this day" and "Print / Save as PDF" are greyed out, and the reason
-     ("Complete your nutrition profile and check your schedule") sits below them,
-     under the AI switch and the meal timing panel. On a phone the reason is
-     below the fold.
-   - Suggestion: put the reason directly under the disabled buttons, or replace
-     them with a "Set up your profile" button until the profile is complete.
-2. **Fixed (2026-12-08):** **Calorie numbers:** Log Food quick picks show values like `316.54 kcal`,
-   `536.8 kcal` and `122.22 kcal`. Two decimals suggest a precision the
-   estimates don't have, and make the list harder to scan. Suggestion: whole
-   calories in lists; keep decimals only for small amounts in grams.
-3. **Fixed (2026-12-08):** **Get started, height and weight:** the boxes show `175` and `70` as
-   placeholders. In the screenshot they read like values that are already filled
-   in. A student might think they don't need to enter anything, or might save
-   without noticing they weren't counted. Suggestion: use an empty box with a
-   hint ("e.g. 175") or a lighter placeholder colour.
-4. **Dashboard length:** for a new guest it is about 5 phone screens, and most of
-   it is zeros (four macro cards, Daily nutrition, four micronutrient groups).
-   Suggestion: until something is logged, fold "Daily nutrition" and
-   "Micronutrients" behind one "See your targets" link.
-5. **Fixed (2026-12-08, #51):** **Campus Dining: focus is lost after picking a school.**
-   - The pressed school card is removed when the menu appears, so keyboard focus
-     dropped to the page. Focus now moves to the dining hall heading.
-   - **Correction:** the "Skip to content" link seen over the page in the
-     screenshots is a Playwright artifact when it stitches tall screenshots. A
-     probe showed the link stays off-screen (top -84 px) and unfocused. Ignore it
-     in full-page and element screenshots.
-6. **Log Food, meal choice:** "Log to meal" defaults by the time of day, which is
-   good, but sits above the navigation bar and is easy to miss. A student might
-   log breakfast as lunch. Suggestion: repeat the meal in the add button
-   ("Add to lunch").
-
-Next: run the real five-student round (H11) and check whether 1 to 3 show up
-there before changing them, except 2 and 5, which are safe to fix any time.
+- On a phone the app's name is not on screen (the header shows the leaf logo
+  only), so "what does this app do?" rests on the Get started card.
+- Today is long for a new guest (most of it zeros until something is logged).
+- "Log to meal" on Log Food is chosen by the time of day and is easy to miss.

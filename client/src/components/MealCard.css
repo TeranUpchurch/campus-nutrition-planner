@@ -57,6 +57,26 @@
   font-size: var(--text-xs);
   line-height: 1.55;
 }
+.meal-card__food {
+  /* A full-width row, 44 px tall, so each food is an easy tap target on a phone. */
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+/* A quiet sign that the food opens: tap to change it. */
+.meal-card__food::after {
+  content: '›';
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 1.1em;
+}
+.meal-card__food:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
 .meal-card__add-btn {
   display: inline-flex;
   align-items: center;

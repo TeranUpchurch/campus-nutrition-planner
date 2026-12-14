@@ -187,10 +187,10 @@ function Dashboard() {
                     ...meal,
                     foods: dayEntries
                       .filter((entry) => entry.meal === meal.id)
-                      .map(
-                        (entry) =>
-                          `${entry.name} · ${entry.servings === 1 ? `${formatNumber(entry.servings)} serving` : `${formatNumber(entry.servings)} servings`}`,
-                      ),
+                      .map((entry) => ({
+                        id: entry.id,
+                        label: `${entry.name} · ${entry.servings === 1 ? `${formatNumber(entry.servings)} serving` : `${formatNumber(entry.servings)} servings`}`,
+                      })),
                   }}
                 />
               ))}

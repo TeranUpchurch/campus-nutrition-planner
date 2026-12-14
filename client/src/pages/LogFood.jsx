@@ -50,12 +50,29 @@ function FoodLogger({ params, setSearchParams }) {
       params: initialParams,
       today: campusToday(),
       defaultMeal: mealForMinute(campusMinute(new Date(), selectedDiningSchool().timezone)),
+      entries,
     }),
   )
   const { date, meal, source, errors, message, undo, editing, repeating } = state
   const editorRef = useRef(null)
   const focusEditor = () =>
     requestAnimationFrame(() => editorRef.current?.scrollIntoView({ block: 'start' }))
+  // Opened from a link to one logged food (Today's meal cards): show its editor,
+  // then drop ?edit= so a reload after saving does not open it again.
+  useEffect(() => {
+    if (!params.has('edit')) return
+    if (editing) focusEditor()
+    setSearchParams(
+      (current) => {
+        const next = new URLSearchParams(current)
+        next.delete('edit')
+        return next
+      },
+      { replace: true },
+    )
+    // Once, on arrival.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const changeDate = (next) => dispatch({ type: 'date', date: next })
   const today = campusToday()
   // The day lives in the address (`?date=`), replaced rather than pushed, so a
@@ -451,6 +468,8 @@ function LogFood() {
   // A new meal, source or dining food starts a fresh form; a new day does not.
   const formParams = new URLSearchParams(params)
   formParams.delete('date')
+  // Dropping ?edit= after arrival must not reset the form it opened.
+  formParams.delete('edit')
   return (
     <FoodLogger key={formParams.toString()} params={params} setSearchParams={setSearchParams} />
   )

@@ -53,7 +53,6 @@ See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs
 | --- | --- | --- | --- | --- | --- | --- |
 | H7 | "Gentle mode": option to hide calorie numbers and show balance/protein/fruit-veg/hydration instead; supportive microcopy; no red "over" states | Human factors | dashboard, nutrition components, profile preference stored per account | H5 | M | Toggle persists; screenshots reviewed by the user |
 | H10 | Smart reminders (opt-in): "dining hall opens in 30 min", never guilt; snooze/stop | notes C | needs PWA/push (Phase F) | D3 | H | Only after explicit consent flow |
-| H11 | Usability test round: 5 students on phones, think-aloud, record findings in `AGENT_NOTES.md` | all | - | H2-H6 | L | Findings triaged into new tasks |
 
 ## 5. Open decisions for the owner
 
@@ -69,7 +68,6 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 
 - **Privacy draft needs the owner:** fill the **[owner]** items in `docs/PRIVACY_DRAFT.md` (contact, Anthropic terms/retention, hosting regions, log retention, account-deletion promise, under-18 policy, effective date), then approve; the agent turns it into `/privacy` and links it.
 - **LICENSE for the public repo:** there is none, so the code is "all rights reserved" by default and others may not reuse it. If you want it open source, pick one (MIT is the simplest); code a collaborator wrote is theirs too, so check with them first. Nothing breaks without one.
-- **H11:** run the 5 sessions with `docs/USABILITY_TEST.md` and hand back the filled templates.
 
 **Owner decisions, 2026-12-08, third round (sync and others):** device sync is on for every signed-in account (no opt-in), with no first-sync notice; new key `cnp.sync.v1.user.<id>` approved; last write wins per entry; free database tier with a 90-day history cap; meal plans don't sync. The sign-out dialog (S17) and Account section (S7) copy is approved. Email provider (S14): still later. **Before `SYNC_ENABLED` is set on Render, the Privacy page must describe sync.**
 

@@ -14,9 +14,23 @@ import { formatNumber } from '../../../shared/locale.js'
 const SOURCES = ['common', 'dining', 'manual']
 
 /** `today` and `defaultMeal` are passed in so this module never reads the clock. */
-export function initialLogFoodState({ params, today, defaultMeal }) {
+export function initialLogFoodState({ params, today, defaultMeal, entries = [] }) {
   const requestedMeal = params.get('meal')
   const requestedSource = params.get('source')
+  // A link can open a logged food for editing (?edit=<id>), as Today's meal cards do.
+  const editing = entries.find((entry) => entry.id === params.get('edit'))
+  if (editing) {
+    return {
+      date: editing.date,
+      meal: editing.meal,
+      source: editing.source,
+      errors: {},
+      message: '',
+      undo: null,
+      editing,
+      repeating: null,
+    }
+  }
   return {
     // A link can choose a past day (?date=2026-12-05); otherwise today.
     date: logDayFromParam(params.get('date'), today),
