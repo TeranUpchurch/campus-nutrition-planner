@@ -7,8 +7,9 @@ import './MealCard.css'
 const MEAL_ICONS = { breakfast: 'sun', lunch: 'dining', dinner: 'moon', snacks: 'apple' }
 
 /**
- * One meal's foods and, once something is logged, its calories; Add opens Log
- * Food on that meal (and `date`, when not today).
+ * One meal's foods and, once something is logged, its calories. Each food opens
+ * Log Food to change it (a wrong portion is fixed where it is seen); Add opens
+ * Log Food on that meal (and `date`, when not today).
  */
 function MealCard({ meal, date, calories }) {
   return (
@@ -24,8 +25,16 @@ function MealCard({ meal, date, calories }) {
           )}
         </h3>
         <ul className="meal-card__foods">
-          {meal.foods.map((food, index) => (
-            <li key={index}>{food}</li>
+          {meal.foods.map((food) => (
+            <li key={food.id}>
+              <Link
+                to={`${ROUTES.LOG}?edit=${encodeURIComponent(food.id)}`}
+                className="meal-card__food"
+                aria-label={`Edit ${food.label}`}
+              >
+                {food.label}
+              </Link>
+            </li>
           ))}
           {!meal.foods.length && <li className="meal-card__empty">No foods logged yet</li>}
         </ul>

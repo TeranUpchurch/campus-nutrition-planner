@@ -137,3 +137,21 @@ test('a copy can be undone, and says how many foods it covered', () => {
   assert.equal(undone.undo, null)
   assert.equal(undone.message, 'Copy undone; 2 foods removed.')
 })
+
+test('a link can open a logged food for editing (?edit=id); an unknown id is ignored', () => {
+  const open = (query) =>
+    initialLogFoodState({
+      params: params(query),
+      today: '2026-12-07',
+      defaultMeal: 'lunch',
+      entries: [oatmeal],
+    })
+  const editing = open('edit=e1')
+  assert.equal(editing.editing, oatmeal)
+  assert.equal(editing.date, '2026-12-06')
+  assert.equal(editing.meal, 'breakfast')
+  assert.equal(editing.source, 'common')
+  const unknown = open('edit=nope')
+  assert.equal(unknown.editing, null)
+  assert.equal(unknown.meal, 'lunch')
+})
