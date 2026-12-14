@@ -1,5 +1,6 @@
 import { NUTRIENTS, NUTRIENT_LIST } from './nutrients.js'
 import { formatNumber } from './locale.js'
+import { mealCategory } from './planningEligibility.js'
 
 export const FOOD_LOG_STORAGE_KEY = 'cnp.foodLog.v1'
 export const MEALS = [
@@ -387,17 +388,23 @@ export function formatTotal(value, unit) {
 }
 
 /**
- * The log meal for a dining meal period, from its name. Brunch, and names that
- * say nothing about the time ("Grill"), follow the time of day instead.
+ * One published nutrition line for display, rounded like the totals so a menu
+ * never shows "398.596 kcal". Anything that is not a plain number ("< 5") is
+ * shown as the school wrote it.
+ */
+export function formatPublished(nutrient) {
+  const unit = nutrient.unit || (nutrient.id === 'calories' ? 'kcal' : '')
+  const amount = exactNumber(nutrient.value)
+  const value = amount === null ? String(nutrient.value) : formatTotal(amount, unit)
+  return unit ? `${value} ${unit}` : value
+}
+
+/**
+ * The log meal for a dining meal period: the planner's reading of its name
+ * (brunch counts as lunch), or the time of day for names like "Grill".
  */
 export function mealForPeriod(name, minute) {
-  const period = typeof name === 'string' ? name : ''
-  if (/brunch/i.test(period)) return minute < 11 * 60 ? 'breakfast' : 'lunch'
-  if (/breakfast/i.test(period)) return 'breakfast'
-  if (/lunch/i.test(period)) return 'lunch'
-  if (/dinner|supper/i.test(period)) return 'dinner'
-  if (/late|night|snack/i.test(period)) return 'snacks'
-  return mealForMinute(minute)
+  return mealCategory(typeof name === 'string' ? name : '') ?? mealForMinute(minute)
 }
 
 /**

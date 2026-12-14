@@ -18,6 +18,7 @@ import SchoolPicker from '@/components/campusDining/SchoolPicker'
 import SchoolCards from '@/components/campusDining/SchoolCards'
 import MenuFilters from '@/components/campusDining/MenuFilters'
 import DiningMenuResults from '@/components/campusDining/DiningMenuResults'
+import DiningPicks from '@/components/campusDining/DiningPicks'
 import DiningSidebar from '@/components/campusDining/DiningSidebar'
 import SkeletonCards from '@/components/SkeletonCards'
 import { formatDate } from '@shared/locale'
@@ -64,6 +65,7 @@ function CampusDining() {
     () => diningMenuSummary(filteredMeals, { search: deferredSearch, dietaryLabel }),
     [filteredMeals, deferredSearch, dietaryLabel],
   )
+  const pickMeal = menu?.meals.find((meal) => meal.id === selectedMeal)
   const dates = menuDateOptions(availableDates, date)
   const clearFilters = useCallback(() => {
     setMealId('all')
@@ -306,6 +308,10 @@ function CampusDining() {
                       search={search}
                       onSearch={setSearch}
                     />
+                  )}
+                  {/* While searching or filtering, the student is looking for something else. */}
+                  {pickMeal && !deferredSearch && dietaryLabel === 'all' && (
+                    <DiningPicks menu={menu} meal={pickMeal} school={school} onLog={quickLog} />
                   )}
                   <DiningMenuResults
                     menu={menu}

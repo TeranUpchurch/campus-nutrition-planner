@@ -52,7 +52,7 @@ See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs
 
 | ID | Task | Issues | Files | Depends | Risk | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| H3 (part) | Dining page: meal-period tabs, collapsed stations, compact cards (kcal + protein, expandable details), "Recommended for you" shelf | 56 | `CampusDining.jsx`, `DiningFoodCard.jsx`, CSS | H2 | M | Menu visible without scrolling past dessert stations; ordering is unit-tested |
+| H3 (part) | Dining page: desserts-last station ordering (the picks shelf shipped in #54) | 56 | `CampusDining.jsx`, CSS | H2 | M | Menu visible without scrolling past dessert stations; ordering is unit-tested |
 | H7 | "Gentle mode": option to hide calorie numbers and show balance/protein/fruit-veg/hydration instead; supportive microcopy; no red "over" states | Human factors | dashboard, nutrition components, profile preference stored per account | H5 | M | Toggle persists; screenshots reviewed by the user |
 | H10 | Smart reminders (opt-in): "dining hall opens in 30 min", never guilt; snooze/stop | notes C | needs PWA/push (Phase F) | D3 | H | Only after explicit consent flow |
 | H11 | Usability test round: 5 students on phones, think-aloud, record findings in `AGENT_NOTES.md` | all | - | H2-H6 | L | Findings triaged into new tasks |
@@ -107,7 +107,7 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 **Wording to approve (Phase H and legal)**
 
 - Allergen and "not affiliated" disclaimers (issues 38, 82) and any new health copy.
-- "Recommended for you" shelf and desserts-last ordering on the dining page (H3, issue 56).
+- "Picks for your targets" wording on Dining (#54) and desserts-last ordering (H3, issue 56).
 - Legal pages, licence and attributions (Q8, issue 81), in-product help and feedback (Q15, issue 88).
 - `security.txt` contact address (S18, issue 67).
 - Confirm the Paperpillar template licence (decision 3).

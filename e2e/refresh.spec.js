@@ -86,8 +86,9 @@ test('a closed dining station builds its foods only when opened', async ({ page,
   await page.goto('/dining')
   const stations = page.locator('details.dining__station')
   await expect(stations).toHaveCount(5)
-  // More than three stations: all closed, and no food cards built yet.
-  await expect(page.locator('.dining-food')).toHaveCount(0)
+  // More than three stations: all closed, and no food cards built yet. (The picks above the
+  // menu are their own cards, so count only inside the stations.)
+  await expect(stations.locator('.dining-food')).toHaveCount(0)
   await stations.nth(2).locator('summary').click()
   const cards = stations.nth(2).locator('.dining-food')
   await expect(cards).toHaveCount(griddle.items.length)

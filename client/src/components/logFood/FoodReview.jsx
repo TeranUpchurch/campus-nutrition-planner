@@ -5,6 +5,7 @@ import {
   foodFromCommon,
   foodFromDining,
   formatAmount,
+  formatTotal,
   validateFoodEntry,
 } from '@shared/foodLog'
 import { useDiningFood } from '@/hooks/useDiningFood'
@@ -118,7 +119,7 @@ function FoodReview({
             <span>{nutrient.label}</span>
             <strong>
               {food.nutrients[nutrient.id] !== undefined && Number(servings) > 0
-                ? `${formatAmount(food.nutrients[nutrient.id] * Number(servings))} ${nutrient.unit}`
+                ? `${formatTotal(food.nutrients[nutrient.id] * Number(servings), nutrient.unit)} ${nutrient.unit}`
                 : 'Not known'}
             </strong>
           </div>
