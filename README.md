@@ -42,8 +42,8 @@ Stack: React 19 + Vite (`client/`), Express 5 + MongoDB (`server/`), shared ES m
 - **Accessible.** axe scans on every page, 44 px tap targets checked at 320 px wide,
   keyboard paths, and reduced motion respected.
 - **Secure by default.** scrypt password hashing, httpOnly session cookies, writes accepted
-  only from the site's own origin, rate limits, Helmet headers, a Content Security Policy
-  (report-only for now), secret scanning and Dependabot.
+  only from the site's own origin, rate limits, Helmet headers, an enforced Content Security
+  Policy that every browser test runs under, secret scanning and Dependabot.
 - **Free to run.** Netlify (client), Render's free tier (API, kept awake by a scheduled
   GitHub workflow) and MongoDB Atlas's free tier.
 

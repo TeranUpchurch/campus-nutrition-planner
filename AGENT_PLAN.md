@@ -31,7 +31,6 @@ Open tasks only; **(part)** means partly done. Risk: **L** low (copy/CSS/config)
 
 | ID | Task | Issues | Files | Depends | Risk | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| S11 | Enforce CSP after a week of report-only data (user approval) | 31 | `_headers` | S2 | H | No violations in real traffic |
 | S14 | Email verification + password reset (needs the user's email provider decision); delete unverified accounts after 7 days; generic signup response | 60,32 | auth routes, new model fields, `Auth.jsx` | S4, user decision | H | Pre-hijack scenario test fails to take over an email |
 | S18 (part) | Real `robots.txt`, `/.well-known/security.txt` (owner: contact), 404 status for missing assets/dotfiles ✓, noindex not-found page ✓ | 67 | `client/public/`, `_redirects`, `PlaceholderPage.jsx` | - | L | `curl -I` shows 404 for `/.env` and `/assets/missing.js` |
 | S19 (part) | (Optional) secret header injected by Netlify and required by Express for non-GET (owner); trim root JSON ✓ | 68 | `netlify.toml`/`_redirects`, `app.js` | S3 | M (misconfig breaks writes; stage carefully, ask the user) | Direct calls to Render without the header get 403 for writes; site works |
@@ -66,7 +65,7 @@ See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs
 
 The owner asked (2026-12-07) to keep working on what does not need them and to collect these for later. Each item says what the agent needs back.
 
-**Owner decisions, 2026-12-09:** sync text on Profile → Account approved as written; "Delete my synced data" text approved as written; sign-out note while sync is on: "Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in." (shorter version); leaf favicon kept. Privacy page: the agent drafts it (`docs/PRIVACY_DRAFT.md`, not live) for the owner's review; it must ship before `SYNC_ENABLED` is turned on. Email provider (S14): decide later. Other items at the agent's judgment, nothing costly or high-upkeep: the agent prepared the H11 kit (`docs/USABILITY_TEST.md`); S11 CSP enforcement stays parked; the H3 shelf and desserts-last shipped in #54 and #56 (owner approved the wording, 2026-12-13).
+**Owner decisions, 2026-12-09:** sync text on Profile → Account approved as written; "Delete my synced data" text approved as written; sign-out note while sync is on: "Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in." (shorter version); leaf favicon kept. Privacy page: the agent drafts it (`docs/PRIVACY_DRAFT.md`, not live) for the owner's review; it must ship before `SYNC_ENABLED` is turned on. Email provider (S14): decide later. Other items at the agent's judgment, nothing costly or high-upkeep: the agent prepared the H11 kit (`docs/USABILITY_TEST.md`); the CSP was enforced on 2026-12-14 after the live site reported no violations (owner: "do whatever you think is best for the CSP"); the H3 shelf and desserts-last shipped in #54 and #56 (owner approved the wording, 2026-12-13).
 
 - **Privacy draft needs the owner:** fill the **[owner]** items in `docs/PRIVACY_DRAFT.md` (contact, Anthropic terms/retention, hosting regions, log retention, account-deletion promise, under-18 policy, effective date), then approve; the agent turns it into `/privacy` and links it.
 - **LICENSE for the public repo:** there is none, so the code is "all rights reserved" by default and others may not reuse it. If you want it open source, pick one (MIT is the simplest); code a collaborator wrote is theirs too, so check with them first. Nothing breaks without one.
@@ -84,7 +83,6 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 - R1/R2: leave the account check as it is.
 - H8: build it. No "lose weight" goal under 18, gentler copy, and a "prefer not to say" sex option that uses averaged targets.
 - S14 email provider: decide later.
-- S11 CSP: keep it report-only; no enforcement planned.
 - M12 "complete this day": skip.
 - M10 goal weight or trend-adjusted targets: neither.
 - Q8/Q15: draft About, Help and Attributions pages now. Privacy and Terms wait for the owner and legal review.
