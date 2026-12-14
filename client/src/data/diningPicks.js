@@ -9,6 +9,9 @@ const MIN_MEAL_CALORIES = 200
 // Foods smaller than this are toppings and sides (salad-bar tuna, a scoop of
 // tofu), not something to build a meal on; checked against real menus.
 const MIN_FOOD_CALORIES = 200
+// "The most protein for the calories" should mean real protein: below 15% of
+// calories (200 kcal of pork sausage with 5 g) a food is not a protein pick.
+const MIN_PROTEIN_SHARE = 0.15
 const MAIN_MEALS = ['breakfast', 'lunch', 'dinner']
 
 /** This meal and the main meals after it today: they share the calories left. */
@@ -36,7 +39,8 @@ export function diningPicks(meal, { caloriesLeft, mealsLeft, profile, limit = 3 
   for (const station of meal.stations) {
     for (const item of station.items) {
       const { calories, protein } = diningNutrients(item)
-      if (!(calories >= MIN_FOOD_CALORIES && calories <= budget && protein >= 0)) continue
+      if (!(calories >= MIN_FOOD_CALORIES && calories <= budget)) continue
+      if (!((protein * 4) / calories >= MIN_PROTEIN_SHARE)) continue
       if (!['main', 'protein'].includes(foodRole({ name: item.name, nutrients: { protein } })))
         continue
       if (!eligibleFood(item, diet).eligible) continue

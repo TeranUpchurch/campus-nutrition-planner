@@ -227,7 +227,11 @@ export function normalizeDiningMenu(raw, schoolId = '') {
               ...station,
               id: idOf(station.id, `station-${stationIndex}`),
               name: text(station.name),
-              items: list(station.items).filter(isObject).map(normalizeItem),
+              // A food without a name cannot be recognized or logged (MIT lists some).
+              items: list(station.items)
+                .filter(isObject)
+                .map(normalizeItem)
+                .filter((item) => item.name.trim() !== ''),
             })),
         ),
       })),
