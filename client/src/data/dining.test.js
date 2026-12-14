@@ -118,7 +118,20 @@ test('empty or broken menu parts become safe empty values', () => {
       hours: 'closed',
       meals: [
         null,
-        { id: 7, stations: [{ items: [{ id: 'x', name: null, labels: 'Vegan' }, 'junk'] }] },
+        {
+          id: 7,
+          stations: [
+            {
+              items: [
+                { id: 'x', name: 'Soup', labels: 'Vegan' },
+                'junk',
+                // A food with no name says nothing a student can use (MIT publishes some).
+                { id: 'y', name: null },
+                { id: 'z', name: '  ' },
+              ],
+            },
+          ],
+        },
       ],
     },
     'uc-davis',
@@ -134,7 +147,7 @@ test('empty or broken menu parts become safe empty values', () => {
   assert.equal(menu.meals[0].id, '7')
   assert.equal(menu.meals[0].stations[0].items.length, 1)
   const item = menu.meals[0].stations[0].items[0]
-  assert.equal(item.name, '')
+  assert.equal(item.name, 'Soup')
   assert.deepEqual(item.labels, [])
   // The normalized menu can be filtered and formatted without throwing.
   assert.doesNotThrow(() => filterDiningMeals(menu.meals, { search: 'x' }))
