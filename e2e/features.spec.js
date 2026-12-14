@@ -1170,10 +1170,40 @@ test.describe('Meal Plan actions', () => {
     await expect(page.getByText('Menu-based plan')).toBeVisible()
   }
 
+  test('a planned meal logs as planned in one tap, and Undo takes it back', async ({ page }) => {
+    await openTodaysFullPlan(page)
+    const breakfast = page.locator('.planner-meal').first()
+    const planned = await breakfast
+      .locator('.planner-meal__foods li')
+      .evaluateAll((rows) =>
+        rows.map(
+          (row) =>
+            `${row.querySelector('strong').textContent} × ${row.querySelector('select').value}`,
+        ),
+      )
+    await breakfast.getByRole('button', { name: 'Log as planned' }).click()
+    await expect(breakfast.getByRole('button', { name: 'Meal logged' })).toBeDisabled()
+    // Logged: changing portions afterwards is no longer offered.
+    await expect(breakfast.getByRole('button', { name: 'Log with changes' })).toHaveCount(0)
+    const readLog = () => page.evaluate(() => JSON.parse(localStorage.getItem('cnp.foodLog.v1')))
+    const stored = await readLog()
+    // Exactly the planned foods at the planned servings.
+    expect(stored.map((entry) => `${entry.name} × ${entry.servings}`).sort()).toEqual(
+      planned.sort(),
+    )
+    expect(stored.every((entry) => entry.meal === 'breakfast')).toBe(true)
+
+    const toast = page.locator('.toast')
+    await expect(toast).toContainText('Breakfast added to your food log.')
+    await toast.getByRole('button', { name: 'Undo' }).click()
+    await expect(breakfast.getByRole('button', { name: 'Log as planned' })).toBeEnabled()
+    expect(await readLog()).toEqual([])
+  })
+
   test('a planned meal is reviewed and logged, and shows as logged', async ({ page }) => {
     await openTodaysFullPlan(page)
     const breakfast = page.locator('.planner-meal').first()
-    await breakfast.getByRole('button', { name: 'Review & log' }).click()
+    await breakfast.getByRole('button', { name: 'Log with changes' }).click()
     await expect(
       breakfast.getByRole('heading', { name: 'What did you actually eat?' }),
     ).toBeVisible()
@@ -1189,7 +1219,7 @@ test.describe('Meal Plan actions', () => {
     await expect(toast).toContainText('Breakfast added to your food log.')
     await toast.getByRole('button', { name: 'Undo' }).click()
     await expect(toast).toContainText('Breakfast removed from your food log.')
-    await expect(breakfast.getByRole('button', { name: 'Review & log' })).toBeEnabled()
+    await expect(breakfast.getByRole('button', { name: 'Log with changes' })).toBeEnabled()
     expect(await readLog()).toEqual([])
   })
 

@@ -39,7 +39,7 @@ and wellness, university IT.
 | Dashboard: daily goals for calories, macros, micros                            | Done    | Dashboard (macros and 29 micronutrients).                                                                                  |
 | Dashboard: recommended campus meals and timing                                 | Done    | Meal Plan page; the Dashboard links to it.                                                                                 |
 | Meals grouped as breakfast, lunch, dinner, snacks, pre/intra-workout           | Partly  | Breakfast, lunch, dinner and snacks. No workout-meal category yet.                                                         |
-| Log a recommended meal; reject it or log something else                        | Done    | Meal Plan: "Review & log", "Swap meal", "Keep this meal"; Log Food for anything else.                                      |
+| Log a recommended meal; reject it or log something else                        | Done    | Meal Plan: "Log as planned", "Log with changes", "Swap meal", "Keep this meal"; Log Food for anything else.                |
 | Search common foods, choose a quantity, edit or delete a logged food           | Done    | Log Food (USDA-based common food catalog).                                                                                 |
 | Enter a food manually                                                          | Done    | Log Food, "Manual entry".                                                                                                  |
 | Daily totals update as food is logged                                          | Done    | Dashboard and Meal Plan's projected day.                                                                                   |
