@@ -123,3 +123,27 @@ test('on a tie, the food closer to the meal budget comes first', () => {
     ['Chicken sandwich', 'Turkey sandwich'],
   )
 })
+
+test('a pick gets at least 15% of its calories from protein', () => {
+  const breakfast = {
+    id: 'b',
+    name: 'Breakfast',
+    stations: [
+      {
+        id: 'grill',
+        name: 'Grill',
+        items: [
+          food('1', 'Pork sausage', 200, 5),
+          food('2', 'Chorizo potato breakfast bowl', 270, 8),
+          food('3', 'Bacon egg and cheese biscuit', 285, 11),
+        ],
+      },
+    ],
+  }
+  const { picks } = diningPicks(breakfast, { caloriesLeft: 2100, mealsLeft: 3, profile: null })
+  // 10% and 12% are not protein picks; 15.4% is.
+  assert.deepEqual(
+    picks.map((pick) => pick.item.name),
+    ['Bacon egg and cheese biscuit'],
+  )
+})
