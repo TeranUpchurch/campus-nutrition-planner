@@ -13,6 +13,7 @@ import {
   resolveDiningSchool,
   todayTimezoneFor,
   diningStatusOpen,
+  extrasLast,
 } from './dining.js'
 
 const foods = [
@@ -278,4 +279,63 @@ test('the status line counts as open only when the site says it is serving', () 
     undefined,
   ])
     assert.equal(diningStatusOpen(closed), false, String(closed))
+})
+
+test('dessert, topping and drink stations come after the meals, otherwise in menu order', () => {
+  const names = [
+    'Sweets Breakfast',
+    'Grill',
+    'Desserts',
+    'Breakfast toppings',
+    'Bakery',
+    'Beverages',
+    'Ice cream',
+    'Soup station',
+    'The flatiron sauces',
+    'Condiments',
+    'Frozen Treats',
+    'Dressings',
+    'Salad Bar',
+  ]
+  const stations = names.map((name, index) => ({ id: `s${index}`, name, items: [] }))
+  assert.deepEqual(
+    extrasLast(stations).map((station) => station.name),
+    [
+      'Grill',
+      'Bakery',
+      'Soup station',
+      'Salad Bar',
+      'Sweets Breakfast',
+      'Desserts',
+      'Breakfast toppings',
+      'Beverages',
+      'Ice cream',
+      'The flatiron sauces',
+      'Condiments',
+      'Frozen Treats',
+      'Dressings',
+    ],
+  )
+  // A menu with no such stations keeps its order (and its array).
+  const plain = stations.filter((station) => ['Grill', 'Bakery'].includes(station.name))
+  assert.equal(extrasLast(plain), plain)
+})
+
+test('the menu puts dessert stations last in every meal', () => {
+  const menu = normalizeDiningMenu({
+    meals: [
+      {
+        id: 'lunch',
+        name: 'Lunch',
+        stations: [
+          { id: 'd', name: 'Desserts', items: [] },
+          { id: 'g', name: 'Grill', items: [] },
+        ],
+      },
+    ],
+  })
+  assert.deepEqual(
+    menu.meals[0].stations.map((station) => station.id),
+    ['g', 'd'],
+  )
 })
