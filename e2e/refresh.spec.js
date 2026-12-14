@@ -28,7 +28,9 @@ test('Today shows the week at a glance, averaged over days with food', async ({ 
   const week = page.getByRole('region', { name: 'This week' })
   const average = days.length === 2 ? '700' : '600'
   await expect(week.locator('.week-glance__average')).toHaveText(`${average} kcal a day on average`)
-  await expect(week.getByText(`${days.length} days logged`, { exact: false })).toBeVisible()
+  // On a Monday only one day is logged, and the card says "1 day".
+  const logged = days.length === 1 ? '1 day logged' : `${days.length} days logged`
+  await expect(week.getByText(logged, { exact: false })).toBeVisible()
   await expect(week.locator('.week-glance__bar')).toHaveCount(days.length)
   // Screen readers get each day's number as text.
   await expect(week.locator('.sr-only')).toContainText('kcal')
