@@ -5,6 +5,10 @@ minutes each. Five people find most of the big problems; more sessions mostly
 find the same ones again. The agent's own walkthrough (AGENT_NOTES, H11) is not
 a substitute: it can't tell what confuses a real first-time user.
 
+An automated version of tasks 1 to 7 runs with every pull request
+(`e2e/usability.spec.js`): a first-time student on a phone, a tap budget per
+task. It keeps the paths short; only real students show what confuses people.
+
 ## Before the sessions
 
 - **Who:** students aged **18 or over** who haven't used the app. If you want
