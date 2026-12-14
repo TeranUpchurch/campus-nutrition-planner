@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppIcon from '@/components/AppIcon'
 import { PORTIONS, mealIsLogged, mealServiceEnd, optionTotals } from '@/data/planning'
-import { PLAN_STATS, mealStatusLabel } from '@/data/plannerView'
+import { PLAN_STATS, mealStatusLabel, reviewPortions } from '@/data/plannerView'
 import { formatTotal } from '@shared/foodLog'
 import { mealTimeLabel } from '@/data/mealTimes'
 import { ROUTES } from '@/utils/navigation'
@@ -111,15 +111,27 @@ export default function PlannedMeal({ meal, planner, minute }) {
         ))}
       </details>
       <div className="planner-meal__actions">
+        {/* Most students eat what was planned, so that is one tap (with Undo in the
+            toast); the review form is for when they ate something different. */}
         <button
           type="button"
           className="planner__primary"
           disabled={disabled || review || dateIsFuture}
-          onClick={beginReview}
+          onClick={() => planner.logMeal(meal, reviewPortions(meal))}
         >
           <AppIcon name={logged ? 'log' : 'plus'} size={16} />
-          {logged ? 'Meal logged' : dateIsFuture ? 'Log on this date' : 'Review & log'}
+          {logged ? 'Meal logged' : dateIsFuture ? 'Log on this date' : 'Log as planned'}
         </button>
+        {!logged && !dateIsFuture && (
+          <button
+            type="button"
+            className="planner__secondary"
+            disabled={disabled || review}
+            onClick={beginReview}
+          >
+            Log with changes
+          </button>
+        )}
         <button
           type="button"
           className="planner__secondary"

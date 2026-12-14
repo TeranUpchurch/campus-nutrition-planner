@@ -13,8 +13,9 @@ recurring schedule, and foods logged on that date.
    at once with **Plan all 7 days**. The Dashboard does not start planning.
 4. Review foods, published serving sizes, locations, and suggested eating times.
    Swap a meal, edit portions, or keep a meal during regeneration.
-5. Choose **Review & log**, select what was actually eaten, adjust actual
-   portions, and save. Only saved food contributes to consumed totals.
+5. Choose **Log as planned** to save the meal as shown (Undo is in the
+   message), or **Log with changes** to select what was actually eaten and
+   adjust portions first. Only saved food contributes to consumed totals.
 6. Log food from the planner or from **Log Food**. The plan automatically
    updates the remaining suggestions for the affected date when you return to
    Meal Plan. **Refresh this day** is available to retry or
