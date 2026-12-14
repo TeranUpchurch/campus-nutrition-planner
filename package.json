@@ -26,7 +26,8 @@
     "test": "npm run test --workspaces --if-present && npm run test:shared",
     "test:shared": "node --test \"shared/**/*.test.js\"",
     "test:e2e": "playwright test",
-    "lint:e2e": "eslint --config e2e/eslint.config.mjs e2e playwright.config.js"
+    "lint:e2e": "eslint --config e2e/eslint.config.mjs e2e playwright.config.js",
+    "screenshots": "node scripts/screenshots.mjs"
   },
   "engines": {
     "node": ">=24",
