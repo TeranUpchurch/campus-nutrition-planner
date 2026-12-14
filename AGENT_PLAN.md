@@ -52,7 +52,6 @@ See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs
 
 | ID | Task | Issues | Files | Depends | Risk | Done when |
 | --- | --- | --- | --- | --- | --- | --- |
-| H3 (part) | Dining page: desserts-last station ordering (the picks shelf shipped in #54) | 56 | `CampusDining.jsx`, CSS | H2 | M | Menu visible without scrolling past dessert stations; ordering is unit-tested |
 | H7 | "Gentle mode": option to hide calorie numbers and show balance/protein/fruit-veg/hydration instead; supportive microcopy; no red "over" states | Human factors | dashboard, nutrition components, profile preference stored per account | H5 | M | Toggle persists; screenshots reviewed by the user |
 | H10 | Smart reminders (opt-in): "dining hall opens in 30 min", never guilt; snooze/stop | notes C | needs PWA/push (Phase F) | D3 | H | Only after explicit consent flow |
 | H11 | Usability test round: 5 students on phones, think-aloud, record findings in `AGENT_NOTES.md` | all | - | H2-H6 | L | Findings triaged into new tasks |
@@ -67,7 +66,7 @@ See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs
 
 The owner asked (2026-12-07) to keep working on what does not need them and to collect these for later. Each item says what the agent needs back.
 
-**Owner decisions, 2026-12-09:** sync text on Profile → Account approved as written; "Delete my synced data" text approved as written; sign-out note while sync is on: "Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in." (shorter version); leaf favicon kept. Privacy page: the agent drafts it (`docs/PRIVACY_DRAFT.md`, not live) for the owner's review; it must ship before `SYNC_ENABLED` is turned on. Email provider (S14): decide later. Other items at the agent's judgment, nothing costly or high-upkeep: the agent prepared the H11 kit (`docs/USABILITY_TEST.md`); S11 CSP enforcement and the H3 shelf/desserts-last stay parked.
+**Owner decisions, 2026-12-09:** sync text on Profile → Account approved as written; "Delete my synced data" text approved as written; sign-out note while sync is on: "Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in." (shorter version); leaf favicon kept. Privacy page: the agent drafts it (`docs/PRIVACY_DRAFT.md`, not live) for the owner's review; it must ship before `SYNC_ENABLED` is turned on. Email provider (S14): decide later. Other items at the agent's judgment, nothing costly or high-upkeep: the agent prepared the H11 kit (`docs/USABILITY_TEST.md`); S11 CSP enforcement stays parked; the H3 shelf and desserts-last shipped in #54 and #56 (owner approved the wording, 2026-12-13).
 
 - **Privacy draft needs the owner:** fill the **[owner]** items in `docs/PRIVACY_DRAFT.md` (contact, Anthropic terms/retention, hosting regions, log retention, account-deletion promise, under-18 policy, effective date), then approve; the agent turns it into `/privacy` and links it.
 - **LICENSE for the public repo:** there is none, so the code is "all rights reserved" by default and others may not reuse it. If you want it open source, pick one (MIT is the simplest); code a collaborator wrote is theirs too, so check with them first. Nothing breaks without one.
@@ -107,7 +106,6 @@ The owner asked (2026-12-07) to keep working on what does not need them and to c
 **Wording to approve (Phase H and legal)**
 
 - Allergen and "not affiliated" disclaimers (issues 38, 82) and any new health copy.
-- "Picks for your targets" wording on Dining (#54) and desserts-last ordering (H3, issue 56).
 - Legal pages, licence and attributions (Q8, issue 81), in-product help and feedback (Q15, issue 88).
 - `security.txt` contact address (S18, issue 67).
 - Confirm the Paperpillar template licence (decision 3).

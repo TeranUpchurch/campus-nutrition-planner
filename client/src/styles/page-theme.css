@@ -224,10 +224,6 @@
   letter-spacing: -0.03em;
   font-weight: 700;
 }
-.app__workspace .dining__eyebrow {
-  font-size: var(--text-xs);
-  color: var(--accent);
-}
 .app__workspace .dining__quick-links,
 .app__workspace .dining__source-link {
   font-size: 0.75rem;
@@ -361,8 +357,13 @@
   .app__workspace .dining__school-form {
     padding: 20px;
   }
+  /* Phones: a compact hall card, so the menu starts on the first screen. */
   .app__workspace .dining__cafe-heading {
-    padding: 22px;
+    padding: 18px 20px;
+    gap: var(--space-2);
+  }
+  .app__workspace .dining__cafe-heading h3 {
+    font-size: 1.6rem;
   }
 }
 @media (max-width: 600px) {
@@ -453,7 +454,22 @@
   grid-column: 2;
   grid-row: 2;
 }
+.app__workspace .dining__filters > .dining__diet-note {
+  grid-column: 1 / -1;
+}
 @media (max-width: 600px) {
+  /* The label list is short ("Vegetarian" is the longest): its own width, the rest for search. */
+  .app__workspace .dining__filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  /* The source sits beside a short status ("Open") and wraps under a long one. */
+  .app__workspace .dining__status-source {
+    flex-basis: auto;
+    padding-left: 0;
+  }
+}
+/* Only very narrow phones stack the two; side by side they save a screen row. */
+@media (max-width: 359px) {
   .app__workspace .dining__filters {
     grid-template-columns: minmax(0, 1fr);
   }

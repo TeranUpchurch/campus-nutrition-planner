@@ -68,6 +68,25 @@ test('Dining shows whether the hall is open, and each food’s calories under it
   await expect(page.locator('.dining-food__kcal').first()).toContainText(/\d+ kcal/)
 })
 
+test('on a phone, the menu starts on the first screen of Dining', async ({ page, errors }) => {
+  await page.setViewportSize({ width: 375, height: 812 })
+  await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+  await page.goto('/dining')
+  // The menu's first block (the picks) starts above the bottom navigation bar.
+  const first = page.locator('.dining-picks')
+  await expect(first).toBeVisible()
+  const top = await first.evaluate((block) => block.getBoundingClientRect().top + window.scrollY)
+  const navTop = await page
+    .getByRole('navigation', { name: 'Main' })
+    .evaluate((nav) => nav.getBoundingClientRect().top)
+  expect(top).toBeLessThan(navTop - 40)
+  // What moved off the top is still on the page.
+  await expect(page.getByRole('button', { name: 'Reload menu' })).toBeVisible()
+  await expect(page.getByText(/^Menu checked/)).toBeVisible()
+  await expect(page.getByText('Dining hours are shown in campus local time.')).toBeVisible()
+  expect(errors).toEqual([])
+})
+
 test('opening Meal timing leaves the button where it was', async ({ page, errors }) => {
   await page.addInitScript((profile) => {
     localStorage.setItem('cnp.school.v1', 'pacific')

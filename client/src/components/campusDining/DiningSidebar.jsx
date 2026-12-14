@@ -21,6 +21,7 @@ export default function DiningSidebar({ menu, school, date }) {
     <aside className="dining__sidebar" aria-label="Dining hours and information">
       <section className="dining__panel" id="dining-hours">
         <h4>Hours for {formatDiningDate(date)}</h4>
+        <p className="dining__muted">Dining hours are shown in campus local time.</p>
         <HoursList rows={menu.hours.daily} />
         <details className="dining__weekly-hours">
           <summary>Weekly dining hours</summary>

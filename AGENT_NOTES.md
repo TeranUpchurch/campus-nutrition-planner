@@ -69,7 +69,7 @@ Totals: 63 fixed (plus 98 and 99, found and fixed), 1 verified OK, 10 partly fix
 | 53 | Internal/ops wording shown to end users | Fixed | H4 |
 | 54 | Theme selector takes its own row on phones | Fixed | H9 |
 | 55 | Choosing a school is three steps and relies on typing | Fixed | H2 |
-| 56 | Dining list starts with desserts and has no "for you" ordering | Partly fixed (needs owner) | H3 (part) |
+| 56 | Dining list starts with desserts and has no "for you" ordering | Fixed (#54 picks, #56 desserts last, phone header) | - |
 | 57 | Age and sex model gaps | Fixed (H8: no Lose weight under 18; Prefer not to say) | H8 (open) |
 | 58 | Sign-up promise vs reality | Fixed (H1 copy; follows the sync switch since 2026-12-09) | H1 (open) |
 | 59 | Dependencies: `npm audit` reports 17 advisories (3 critical, 9 high, 5 moderate); all have fixes | Fixed | S12 |
@@ -195,12 +195,6 @@ Fixed issues keep their row in the status index above; their full write-ups were
 - Log Food: servings of `0`, `-1`, `1e9`, `0.0001`, `99999` and empty were **rejected without writing** to storage; `1.5` and `0.25` saved; dashboard totals matched (2 servings of banana = 244.44 kcal).
   A meal must be picked first: the error "Choose a meal" blocks everything else.
 - Not conclusive: a deliberately full `localStorage` did not reproduce a failed save in the test (the write still succeeded), so the quota warning path in `FoodLogProvider` remains untested.
-
-### 56. Dining list starts with desserts and has no "for you" ordering [partly fixed 2026-12-07, H3 part]
-
-- Pacific's brunch list began with m&m's/chocolate chip/snickerdoodle cookies (station order) and every item shows a full nutrition block inline, so the page is very long (140 KB of JSON, hundreds of cards).
-  Fix: meal-period tabs, collapsed stations, a "Best for your goals today" and "High protein" shelf, compact cards with calories + protein and an expandable "Nutrition & ingredients" (the label exists), and a sticky filter bar.
-- **Update (H3 part):** meal periods are one-tap buttons; with more than 3 stations each collapses to "Station · N items" (open while searching or filtering by label, so results are never hidden); cards are compact (Log beside the name, four macros in one row, serving next to the labels; 388 -> 270 px at 375 px). A test menu with 6 stations of 4 items is 2,424 px tall collapsed. Still open, waiting for owner approval because they steer choices: a "Recommended for you" / high-protein shelf and ordering dessert stations last.
 
 ## Human factors: how a real student uses this, and what that implies (psychology-informed)
 
@@ -427,10 +421,8 @@ So R1 makes half the app instant. The other half (menus, plans and food search) 
 
 ### B. Logging food faster (the daily-use loop)
 
-- **Done for dining cards (#52), recent foods already had it: one-tap Add with Undo.** Still open: plan meals
-  (see the next item).
-- **P1 "Log this meal as planned" button** on each planned meal in Meal Plan (adds all its foods in one tap), plus
-  "Mark as skipped". Today users must review portions food by food.
+- **Done: one-tap logging with Undo** on dining cards (#52), recent foods, and planned meals ("Log as planned", #55).
+  Still open, if students ask: "Mark as skipped" on a planned meal.
 - **P2 Quick servings stepper** (-/+ buttons and presets 1/2, 1, 1 1/2, 2) in place of typing numbers; large tap targets on mobile.
 - **P2 Copy yesterday / copy a meal** ("Repeat breakfast from yesterday"), and **saved meals/favorites** ("My usual oatmeal")
   as a one-tap bundle. Recent foods (max 6) could grow to a searchable history with a star toggle.

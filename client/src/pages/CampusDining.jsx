@@ -195,8 +195,8 @@ function CampusDining() {
       ) : (
         <>
           <div className="dining__cafe-heading">
+            {/* The school is named on the line above; this card is the hall itself. */}
             <div>
-              <p className="dining__eyebrow">{school.name}</p>
               <h3 ref={cafeHeading} tabIndex={-1}>
                 {school.cafe.name}
               </h3>
@@ -212,7 +212,6 @@ function CampusDining() {
                   <span className="dining__status-source">As reported by the dining site</span>
                 </p>
               )}
-              <p className="dining__muted">Dining hours are shown in campus local time.</p>
             </div>
             <div className="dining__quick-links">
               {menu && <a href="#dining-hours">Dining hours ↓</a>}
@@ -245,27 +244,6 @@ function CampusDining() {
                 ))}
               </select>
             </div>
-            {/* While the error shows, its own Try again does this (U21). */}
-            {!error && (
-              <button
-                type="button"
-                className="dining__link-button"
-                disabled={loading}
-                onClick={reload}
-              >
-                Reload menu
-              </button>
-            )}
-            {menu?.fetchedAt && (
-              <p className="dining__checked">
-                Menu checked{' '}
-                {formatDate(new Date(menu.fetchedAt), {
-                  timeZone: menu.timezone,
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                })}
-              </p>
-            )}
           </div>
           {loading && (
             <p className="dining__loading" role="status">
@@ -296,7 +274,11 @@ function CampusDining() {
               )}
               <div className="dining__layout">
                 <section className="dining__menu" aria-labelledby="dining-menu-heading">
-                  <h4 id="dining-menu-heading">Menu for {formatDiningDate(date)}</h4>
+                  {/* The date picker just above already shows the date; screen readers
+                      still get the section's name. */}
+                  <h4 id="dining-menu-heading" className="sr-only">
+                    Menu for {formatDiningDate(date)}
+                  </h4>
                   {/* Nothing to filter on a day without a menu. */}
                   {menu.meals.length > 0 && (
                     <MenuFilters
@@ -324,6 +306,26 @@ function CampusDining() {
                     onClearFilters={clearFilters}
                     onLog={quickLog}
                   />
+                  {/* Below the foods: on a phone the menu itself should start on the
+                      first screen. While an error shows, its Try again does this (U21). */}
+                  <p className="dining__checked">
+                    {menu.fetchedAt &&
+                      `Menu checked ${formatDate(new Date(menu.fetchedAt), {
+                        timeZone: menu.timezone,
+                        dateStyle: 'medium',
+                        timeStyle: 'short',
+                      })}`}
+                    {!error && (
+                      <button
+                        type="button"
+                        className="dining__link-button"
+                        disabled={loading}
+                        onClick={reload}
+                      >
+                        Reload menu
+                      </button>
+                    )}
+                  </p>
                 </section>
                 <DiningSidebar menu={menu} school={school} date={date} />
               </div>
