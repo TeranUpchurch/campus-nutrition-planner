@@ -45,24 +45,28 @@ export default function MenuFilters({
             </option>
           ))}
         </select>
-        {/* Issue 38: the full note is in the sidebar, which is below the menu on phones. */}
-        {dietaryLabel !== 'all' && (
-          <p id="dining-diet-note" className="dining__diet-note">
-            Labels come from the dining menu and can be incomplete. With a food allergy, check with
-            dining staff.
-          </p>
-        )}
       </div>
       <div className="dining__field dining__search">
-        <label htmlFor="dining-search">Search foods or ingredients</label>
+        {/* Short enough to sit beside Dietary label on a phone; the full name is read out. */}
+        <label htmlFor="dining-search">
+          Search<span className="sr-only"> foods or ingredients</span>
+        </label>
         <input
           id="dining-search"
           type="search"
           value={search}
           onChange={(event) => onSearch(event.target.value)}
-          placeholder="e.g. chicken, tofu, or rice"
+          placeholder="e.g. chicken or tofu"
         />
       </div>
+      {/* Issue 38: the full note is in the sidebar, which is below the menu on phones.
+          Its own row, so it never pushes the search box out of line. */}
+      {dietaryLabel !== 'all' && (
+        <p id="dining-diet-note" className="dining__diet-note">
+          Labels come from the dining menu and can be incomplete. With a food allergy, check with
+          dining staff.
+        </p>
+      )}
     </div>
   )
 }
