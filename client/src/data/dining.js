@@ -220,16 +220,30 @@ export function normalizeDiningMenu(raw, schoolId = '') {
         ...meal,
         id: idOf(meal.id, `meal-${mealIndex}`),
         name: text(meal.name),
-        stations: list(meal.stations)
-          .filter(isObject)
-          .map((station, stationIndex) => ({
-            ...station,
-            id: idOf(station.id, `station-${stationIndex}`),
-            name: text(station.name),
-            items: list(station.items).filter(isObject).map(normalizeItem),
-          })),
+        stations: extrasLast(
+          list(meal.stations)
+            .filter(isObject)
+            .map((station, stationIndex) => ({
+              ...station,
+              id: idOf(station.id, `station-${stationIndex}`),
+              name: text(station.name),
+              items: list(station.items).filter(isObject).map(normalizeItem),
+            })),
+        ),
       })),
   }
+}
+
+// Stations a student looks past to find a meal: desserts, and add-ons such as
+// toppings, sauces and drinks. Names come from the schools' own menus (issue 56).
+const EXTRA_STATION =
+  /\b(desserts?|sweets?|treats|ice cream|condiments|toppings|dressings|sauces|beverages?|spa water)\b/i
+
+/** Dessert and add-on stations after the rest, each group in menu order (issue 56). */
+export function extrasLast(stations) {
+  const extras = stations.filter((station) => EXTRA_STATION.test(station.name))
+  if (!extras.length) return stations
+  return [...stations.filter((station) => !EXTRA_STATION.test(station.name)), ...extras]
 }
 
 /** Same guard for the single-food detail reply. */
