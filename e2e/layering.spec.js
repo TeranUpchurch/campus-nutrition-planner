@@ -134,3 +134,38 @@ test('the skip link appears on top when tabbed to and moves focus to the page', 
   await page.keyboard.press('Enter')
   await expect(page.locator('#main-content')).toBeFocused()
 })
+
+test('the app’s name shows in the phone header, whole and clear of the buttons', async ({
+  page,
+}) => {
+  await page.addInitScript(
+    (profile) => localStorage.setItem('cnp.profile.v1', JSON.stringify(profile)),
+    VALID_PROFILE,
+  )
+  const name = page.locator('.app__brand-name')
+  const check = async () => {
+    await expect(name).toBeVisible()
+    const fit = await name.evaluate((element) => ({
+      whole: element.scrollWidth <= element.clientWidth,
+      gap:
+        document.querySelector('.app__header-actions').getBoundingClientRect().left -
+        element.getBoundingClientRect().right,
+    }))
+    expect(fit.whole).toBe(true)
+    expect(fit.gap).toBeGreaterThanOrEqual(0)
+  }
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 640 })
+    await page.goto('/')
+    await check()
+  }
+  // Signed in, the header has more buttons; a 375 px phone still fits the name.
+  await page.route('**/api/auth/me', (route) =>
+    route.fulfill({ json: { user: { id: 'u1', name: 'Alexandra Chen', email: 'a@example.com' } } }),
+  )
+  await page.route('**/api/sync/status', (route) => route.fulfill({ json: { enabled: false } }))
+  await page.setViewportSize({ width: 375, height: 640 })
+  await page.goto('/')
+  await expect(page.locator('.account-control__name')).toBeAttached()
+  await check()
+})
