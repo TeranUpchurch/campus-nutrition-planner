@@ -45,6 +45,9 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 - Comments say why, in words. Do not cite plan task IDs; issue numbers are fine.
 - PR body: What changed / Why / How verified / Risk and rollback, ending with the
   Claude Code attribution line. The PR is the record of a task: no progress log.
+- Never launch, open, or focus, Cursor, Grok Build, or any external IDE/Editor. Do not run cursor, code, or start commands, and run all tests/browsers headless in the background.
+- Git and gh open Cursor as their editor on this machine: give every commit, merge, tag
+  and PR its message on the command line (`-m`, `--no-edit`, `--body`).
 
 ## Commands
 
