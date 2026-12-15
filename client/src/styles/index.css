@@ -251,9 +251,23 @@ code {
   border-radius: 5px;
   padding: 2px 6px;
 }
-:focus-visible {
+:focus-visible,
+/* Date and time fields keep focus in their parts, which :focus-visible misses in
+   Chrome; they open a picker on a click anyway, so any focus shows the ring. */
+input:is([type='date'], [type='time']):focus {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+/* Phones: scrolling to a focused control (Tab, a form error) leaves room for the
+   floating tab bar, so the control is never hidden under it. */
+@media (max-width: 700px) {
+  html {
+    scroll-padding-bottom: calc(100px + max(12px, env(safe-area-inset-bottom)));
+  }
+  /* Profile's Save bar also stays at the bottom while editing. */
+  html:has(.profile__actions) {
+    scroll-padding-bottom: calc(170px + max(12px, env(safe-area-inset-bottom)));
+  }
 }
 /* "Skip to content" links: hidden until focused by keyboard. */
 .skip-link {

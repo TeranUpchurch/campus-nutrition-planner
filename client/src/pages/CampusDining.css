@@ -121,8 +121,15 @@
 }
 .dining__school-options {
   position: absolute;
-  z-index: 2;
+  /* An open list is on top of the page and of the phone tab bar (20), below the
+     toast (30). It scrolls inside a bounded height: unbounded, all the schools
+     ran down under the tab bar on phones, where they could not be tapped. */
+  z-index: 25;
   inset: calc(100% + var(--space-1)) 0 auto;
+  max-height: min(18rem, 40vh); /* fallback: browsers without dynamic viewport units */
+  max-height: min(18rem, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   margin: 0;
   padding: var(--space-1);
   border: 1px solid var(--border);
