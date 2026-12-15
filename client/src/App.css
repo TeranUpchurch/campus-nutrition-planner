@@ -413,7 +413,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    column-gap: var(--space-3);
+    /* Tight, so the app's name still fits beside the buttons at 320 px. */
+    column-gap: var(--space-2);
     row-gap: 0;
   }
   .app__heading {
@@ -423,11 +424,16 @@
     grid-column: 1;
     grid-row: 1;
     min-width: 0;
+    gap: 6px;
     margin: 0;
     font-size: 0.8125rem;
     font-weight: 500;
     letter-spacing: 0;
     color: var(--text-heading);
+  }
+  .app__brand-mark {
+    width: 30px;
+    height: 30px;
   }
   .app__header-actions {
     grid-column: 2;
@@ -465,10 +471,26 @@
     padding-right: 40px;
   }
 }
-/* Phones: the header keeps just the app's mark, so the page's buttons fit
-   beside it without cutting the name to "Campus Nutriti..." (phase J). */
+/* Phones: the name shows whenever it fits beside the header's buttons, on two
+   short lines if it must, and is never cut to "Campus Nutriti..." (phase J). The
+   brand's width is what the buttons leave, so it is measured as a container;
+   browsers without container queries keep just the mark below 431 px. */
+@media (max-width: 700px) {
+  .app__brand {
+    container-type: inline-size;
+  }
+}
 @media (max-width: 430px) {
   .app__brand-name {
     display: none;
+  }
+}
+/* The mark (30 px), the gap and "Nutrition" (about 50 px at 12 px). */
+@container (min-width: 87px) {
+  .app__brand-name {
+    display: block;
+    font-size: 0.75rem;
+    line-height: 1.15;
+    white-space: normal;
   }
 }

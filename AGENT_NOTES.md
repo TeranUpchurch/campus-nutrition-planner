@@ -528,7 +528,8 @@ scrolling (none found).
 
 Still open, for a real student to confirm (an automated run can't tell):
 
-- On a phone the app's name is not on screen (the header shows the leaf logo
-  only), so "what does this app do?" rests on the Get started card.
+- Done 2026-12-15: the phone header now shows "Campus Nutrition" beside the
+  leaf whenever it fits (two short lines on narrow phones); only a signed-in
+  student below about 360 px sees the leaf alone. `e2e/layering.spec.js` checks it.
 - Today is long for a new guest (most of it zeros until something is logged).
 - "Log to meal" on Log Food is chosen by the time of day and is easy to miss.
