@@ -374,6 +374,16 @@
   font-size: 0.8125rem;
   line-height: 1.5;
 }
+.sign-out-dialog__problem {
+  margin: 0 0 18px;
+  padding: 10px 12px;
+  border: 1px solid var(--danger-border);
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
 .sign-out-dialog__actions {
   display: flex;
   flex-wrap: wrap;

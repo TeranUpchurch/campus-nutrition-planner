@@ -61,6 +61,15 @@ const pushed = (page) =>
 const removeButton = (page, food) =>
   page.getByRole('button', { name: new RegExp(`^Remove ${food}`) })
 
+/** Opens the sign-out dialog; `remove` ticks "Also remove my entries from this browser". */
+async function startSignOut(page, { remove = false } = {}) {
+  await page.getByRole('banner').getByRole('button', { name: 'Sign out' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Sign out?' })
+  if (remove) await dialog.getByLabel('Also remove my entries from this browser').check()
+  await dialog.getByRole('button', { name: /^Sign out/ }).click()
+  return dialog
+}
+
 test.describe('Device sync', () => {
   // Two devices, each signing in (slow password checks), then waiting for sync.
   test.describe.configure({ timeout: 60_000 })
@@ -222,6 +231,86 @@ test.describe('Device sync', () => {
     })
     expect(remaining).toBe(0)
     await page.goto('/log')
+    await expect(removeButton(page, food)).toHaveCount(0)
+  })
+
+  test('signing out right after logging sends the entry first, so removing it here loses nothing', async ({
+    page,
+    errors,
+  }) => {
+    const email = uniqueEmail('sync-signout')
+    await signUp(page, email)
+    // Changes wait a few seconds before they are sent; sign out within that wait.
+    const food = await logFood(page, 'banana')
+    await startSignOut(page, { remove: true })
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    await page.goto('/log')
+    await expect(removeButton(page, food)).toHaveCount(0)
+
+    await signIn(page, email)
+    await page.goto('/log')
+    await expect(removeButton(page, food)).toHaveCount(1)
+    expect(errors).toEqual([])
+  })
+
+  test('a sync still running at sign-out finishes first, so no request is refused', async ({
+    page,
+    errors,
+  }) => {
+    await signUp(page, uniqueEmail('sync-inflight'))
+    await page.goto('/profile')
+    await expect(page.getByRole('button', { name: 'Sync now' })).toBeVisible()
+    // Hold the next pull until the sign-out has gone through (or, once sign-out
+    // waits for the sync, for a second), so the pull reaches an ended session.
+    let release
+    const held = new Promise((resolve) => (release = resolve))
+    await page.route(
+      (url) => url.pathname === '/api/sync',
+      async (route) => {
+        if (route.request().method() === 'GET') await held
+        await route.fallback()
+      },
+    )
+    const pulling = page.waitForRequest(
+      (request) => request.url().includes('/api/sync?') && request.method() === 'GET',
+    )
+    await page.getByRole('button', { name: 'Sync now' }).click()
+    await pulling
+    const signedOut = page.waitForResponse('**/api/auth/logout')
+    await startSignOut(page)
+    await Promise.race([signedOut, page.waitForTimeout(1000)])
+    release()
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
+    expect(errors).toEqual([])
+  })
+
+  test('entries the account has not received yet are not removed from this browser', async ({
+    page,
+  }) => {
+    await signUp(page, uniqueEmail('sync-unsent'))
+    await page.goto('/profile')
+    await expect(page.getByRole('button', { name: 'Sync now' })).toBeVisible()
+    // The account cannot take changes for now; signing in and out still works.
+    let refuse = true
+    await page.route(
+      (url) => url.pathname === '/api/sync',
+      (route) =>
+        refuse && route.request().method() === 'POST'
+          ? route.fulfill({ status: 503, json: { message: 'Try again soon.' } })
+          : route.fallback(),
+    )
+    const food = await logFood(page, 'yogurt')
+    const dialog = await startSignOut(page, { remove: true })
+    await expect(dialog.getByRole('alert')).toContainText('haven’t reached your account yet')
+    await expect(dialog.getByRole('button', { name: 'Sign out and remove' })).toBeFocused()
+    await dialog.getByRole('button', { name: 'Cancel' }).click()
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await expect(removeButton(page, food)).toHaveCount(1)
+
+    // Once the account can take them, the same sign-out goes through.
+    refuse = false
+    await startSignOut(page, { remove: true })
+    await expect(page.getByRole('link', { name: 'Sign in' })).toBeVisible()
     await expect(removeButton(page, food)).toHaveCount(0)
   })
 })

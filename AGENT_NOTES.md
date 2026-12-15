@@ -10,7 +10,7 @@ comments and `AGENT_PLAN.md`. Search for what you need; see `CLAUDE.md` for the 
 
 Issue headings below keep the label they were found with. This table is the current status: an issue is **Fixed** when every plan task that lists it is done (✓ in AGENT_PLAN), **Partly fixed** when some are, and **Open** when none are. "Needs owner" means the remaining task waits for an owner decision (copy, policy, a service or a setting). Regenerate it when plan rows change.
 
-Totals: 63 fixed (plus 98, 99 and 101, found and fixed), 1 verified OK, 10 partly fixed, 18 open (all need the owner, or are features), 6 reference notes. What the owner needs to do is listed in AGENT_PLAN section 5b.
+Totals: 63 fixed (plus 98, 99, 101 and 102, found and fixed), 1 verified OK, 10 partly fixed, 18 open (all need the owner, or are features), 6 reference notes. What the owner needs to do is listed in AGENT_PLAN section 5b.
 
 | Issue | Title | Status | Plan tasks |
 | --- | --- | --- | --- |
@@ -115,6 +115,7 @@ Totals: 63 fixed (plus 98, 99 and 101, found and fixed), 1 verified OK, 10 partl
 | 99 | End-to-end tests needed paid or outside services; accounts and AI plans were untested | Fixed | - |
 | 100 | What R1 and R2 would change, measured before building them | Reference; option 1 (keep the API awake) done 2026-12-13 | - |
 | 101 | Full QA sweep of every control (2026-12-14): school list under the tab bar, double tap logged twice, focus hidden under bars, date and time fields without a focus ring, schedule menu ignored Escape | Fixed; `e2e/layering.spec.js` keeps it so | - |
+| 102 | Signing out within 3 s of a save, with "Also remove my entries" ticked, deleted the entry before it reached the account; a sync running at sign-out was refused (the 401 behind the flaky account tests) | Fixed; three tests in `e2e/syncApp.spec.js` | - |
 
 ## Issues, most important first
 

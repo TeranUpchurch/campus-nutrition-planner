@@ -33,6 +33,17 @@ export default function AuthProvider({ children }) {
   const [sessionError, setSessionError] = useState('')
   const [accountError, setAccountError] = useState('')
   const sequence = useRef({ version: 0 })
+  // The signed-in account's sync registers here. Signing out first sends what was
+  // saved in the last few seconds, then stops syncing: a sync request still going
+  // out as the session ends is refused, and entries removed from this browser
+  // before they were sent would be lost.
+  const syncControl = useRef(null)
+  const registerSync = useCallback((control) => {
+    syncControl.current = control
+    return () => {
+      if (syncControl.current === control) syncControl.current = null
+    }
+  }, [])
 
   const refreshSession = useCallback(async ({ timeout } = {}) => {
     const tracker = sequence.current
@@ -82,12 +93,21 @@ export default function AuthProvider({ children }) {
     announceChange()
     return data.user
   }
-  // `everywhere` ends every session of the account.
-  const logout = async ({ everywhere = false } = {}) => {
+  // `everywhere` ends every session of the account. `removing`: this browser's
+  // copy goes next, so the sign-out stops (an error of kind 'unsent') while the
+  // account still lacks some of it.
+  const logout = async ({ everywhere = false, removing = false } = {}) => {
     setAccountError('')
+    const sync = syncControl.current
+    const unsent = sync ? await sync.finish() : 0
+    if (removing && unsent) {
+      sync.resume()
+      throw Object.assign(new Error('Some entries have not been sent yet.'), { kind: 'unsent' })
+    }
     try {
       await api.post(everywhere ? '/auth/logout-everywhere' : '/auth/logout', {})
     } catch (error) {
+      sync?.resume()
       setAccountError(error.message || 'Could not sign out. Please try again.')
       throw error
     }
@@ -99,7 +119,15 @@ export default function AuthProvider({ children }) {
   // Delete my account: the server removes the account, its synced entries and
   // every session; the caller removes this browser's copy.
   const deleteAccount = async (password) => {
-    await api.post('/auth/delete-account', { password })
+    // Nothing is sent first: the account's copy is about to be deleted.
+    const sync = syncControl.current
+    await sync?.finish({ send: false })
+    try {
+      await api.post('/auth/delete-account', { password })
+    } catch (error) {
+      sync?.resume()
+      throw error
+    }
     sequence.current.version++
     setUser(null)
     setSessionError('')
@@ -124,6 +152,7 @@ export default function AuthProvider({ children }) {
         authenticate,
         logout,
         deleteAccount,
+        registerSync,
       }}
     >
       {children}
