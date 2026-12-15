@@ -1,9 +1,13 @@
 # Campus Nutrition Planner
 
+[![CI](https://github.com/TeranUpchurch/campus-nutrition-planner/actions/workflows/ci.yml/badge.svg?event=pull_request)](https://github.com/TeranUpchurch/campus-nutrition-planner/actions/workflows/ci.yml)
+[![Live site](https://img.shields.io/badge/live-campus--nutrition.netlify.app-2e7d32)](https://campus-nutrition.netlify.app/)
+
 A web app that helps college students eat well on campus: today's dining hall menus with
 nutrition, a food log, daily targets, and meal plans that fit around class times.
 
-Live: https://campus-nutrition.netlify.app/
+**Try it:** https://campus-nutrition.netlify.app/ (no account needed: pick a school, open
+Dining, and tap **Log** on any food). It is built for phones first.
 
 |                                                            Dining: picks for your targets                                                             |                                                                 Today: what's left                                                                  |                                                                         Meal Plan: one tap to log                                                                          |
 | :---------------------------------------------------------------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
@@ -29,6 +33,30 @@ Screenshots use the app's synthetic test menu (`npm run screenshots` regenerates
 Stack: React 19 + Vite (`client/`), Express 5 + MongoDB (`server/`), shared ES modules
 (`shared/`), Node 24.
 
+## Architecture
+
+```mermaid
+flowchart LR
+  student["Student's browser<br/>React 19 + Vite<br/>entries saved locally first"]
+  netlify["Netlify<br/>static site, CSP headers,<br/>/api proxy"]
+  api["Express 5 API on Render<br/>auth, sync, dining, plans"]
+  db[("MongoDB Atlas<br/>accounts, sessions,<br/>synced entries")]
+  schools["27 schools' public<br/>menu pages and feeds"]
+  usda["USDA FoodData Central<br/>catalog, bundled"]
+  off["Open Food Facts<br/>barcodes"]
+  claude["Claude API<br/>food estimates, plans"]
+  student --> netlify --> api
+  api --> db
+  api --> schools
+  api --> usda
+  api --> off
+  api --> claude
+```
+
+Guests never touch the database: everything lives in the browser. Signing in adds sync,
+which sends changed records a few seconds after each save and pulls other devices'
+changes ([docs/SYNC_DESIGN.md](docs/SYNC_DESIGN.md)).
+
 ## Engineering highlights
 
 - **Real data from many sources.** Menus for 27 schools come from several menu platforms,
@@ -36,9 +64,11 @@ Stack: React 19 + Vite (`client/`), Express 5 + MongoDB (`server/`), shared ES m
   a food's own page is fetched when the student opens or logs that food.
 - **Works without an account.** Guests keep everything in the browser; signing in syncs
   the same data to MongoDB across devices, with per-account storage so accounts never mix.
-- **Tested like a product.** 336 unit and API tests, run in two time zones to catch date
-  bugs, and about 210 Playwright journeys in Chrome, Firefox and WebKit on every pull
+- **Tested like a product.** About 350 unit and API tests, run in two time zones to catch
+  date bugs, and about 225 Playwright tests in Chrome, Firefox and WebKit on every pull
   request. The end-to-end API uses a throwaway database and never contacts a school site.
+  An automated usability test plays a first-time student on a phone and fails CI if a
+  core task takes more taps than its budget.
 - **Accessible.** axe scans on every page, 44 px tap targets checked at 320 px wide,
   keyboard paths, and reduced motion respected.
 - **Secure by default.** scrypt password hashing, httpOnly session cookies, writes accepted
@@ -46,6 +76,26 @@ Stack: React 19 + Vite (`client/`), Express 5 + MongoDB (`server/`), shared ES m
   Policy that every browser test runs under, secret scanning and Dependabot.
 - **Free to run.** Netlify (client), Render's free tier (API, kept awake by a scheduled
   GitHub workflow) and MongoDB Atlas's free tier.
+
+## Problems worth a closer look
+
+Each pull request explains the problem, the root cause, the fix and how it was verified.
+
+- **Sign-out could lose an entry** ([#64](https://github.com/TeranUpchurch/campus-nutrition-planner/pull/64)).
+  Changes sync a few seconds after saving; signing out inside that window and removing
+  this browser's copy deleted an entry the account never got. A flaky account test, failing
+  on a stray 401, led to it. Sign-out now flushes pending changes and pauses sync first.
+- **Enforcing a Content Security Policy without breaking the site** ([#60](https://github.com/TeranUpchurch/campus-nutrition-planner/pull/60)).
+  Report-only first, every live page checked, then every browser test runs under the
+  enforced policy so a change that would be blocked fails CI.
+- **Recommendations from messy real menus** ([#54](https://github.com/TeranUpchurch/campus-nutrition-planner/pull/54), [#59](https://github.com/TeranUpchurch/campus-nutrition-planner/pull/59)).
+  Ranking foods by protein per calorie first picked salad-bar toppings and sausage. A
+  200 kcal minimum and at least 15% of calories from protein, checked against real menus
+  from many schools, fixed that.
+- **A QA sweep of every control** ([#62](https://github.com/TeranUpchurch/campus-nutrition-planner/pull/62)).
+  A dropdown hidden under the phone tab bar (z-index and an unbounded height), a double
+  click logging twice, and focus hidden under fixed bars, each with a test that keeps it
+  fixed.
 
 ## Setup
 
