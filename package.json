@@ -2,6 +2,7 @@
   "name": "mern-web-app",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "MERN web app: Vite + React client, Express + MongoDB API",
   "workspaces": [
     "client",
