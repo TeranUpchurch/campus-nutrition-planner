@@ -63,7 +63,7 @@ function createLock(name) {
  * Does nothing unless the server has sync turned on.
  */
 export default function SyncProvider({ children }) {
-  const { user } = useAuth()
+  const { user, registerSync } = useAuth()
   const userId = user?.id ?? ''
   const [enabled, setEnabled] = useState(false)
   // Keyed by account in App.jsx, so this starts fresh for each account.
@@ -75,6 +75,8 @@ export default function SyncProvider({ children }) {
   }))
   const runRef = useRef(null)
   const lockRef = useRef(null)
+  // Set while signing out: timers, polls and returning to the tab start no sync.
+  const closing = useRef(false)
 
   useEffect(() => {
     if (!userId) return undefined
@@ -99,9 +101,11 @@ export default function SyncProvider({ children }) {
       for (const key of keys) window.dispatchEvent(new StorageEvent('storage', { key }))
     }
 
-    const run = ({ keepalive = false } = {}) =>
+    // `final`: the last send before signing out. It skips the pull: other devices'
+    // changes arrive at the next sign-in.
+    const run = ({ keepalive = false, final = false } = {}) =>
       lock(async () => {
-        if (stopped) return
+        if (stopped || (closing.current && !final)) return
         setStatus((current) => ({ ...current, syncing: true }))
         const changedKeys = new Set()
         try {
@@ -111,7 +115,7 @@ export default function SyncProvider({ children }) {
           // Notes edits made while waiting on the network, before anything is applied.
           const catchUp = () =>
             markChanges(storage, userId, { today, now: new Date().toISOString(), state })
-          if (!keepalive) {
+          if (!keepalive && !final) {
             // Pull, including from the start once a day (see docs/API.md).
             const full =
               !state.lastFullPullAt || now - new Date(state.lastFullPullAt) > FULL_PULL_MS
@@ -232,6 +236,30 @@ export default function SyncProvider({ children }) {
       document.removeEventListener('visibilitychange', onHide)
     }
   }, [userId, enabled])
+
+  // Signing out (AuthProvider) waits for a sync in progress and, with `send`, sends
+  // the changes still waiting; it returns how many the account has not received.
+  useEffect(() => {
+    if (!userId || !registerSync) return undefined
+    return registerSync({
+      finish: async ({ send = true } = {}) => {
+        closing.current = true
+        const run = runRef.current
+        // Sync is off or not started yet: no change was marked for sending.
+        if (!run) return 0
+        if (send) await run({ final: true })
+        else await lockRef.current?.(() => {})
+        try {
+          return Object.keys(readSyncState(window.localStorage, userId).pending).length
+        } catch {
+          return 0
+        }
+      },
+      resume: () => {
+        closing.current = false
+      },
+    })
+  }, [userId, registerSync])
 
   const syncNow = useCallback(() => runRef.current?.() ?? Promise.resolve(), [])
 

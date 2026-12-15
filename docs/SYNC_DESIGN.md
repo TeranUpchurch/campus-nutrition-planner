@@ -118,6 +118,12 @@ both keep their food.
   - Sync bookkeeping (`cnp.sync.v1.user.<id>`) holds a short fingerprint of each
     synced record, so only real changes are sent.
   - Pulled records are never written over stored text that does not read.
+  - Signing out first waits for a sync in progress and sends the changes still
+    waiting (no pull), then stops syncing until the sign-out ends: a request
+    sent as the session ends would be refused. With "Also remove my entries",
+    the sign-out stops, still signed in, if the account has not received
+    everything, so removing never loses an entry. Deleting the account only
+    waits for a sync in progress.
 
 ## 7. Guest data import (D4)
 

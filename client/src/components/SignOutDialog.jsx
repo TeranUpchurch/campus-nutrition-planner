@@ -16,6 +16,8 @@ export default function SignOutDialog({ open, onClose }) {
   const dialog = useRef(null)
   const [remove, setRemove] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [unsent, setUnsent] = useState(false)
+  const submit = useRef(null)
   const titleId = useId()
   const noteId = useId()
 
@@ -25,20 +27,32 @@ export default function SignOutDialog({ open, onClose }) {
     // Each sign-out starts unticked: removal is never carried over (S17).
     if (open && !element.open) {
       setRemove(false)
+      setUnsent(false)
       element.showModal()
     }
     if (!open && element.open) element.close()
   }, [open])
 
+  // The button was disabled while busy, which drops focus: put it back.
+  useEffect(() => {
+    if (unsent) submit.current?.focus()
+  }, [unsent])
+
   const signOut = async (event) => {
     event.preventDefault()
     const userId = user?.id
     setBusy(true)
+    setUnsent(false)
     try {
-      await logout()
-    } catch {
-      // AccountBanner shows the failure; nothing was removed.
+      await logout({ removing: remove })
+    } catch (error) {
       setBusy(false)
+      // Still signed in, nothing removed: say why here and stay open.
+      if (error.kind === 'unsent') {
+        setUnsent(true)
+        return
+      }
+      // AccountBanner shows the failure; nothing was removed.
       onClose()
       return
     }
@@ -67,7 +81,10 @@ export default function SignOutDialog({ open, onClose }) {
           <input
             type="checkbox"
             checked={remove}
-            onChange={(event) => setRemove(event.target.checked)}
+            onChange={(event) => {
+              setRemove(event.target.checked)
+              setUnsent(false)
+            }}
           />
           {'Also remove my entries from this browser'}
         </label>
@@ -83,8 +100,15 @@ export default function SignOutDialog({ open, onClose }) {
             </Link>
           )}
         </p>
+        {unsent && (
+          <p className="sign-out-dialog__problem" role="alert">
+            {
+              'Your latest entries haven’t reached your account yet, so you’re still signed in and nothing was removed. Try again in a moment, or untick the box to keep them in this browser.'
+            }
+          </p>
+        )}
         <div className="sign-out-dialog__actions">
-          <button type="submit" className="sign-out-dialog__primary" disabled={busy}>
+          <button type="submit" ref={submit} className="sign-out-dialog__primary" disabled={busy}>
             {busy ? 'Signing out…' : remove ? 'Sign out and remove' : 'Sign out'}
           </button>
           <button type="button" onClick={onClose} disabled={busy}>
