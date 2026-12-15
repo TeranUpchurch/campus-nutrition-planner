@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { useDiningFood } from '@/hooks/useDiningFood'
 import { foodPageUrl, formatPublished } from '@shared/foodLog'
@@ -15,15 +15,22 @@ const SUMMARY_NUTRIENTS = [
 function DiningFoodCard({ item: preview, location, logTo, onLog }) {
   const [open, setOpen] = useState(false)
   const [logging, setLogging] = useState(false)
+  // A save still in flight (a food whose nutrition loads first) ignores more taps.
+  // A ref, not state, so a second click in the same frame already sees it.
+  const busy = useRef(false)
   // A plain tap logs in place; a modified click (new tab) still opens the review.
   const quickLog = async (event) => {
     if (!onLog || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    if (logging) return
+    // The second click of a double click (detail 2) is the same tap, not a second
+    // serving. A deliberate tap a moment later still logs again.
+    if (busy.current || event.detail > 1) return
+    busy.current = true
     setLogging(true)
     try {
       await onLog()
     } finally {
+      busy.current = false
       setLogging(false)
     }
   }

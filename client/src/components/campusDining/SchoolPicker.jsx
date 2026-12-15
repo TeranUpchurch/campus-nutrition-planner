@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AppIcon from '@/components/AppIcon'
 import { DINING_SCHOOL_OPTIONS as schoolOptions } from '@/data/dining'
 
@@ -15,6 +15,12 @@ export default function SchoolPicker({ value, error, onChange, onSelect }) {
     : schoolOptions
   const open = query !== null && options.length > 0
   const active = open ? options[activeIndex] : null
+  // The list scrolls inside a bounded height, so the arrow keys keep the active
+  // school in view.
+  useEffect(() => {
+    if (active)
+      document.getElementById(`${schoolListId}-${active.id}`)?.scrollIntoView({ block: 'nearest' })
+  }, [active])
 
   function choose(school) {
     setQuery(null)

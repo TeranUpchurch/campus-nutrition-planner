@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { campusMinute, mealIsLogged, optionTotals } from '@/data/planning'
 import { formatCalories } from '@shared/foodLog'
 import { formatDiningDate } from '@/data/dining'
@@ -11,6 +11,23 @@ import WeekSchedule from './WeekSchedule'
 
 export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
   const [view, setView] = useState('meals')
+  // "Settings and notes" opens over the schedule like a menu, so it closes like
+  // one: Escape (focus back on its toggle) or a tap anywhere outside it.
+  const optionsMenu = useRef(null)
+  const [optionsOpen, setOptionsOpen] = useState(false)
+  useEffect(() => {
+    if (!optionsOpen) return undefined
+    const closeOutside = (event) => {
+      if (!optionsMenu.current?.contains(event.target)) optionsMenu.current.open = false
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [optionsOpen])
+  const closeOptionsOnEscape = (event) => {
+    if (event.key !== 'Escape' || !event.currentTarget.open) return
+    event.currentTarget.open = false
+    event.currentTarget.querySelector('summary').focus()
+  }
   const [now, setNow] = useState(() => new Date())
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 30000)
@@ -222,7 +239,12 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
           </button>
         </div>
         {scheduleView && (
-          <details className="week-schedule__options">
+          <details
+            className="week-schedule__options"
+            ref={optionsMenu}
+            onToggle={(event) => setOptionsOpen(event.currentTarget.open)}
+            onKeyDown={closeOptionsOnEscape}
+          >
             <summary>Settings and notes</summary>
             <div className="week-schedule__options-content">
               {heading}

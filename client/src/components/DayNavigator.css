@@ -40,6 +40,12 @@
 .day-nav__picker input:focus-visible {
   opacity: 1;
 }
+/* Chrome does not match :focus-visible on a date field (focus sits in its date
+   parts), so the field stayed invisible with no ring: the day's name shows it. */
+.day-nav__picker:focus-within .day-nav__shown {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
 .day-nav__picker:hover .day-nav__shown {
   border-color: var(--accent);
 }

@@ -100,6 +100,26 @@ test.describe('Schedule', () => {
 })
 
 test.describe('Food flows between pages', () => {
+  test('a double click on a dining Log logs one serving, not two', async ({ page, errors }) => {
+    await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))
+    await page.goto('/dining')
+    const log = page
+      .locator('.dining__meal .dining-food')
+      .first()
+      .getByRole('link', { name: /^Log / })
+    const logged = () =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('cnp.foodLog.v1') || '[]').length)
+    await log.dblclick()
+    await expect(page.locator('.toast')).toContainText('added to')
+    // Still on Dining (the second click did not open the review page), one entry.
+    await expect(page).toHaveURL(/\/dining$/)
+    expect(await logged()).toBe(1)
+    // A separate tap logs another serving.
+    await log.click()
+    await expect.poll(logged).toBe(2)
+    expect(errors).toEqual([])
+  })
+
   test('a dining food logs in one tap, Undo takes it back, and it counts on Today', async ({
     page,
     errors,
