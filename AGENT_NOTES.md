@@ -6,11 +6,11 @@ comments and `AGENT_PLAN.md`. Search for what you need; see `CLAUDE.md` for the 
 - Live site: https://campus-nutrition.netlify.app/ (Netlify; `/api/*` is proxied to Render).
 - Stack: npm workspaces (`client` Vite + React, `server` Express + Mongoose, `shared`), Node 24.
 
-## Status index (generated 2026-12-07 from AGENT_PLAN)
+## Status index
 
 Issue headings below keep the label they were found with. This table is the current status: an issue is **Fixed** when every plan task that lists it is done (✓ in AGENT_PLAN), **Partly fixed** when some are, and **Open** when none are. "Needs owner" means the remaining task waits for an owner decision (copy, policy, a service or a setting). Regenerate it when plan rows change.
 
-Totals: 63 fixed (plus 98, 99, 101 and 102, found and fixed), 1 verified OK, 10 partly fixed, 18 open (all need the owner, or are features), 6 reference notes. What the owner needs to do is listed in AGENT_PLAN section 5b.
+As of 2026-12-17 every issue is fixed, closed with the owner, accepted, or a reference note; nothing is open. Closed items and future possibilities are in AGENT_PLAN.
 
 | Issue | Title | Status | Plan tasks |
 | --- | --- | --- | --- |
@@ -22,7 +22,7 @@ Totals: 63 fixed (plus 98, 99, 101 and 102, found and fixed), 1 verified OK, 10 
 | 6 | Cold starts and the 10 s client timeout | Fixed | R3, R4 |
 | 7 | UC Davis dining returns an empty menu | Fixed | Q13, R5 |
 | 8 | Middleware order in `server/src/app.js` (low) | Fixed (unused form parser removed; per-router parsers kept on purpose) | - |
-| 9 | Session lifetime (low) | Decided: keep fixed 7-day sessions (simpler, safer on shared computers; 2026-12-09) | - |
+| 9 | Session lifetime (low) | Closed: fixed 7-day sessions by design (owner, 2026-12-09) | - |
 | 10 | Housekeeping (low) | Fixed (README); owner: branches and docs/ binaries | - |
 | 11 | Claude planner may authenticate with the wrong header | Fixed | C4 |
 | 12 | Per-IP limiters share the proxy problem from issue 4 | Fixed | S1 |
@@ -37,29 +37,29 @@ Totals: 63 fixed (plus 98, 99, 101 and 102, found and fixed), 1 verified OK, 10 
 | 21 | Bottom tab bar is tight on small phones | Fixed | U6 |
 | 22 | Meal Plan page reports layout overflow | Fixed | U7 |
 | 23 | Form controls use different font sizes on mobile | Fixed | U7 |
-| 24 | Whole app is blocked behind the account check | Mostly fixed: `keep-awake.yml` (option 1 of issue 100) keeps the API awake, so the check answers in under a second; the gate stays (owner: R1/R2 not now) | - |
-| 25 | A failed first account check makes signed-in data look gone | Parked (owner: R1/R2 not now) | R2 (open) |
+| 24 | Whole app is blocked behind the account check | Fixed: an UptimeRobot monitor keeps the API awake, so the check answers in about a second (2026-12-17); the loading gate stays | - |
+| 25 | A failed first account check makes signed-in data look gone | Fixed 2026-12-17: the last signed-in account stays in use when the check cannot reach the server (`client/src/data/lastUser.js`, test in `e2e/accounts.spec.js`) | R2 (open) |
 | 26 | Extra background requests on every window focus | Fixed | R3 |
-| 27 | Browser storage growth and multi-tab overwrites | Mostly fixed (D5 storage-full handling, export, sync); a tiny two-tab race is accepted | D1 (open), D3 (open), D5 (open) |
+| 27 | Browser storage growth and multi-tab overwrites | Fixed: storage-full handling, export and sync; the profile form and day note follow saves from other tabs (2026-12-17); a tiny two-tab race on the food log is accepted | D1 (open), D3 (open), D5 (open) |
 | 28 | Stored profile is not re-validated when read | Fixed (D5: profile normalized on read) | D5 (open) |
 | 29 | Very large page components | Fixed | U11 |
 | 30 | Client has almost no component or end-to-end tests | Fixed | U10 |
 | 31 | Missing browser security headers on the live site | Fixed: headers in `_headers` and helmet; CSP enforced 2026-12-14, and every browser test runs under it | - |
-| 32 | Account enumeration and weak password rules | Partly fixed (S8 meter and common-password list); sign-up enumeration waits on S14 email | S14 (open), S8 (open) |
+| 32 | Account enumeration and weak password rules | Accepted: strength meter and common-password list shipped; sign-up still says an email is taken (fixing it needs email, closed with S14) | S14 (open), S8 (open) |
 | 33 | Login throttling is per IP only, and can lock out everyone | Fixed | S1, S15, S4 |
 | 34 | Session management gaps | Fixed (S7); a session list and `__Host-` cookie prefix are not planned | S7 (open) |
 | 35 | CSRF defence is good but depends on a custom header; plan routes unprotected by the same pattern? | Fixed | S3 |
 | 36 | API caching headers | Fixed (every API router sets Cache-Control) | - |
 | 37 | AI planner safety and abuse controls | Fixed (S9 notice; no name, email, age or weight sent; output validated); limits reset on restart, accepted | S9 (open) |
 | 38 | Allergen and diet handling is conservative, but needs clear disclaimers | Fixed (dining sidebar note, plus notes at the label filter and profile restrictions, 2026-12-09) | - |
-| 39 | Third-party and supply-chain exposure | Partly fixed (needs owner) | C2, S10, S2, S20 (part) |
+| 39 | Third-party and supply-chain exposure | Fixed: Dependabot, `npm audit` in CI, SHA-pinned Actions, identified user agent. Three moderate css-what alerts (via cheerio) wait for an upstream update; only fixed selectors are parsed | C2, S10, S2, S20 (part) |
 | 40 | Every signed-out page load logs a red 401 console error | Fixed | S5 |
 | 41 | Every route has the same browser tab title; no focus/announcement on navigation | Fixed | U4 |
 | 42 | Touch targets below recommended size | Fixed | U5 |
 | 43 | Very small text | Fixed | Q4, U6 |
 | 44 | Theme selector has no visible keyboard focus ring | Fixed | U3 |
 | 45 | Keyboard path is long on every page | Fixed | U3 |
-| 46 | Offline and slow-network behaviour | Parked (owner: offline/PWA not now) | - |
+| 46 | Offline and slow-network behaviour | Closed (owner, 2026-12-17): it stays a website; no offline mode or install | - |
 | 47 | Plan generation fires automatically and shares the IP limiter | Fixed | R6, S1 |
 | 48 | API robustness results (local fuzzing) | Fixed | C5, S6 |
 | 49 | Signed-in flow results (mocked session) | Reference (keep these passing) | - |
@@ -73,18 +73,18 @@ Totals: 63 fixed (plus 98, 99, 101 and 102, found and fixed), 1 verified OK, 10 
 | 57 | Age and sex model gaps | Fixed (H8: no Lose weight under 18; Prefer not to say) | H8 (open) |
 | 58 | Sign-up promise vs reality | Fixed (H1 copy; follows the sync switch since 2026-12-09) | H1 (open) |
 | 59 | Dependencies: `npm audit` reports 17 advisories (3 critical, 9 high, 5 moderate); all have fixes | Fixed | S12 |
-| 60 | Account pre-hijacking and fake-account risk (no email verification) | Partly fixed (needs owner) | S13, S14 (open) |
+| 60 | Account pre-hijacking and fake-account risk (no email verification) | Closed with S14 (owner, 2026-12-17): no email service without an owned domain; see AGENT_PLAN "Future possibilities" | S13, S14 (open) |
 | 61 | Name field accepts control characters, bidi overrides and raw HTML | Fixed | S13 |
 | 62 | Sessions are unbounded | Fixed (S7: 10 sessions per account) | - |
 | 63 | Password hashing is correct but CPU/memory heavy | Fixed | S15 |
 | 64 | Unauthenticated callers can force upstream scraping (cache thrash) | Fixed | S16 |
 | 65 | `trust proxy` pitfalls to avoid when fixing issue 4 | Reference (design warning) | - |
 | 66 | Cookie parsing uses the first `cnp_session` it sees | Fixed | - |
-| 67 | SPA fallback returns 200 HTML for every path | Partly fixed (needs owner: security.txt contact) | Q10 (part), S18 (part) |
-| 68 | The Render origin is publicly reachable and bypasses Netlify | Accepted: headers, rate limits and CORS live in Express; a secret proxy header is skipped (a shared secret on two hosts to maintain) | S19 (open) |
-| 69 | Repository and deploy pipeline hygiene | Partly fixed (needs owner) | S20 (part) |
+| 67 | SPA fallback returns 200 HTML for every path | Fixed: real 404s, robots.txt, noindex not-found page. security.txt closed: GitHub private vulnerability reporting is on, and security.txt would need a yearly renewal | Q10 (part), S18 (part) |
+| 68 | The Render origin is publicly reachable and bypasses Netlify | Accepted (owner, 2026-12-17): headers, rate limits and CORS live in Express; no secret proxy header | S19 (open) |
+| 69 | Repository and deploy pipeline hygiene | Fixed: CODEOWNERS, gitleaks, SHA pins, `npm ci --ignore-scripts` in CI and on Render, Dependabot alerts, private vulnerability reporting, a required "CI result" check (2026-12-17) | S20 (part) |
 | 70 | Shared and public computers keep the previous user's data | Fixed (S17 sign-out dialog) | S17 (open) |
-| 71 | Missing security logging, alerting and an incident path | Partly fixed (needs owner) | Q14 (part), S21 |
+| 71 | Missing security logging, alerting and an incident path | Fixed: structured logs with request ids, 500s logged with stacks, UptimeRobot alerts by email; error tracking closed (owner, 2026-12-17) | Q14 (part), S21 |
 | 72 | AI prompt-injection surface | Fixed | S22 |
 | 73 | Security checks that PASSED (keep them passing; turn the probes into tests) | Fixed | S23 |
 | 74 | A malformed or empty API response white-screens the whole app | Fixed | Q1 |
@@ -94,88 +94,35 @@ Totals: 63 fixed (plus 98, 99, 101 and 102, found and fixed), 1 verified OK, 10 
 | 78 | Form error accessibility gaps | Fixed | Q5 |
 | 79 | No print stylesheet | Fixed | Q6 |
 | 80 | No forced-colors / high-contrast support | Fixed | Q7 |
-| 81 | No legal pages, licence or attributions | Partly: About and attributions (H8), Privacy draft (owner); Terms and a LICENSE need the owner | Q8 (open) |
-| 82 | Permission and branding risk for scraped dining data | Partly fixed (needs owner) | Q9 (part) |
-| 83 | SEO and link previews: nothing is set | Partly fixed (needs owner) | Q10 (part) |
+| 81 | No legal pages, licence or attributions | Fixed: MIT LICENSE, Privacy, About, Help and credits; a Terms page closed (owner, 2026-12-17) | Q8 (open) |
+| 82 | Permission and branding risk for scraped dining data | Closed (owner, 2026-12-17): robots.txt checked per school in `docs/DATA_SOURCES.md`, "not affiliated" on About; no outreach; adding a school includes the check (CLAUDE.md) | Q9 (part) |
+| 83 | SEO and link previews: nothing is set | Fixed: prerendered titles and descriptions, link preview image, sitemap | Q10 (part) |
 | 84 | Browser support is undefined, and some features will fail on older devices | Fixed | Q11 |
 | 85 | Date/time zone behaviour (tested in 4 zones) | Fixed | Q12 |
 | 86 | UC Davis returns only 2 menu dates | Fixed | Q13 |
-| 87 | Operations basics are undocumented or missing | Partly fixed (needs owner) | Q14 (part) |
-| 88 | No in-product help, feedback or "how this works" | Partly: About and Help (H8); a feedback/report button waits on an inbox the owner owns | Q15 (open), Q8 (open) |
+| 87 | Operations basics are undocumented or missing | Fixed: `docs/OPERATIONS.md`, UptimeRobot, release tags; backups closed (owner, 2026-12-17: entries also stay in each browser) | Q14 (part) |
+| 88 | No in-product help, feedback or "how this works" | Fixed: About and Help; feedback button closed (owner: no feedback inbox) | Q15 (open), Q8 (open) |
 | 89 | Internationalisation and units | Fixed | Q16 (part) |
 | 90 | Resilience and quality checks that PASSED (keep them passing) | Reference (keep these passing) | - |
-| 91 | Writes are refused from any origin except CLIENT_ORIGIN, including `vite preview` and deploy previews | Accepted: previews and `vite preview` cannot write to the production API (safer with a public repo, where fork PRs get previews) | - |
+| 91 | Writes are refused from any origin except CLIENT_ORIGIN, including `vite preview` and deploy previews | Accepted: previews and `vite preview` cannot write to the production API | - |
 | 92 | Nutrient rows used invalid description-list markup | Fixed | - |
 | 93 | Campus Dining always opened on the first meal | Fixed | - |
-| 94 | R1 (show the app before the account check) must ship together with R2 | Reference (R1 and R2 ship together) | - |
+| 94 | R1 (show the app before the account check) must ship together with R2 | Closed: issue 25 was fixed without R1 | - |
 | 95 | Profile radio buttons were invisible in Safari | Fixed | - |
 | 96 | Testing notes for the next agent | Reference | - |
-| 97 | The favicon is still the Vite starter logo | Proposed: the app's leaf logo (`agent/q10-prerender-favicon`); owner to approve | - |
+| 97 | The favicon is still the Vite starter logo | Fixed: the leaf favicon shipped | - |
 | 98 | Meal Plan's "Official dining menu" link had no address | Fixed | - |
 | 99 | End-to-end tests needed paid or outside services; accounts and AI plans were untested | Fixed | - |
-| 100 | What R1 and R2 would change, measured before building them | Reference; option 1 (keep the API awake) done 2026-12-13 | - |
+| 100 | What R1 and R2 would change, measured before building them | Closed: the API is kept awake (option 1) and issue 25 is fixed; R1 not built | - |
 | 101 | Full QA sweep of every control (2026-12-14): school list under the tab bar, double tap logged twice, focus hidden under bars, date and time fields without a focus ring, schedule menu ignored Escape | Fixed; `e2e/layering.spec.js` keeps it so | - |
 | 102 | Signing out within 3 s of a save, with "Also remove my entries" ticked, deleted the entry before it reached the account; a sync running at sign-out was refused (the 401 behind the flaky account tests) | Fixed; three tests in `e2e/syncApp.spec.js` | - |
+| 103 | Final review (2026-12-17): failed profile saves reported as saved; other tabs' saves overwritten; barcode camera left on; Pacific default meal for guests elsewhere; undo toasts claiming success; AI choices shown with AI off; guest plan wording on Privacy; heading order; server error logging, retries and sync races; custom target limits; DRI values; one "CI result" check | Fixed; PRs of 2026-12-17 | - |
 
 ## Issues, most important first
 
 Fixed issues keep their row in the status index above; their full write-ups were removed on 2026-12-11 to keep this file short (the full text is in git history, for example at tag `v2026.12.11.2`).
 
-### 9. Session lifetime (low) [code review]
-
-- Sessions are fixed at 7 days (`SESSION_MAX_AGE`), no sliding renewal. Users are signed out 7 days after login
-  regardless of activity. May or may not be intended.
-
-### 24. Whole app is blocked behind the account check [confirmed from code, important for UX]
-
-- `client/src/App.jsx:~47-55`: while `loading` is true the app renders only "Opening your planner..." and **nothing else**,
-  including public pages (dining, meal plan for guests). `loading` stays true until `GET /auth/me` finishes (success, 401, or the
-  10 s axios timeout). With Render cold starts (issue 6) a first visit can show a blank loading screen for 10+ seconds.
-- Fix: render the shell and public pages immediately, treat the user as "unknown" until the check ends, and show a small
-  "checking account..." chip. Only gate account-only actions. Also retry the check once automatically on a timeout.
-
-### 25. A failed first account check makes signed-in data look gone [confirmed from code, suspected in practice]
-
-- If the first `/auth/me` fails with a non-401 error (cold start, offline), `user` stays `null` (`AuthProvider.jsx:30-38`).
-  `App.jsx:67` keys `FoodLogProvider` by `user?.id || 'guest'`, and profile/schedule/plans use `accountStorageKey(...)`, so the app
-  switches to the **guest** buckets: a signed-in student sees an empty food log, profile and schedule, and anything they add is
-  saved into the guest bucket, not their account. When the next successful check runs the key changes again and the data "comes back".
-- Fix: keep the last known user (cache `{id,email}` in `sessionStorage`/`localStorage` as a hint) while the check is unresolved,
-  or block saves and show a banner until the session state is known. Add a test for "auth check fails then succeeds".
-
-### 27. Browser storage growth and multi-tab overwrites [code review, suspected]
-
-- Food log entries, saved plans and snapshots all go to `localStorage` (about 5 MB limit per origin). Each food entry carries a
-  full nutrition snapshot and plans store menus, so heavy users can hit the quota; the code does surface write failures
-  (`FoodLogProvider.persist`), but there is **no pruning, archive or export**. Fix: cap/trim old saved plans, compress or move to
-  IndexedDB, or move to the server sync described in the features section (A).
-- `FoodLogProvider` does read-modify-write from React state (`entries`), refreshed only on the `storage` event. Two tabs saving
-  at nearly the same time can overwrite each other (last write wins) and drop an entry. Fix: re-read `localStorage` inside
-  `persist` before merging, or use a `BroadcastChannel`/versioned writes.
-
-## Security review (read-only; nothing exploited, no attacks run against the live site)
-
-### 32. Account enumeration and weak password rules [confirmed from code, low-medium]
-
-- `POST /api/auth/signup` answers **409 "An account with this email already exists"** (`authRoutes.js:~97`), so anyone can test whether an email is
-  registered. Login itself is generic (good) and uses a dummy hash to keep timing equal (good). Fix: respond identically ("check your email") once email
-  verification exists (notes feature group H), or accept the small leak knowingly.
-- Passwords: 12 to 128 characters (good) but no breached-password check. Suggest the HaveIBeenPwned k-anonymity range API (no full hash leaves the server) or a
-  small bundled common-password list, plus a strength meter and "show password" (already present) in the UI.
-
-### 39. Third-party and supply-chain exposure [low]
-
-- Runtime third parties: Fontshare CSS/fonts (above), Anthropic API, school dining sites (scraped). Dependencies are current-major versions; no `npm audit` or Dependabot in CI.
-  Add Dependabot/Renovate, `npm audit --omit=dev` in CI, and pin GitHub Actions by SHA. Keep the lockfile committed (it is).
-- Scraping school sites: check each site's terms/robots, keep the 10 s timeout and 4 MB cap (present), identify the bot in `User-Agent` with a contact URL (present as `CampusNutritionPlanner/1.0`, add a URL).
-
 ## Round 3: findings from new kinds of testing (local API + local client, headless Chrome over CDP)
-
-### 46. Offline and slow-network behaviour [confirmed]
-
-- Content-visible time on a throttled 375 px profile (this machine, local server): fast 0.29 s; slow 4G + 4x CPU **1.7 s**; slow 3G + 6x CPU **4.7 s**. Transfer is only about 153 KB in 5-6 requests (good), but
-  the loading gate (issue 24) and external Fontshare CSS delay first paint. **Offline reload shows the browser's own error page** because there is no service worker (see feature A: PWA).
-  Even a basic cached shell + "You are offline, showing your last saved data" would be a big upgrade, since logs/profile are local anyway.
 
 ### 49. Signed-in flow results (mocked session) [positive findings, keep these working]
 
@@ -228,7 +175,7 @@ Fixed issues keep their row in the status index above; their full write-ups were
 - **Honest uncertainty**: USDA/estimate labels and "unknown" markers must stay visible; never present precise-looking numbers as medical advice.
 - **Data dignity**: health-adjacent data stays on device unless the user opts into sync; clear export/delete; no ads or selling data; AI features opt-in (issue 37).
 
-### Friction audit by journey (current state)
+### Friction audit by journey (as of 2026-12-06)
 
 | Journey | Steps today | Friction found | Better |
 | --- | --- | --- | --- |
@@ -248,67 +195,11 @@ Fixed issues keep their row in the status index above; their full write-ups were
 
 ## Security round 2: deeper vulnerability hunt (local probes + read-only live checks)
 
-### 60. Account pre-hijacking and fake-account risk (no email verification) [confirmed by probe]
-
-- Anyone can sign up with **someone else's email** and their own password (no verification). The real owner then gets "An account with this email already exists", and there is **no password reset**, so they are locked out of that email.
-  Plus-aliases (`alex+1@...`), unlimited and unconfirmed addresses, and Unicode look-alike domains/locals (`аlex@` with a Cyrillic "а") are all accepted, so one person can create unlimited accounts and impersonate lookalikes.
-- Fix: email verification before the account becomes active (and before any email-based reset), NFKC-normalize and reject mixed-script/homoglyph emails, optionally strip `+tag` for uniqueness (keep original for delivery), per-IP/ per-domain signup throttle, and delete unverified accounts after 7 days.
-
 ### 65. `trust proxy` pitfalls to avoid when fixing issue 4 [design warning]
 
 - Do **not** use `app.set('trust proxy', true)`: then `X-Forwarded-For` is fully attacker-controlled and every limiter can be bypassed by rotating the header. Use the exact hop count (Render's proxy; Netlify's proxy adds another hop for `/api/*`), then add a test sending spoofed `X-Forwarded-For` values and asserting the limiter key does not change. Right now (trust proxy off) spoofing does not bypass anything, but everyone shares one bucket.
 
-### 67. SPA fallback returns 200 HTML for every path [confirmed on live site]
-
-- `/.env`, `/.git/config`, `/package.json`, `/robots.txt`, `/.well-known/security.txt`, `/_headers` and `/assets/*.js.map` all return **200 `text/html`** (the app shell, not real files; no source maps are shipped: bundle has no `sourceMappingURL`). It is not a leak, but scanners will report false positives, search engines see soft 404s, and a stale tab after a deploy requesting a removed hashed asset gets HTML instead of JS ("Unexpected token <").
-- **Update 2026-12-07:** `/.env`, `/.git/*` and `/package.json` now get the real 404 page in `_redirects`, before the app fallback (tested in `client/src/deployConfig.test.js`, which also checks no 404 rule covers an app route). Unknown app routes now show "There is no page at this address" with a Dashboard link (it said "This screen is coming soon") and add `<meta name="robots" content="noindex">` while shown, so search engines drop them even though Netlify answers 200 (`client/src/pages/NotFound.jsx`, replaces `PlaceholderPage`). A real 404 status for unknown routes would need every route listed in `_redirects` and cannot be tested before deploy, so it was left out. Still open: `security.txt` needs a contact address from the owner.
-- Fix: real `robots.txt` and `/.well-known/security.txt` (contact email, policy URL) in `client/public/`; in `_redirects` serve a real 404 for `/assets/*` and dotfiles (`/assets/* /404.html 404` before the catch-all), and return a 404 status page for unknown client routes (the `PlaceholderPage` "Not Found" renders with HTTP 200).
-
-### 68. The Render origin is publicly reachable and bypasses Netlify [confirmed]
-
-- **Update 2026-12-07:** the root now answers only `{ "message": "API is running." }` (no endpoint list; test in `server/tests/app.test.js`). The secret header is still the owner's call (AGENT_PLAN 5b).
-- `https://campus-nutrition-app.onrender.com/` answers directly with a JSON index. Anything done only at Netlify (headers in `_headers`, redirects) does not protect direct API calls, so **security headers, rate limits and CORS must live in Express** (helmet, issue 31). CORS itself behaved correctly (below). Optional hardening: have the Netlify proxy add a secret header (`netlify.toml` redirect `headers`) that Express requires for non-GET requests, so that only the site (and not arbitrary scripts or bots) can use the write endpoints; rotate it like a secret. Trim the root JSON that lists endpoints.
-
-### 69. Repository and deploy pipeline hygiene [confirmed via GitHub API; needs the user]
-
-- Repo is **private on a free plan**: branch protection and secret scanning/push protection are unavailable (`403 Upgrade to GitHub Pro or make this repository public`). So `main` can be pushed to directly, force-pushed, and CI failures (issue 1) do not block anything. If Render/Netlify auto-deploy from `main`, a broken push goes straight to production.
-- Fix options: make deploys wait for CI ("Auto-deploy: after CI checks pass" in Render; Netlify deploy only on passing checks), turn on 2FA for all collaborators, keep a local pre-push hook that runs lint/format/tests, consider GitHub Pro or a public repo for protections, add `CODEOWNERS`, and add `gitleaks` to CI.
-- **Update 2026-12-07:** CI installs with `npm ci --ignore-scripts`. The lockfile has one package with an install script (`fsevents`, macOS-only and optional), and the workspaces have no `install`/`prepare` scripts, so nothing is lost; checked with a clean `npm ci --ignore-scripts` then lint, tests, build and Chrome e2e. Render's build command still runs plain `npm ci` (owner setting, AGENT_PLAN 5b).
-- Workflow is least-privilege (`permissions: contents: read`, no `pull_request_target`) which is good. Actions are pinned by tag, not commit SHA; `npm ci` runs dependency lifecycle scripts (consider `npm ci --ignore-scripts` if nothing needs them, then test the build). There is no Dependabot (issue 39).
-
-### 71. Missing security logging, alerting and an incident path [confirmed]
-
-- Auth failures, 429s, validation rejections and CSRF 403s are not logged (only 500s, and `console.error` of the error name); no request IDs, no alert if login failures spike, no way to tell if the shared limiter is tripping. Add structured logs (request id, route, status, hashed client key; never passwords, emails or health data), a failure counter, and a one-page incident checklist (rotate `ANTHROPIC_API_KEY`, `MONGO_URI` password, invalidate sessions by dropping the Session collection). Publish `security.txt` (issue 67) and a disclosure contact.
-
 ## Beyond security and UX: what a good nutrition website also needs (round 5, new kinds of testing)
-
-### 81. No legal pages, licence or attributions [confirmed: no such files or routes]
-
-- Missing: Privacy Policy, Terms of Use, a storage/cookie notice, a health disclaimer page, a `LICENSE` file (code is "all rights reserved" by default, `package.json` has no `license`, and collaborators' rights are undefined), a contact/support address, and an attributions page.
-- Needed because the site handles **health-adjacent data** and **accounts** (and possibly minors): what is stored where, retention, deletion, AI processing by Anthropic, and who to contact. Attributions to list: USDA FoodData Central FNDDS (CC0, credit is courteous), each school's dining site as data source, General Sans (Fontshare/ITF Free Font License), the Paperpillar Figma kit referenced in the README (check its licence allows a public product). Draft with a lawyer or university counsel; the agent should draft templates only and mark them "needs legal review".
-- Consider age rules (under-13 COPPA, 13-15 in some jurisdictions; age field allows 14 to 100), CCPA/CPRA and GDPR if EU students use it, and state health-data privacy laws.
-
-### 82. Permission and branding risk for scraped dining data [needs the user]
-
-- Menus come from five school/dining sites by scraping HTML/JSON (Bon Appetit for Pacific, UT Austin feed, UC Davis, UCLA, Harvard). No agreements, no `robots.txt`/terms review is recorded. Risks: blocked IP, takedown, inaccurate allergen information attributed to the school, use of school names and (if added) logos.
-- Actions: record each source's terms and robots rules in `docs/DATA_SOURCES.md`, ask each dining office for permission or an official feed, add "Not affiliated with or endorsed by <school>" and "Menus and nutrition may change; confirm allergens with dining staff" text, avoid logos, and send a descriptive `User-Agent` with a contact URL (issue 39).
-- **Update (Q9 part, 2026-12-07):** `docs/DATA_SOURCES.md` records every host fetched, its `robots.txt` (none blocks the menu pages; UT Austin and Harvard FoodPro have none; `www.dining.harvard.edu` answers non-browser clients with a CDN 403, but only students' links point there), caching, and what to do if a school asks us to stop. The server now sends `User-Agent: CampusNutritionPlanner/1.0 (+https://campus-nutrition.netlify.app)` (tested). Still the owner's: terms review, asking dining offices, and approving the proposed "not affiliated" and allergen wording in that doc.
-
-### 83. SEO and link previews: nothing is set [mostly fixed 2026-12-07, Q10 part]
-
-- `<head>` has only charset, viewport, theme-color and one generic title: no meta description, Open Graph/Twitter card, canonical URL, `robots.txt`, `sitemap.xml`, or structured data, and the served HTML body is an empty `<div id="root">` (crawlers and chat apps that do not run JavaScript see nothing). Pasting the link into a group chat shows a bare URL.
-- Opportunity: per-school public pages ("University of the Pacific dining menu today, with nutrition") are a natural discovery channel. Plan: meta + OG tags now, real `robots.txt`/`sitemap.xml` (issue 67), and prerender key public routes (for example `vite-ssg` or Netlify prerendering) so they are crawlable.
-- **Update (Q10):** description, Open Graph and Twitter tags were added earlier; now also a canonical link and `og:url` that follow the current page, a per-page `og:title`, a 1200x630 `og-image.png` (regenerate with `node scripts/og-image.mjs`), `sitemap.xml` and a `Sitemap:` line in `robots.txt`. Still open: prerendering (the served HTML body is still empty, so chat apps see only the home-page tags) and structured data. Prerendering changes the build and hosting, so it waits for a decision.
-
-### 87. Operations basics are undocumented or missing [confirmed from repo/docs]
-
-- No uptime monitor or status page (also a way to keep the free Render instance warm), no error tracking, no documented backup/restore for MongoDB Atlas (verify the free M0 tier's backup limits), no `docs/DEPLOY.md` listing Render and Netlify environment variables and build settings, no staging or preview environment, no rollback procedure, no spending limit documented for the Claude API, no changelog or version tags, no incident runbook (issue 71).
-- Fix: write `docs/OPERATIONS.md` (deploy, rollback, env vars, backups, monitoring, on-call checklist), set an Anthropic spend limit in the console, add UptimeRobot/Better Stack (free) with a `/api/status` check, and tag releases.
-
-### 88. No in-product help, feedback or "how this works" [confirmed]
-
-- There is no About, FAQ, "How your targets are calculated" explanation (formulas and DRI sources are in code comments and README only), data-sources page, feedback form, or "Report wrong menu or nutrition data" action. These build trust for a health tool and are the cheapest way to hear about scraper breakage (issues 7, 86).
-- Fix: small `/about` and `/help` routes with plain-language explanations, a floating "Feedback" button that opens a mailto or form, and a "Report a problem with this food" link on every dining and common-food card.
 
 ### 90. Resilience and quality checks that PASSED (keep them passing)
 
@@ -318,15 +209,6 @@ Fixed issues keep their row in the status index above; their full write-ups were
 - Dark theme contrast fully passes; reduced-motion emulation leaves no running animations; double-submit and scrapers' link checks (issue 73) hold.
 
 ## Round 6: found while implementing the plan (implementation agent, 2026-12-06)
-
-### 91. Writes are refused from any origin except CLIENT_ORIGIN, including `vite preview` and deploy previews [confirmed, pre-existing]
-
-- `requireTrustedWrite` (and before S3, the identical checks in `authRoutes` and `planningRoutes`) compares `Origin` with the single `CLIENT_ORIGIN`. Locally, `npm run preview` (port 4173) gets "This request could not be verified" when generating a plan or signing in, because the dev default is `http://localhost:5173`. Netlify deploy previews (`deploy-preview-N--site.netlify.app`) would fail the same way against the production API.
-- Options (a security-policy decision for the owner): allow a comma-separated `CLIENT_ORIGIN` list (CORS and the guard), add the preview port to the development default only, or keep deploy previews read-only on purpose. The e2e tests start their own API with a matching `CLIENT_ORIGIN`.
-
-### 94. R1 (show the app before the account check) must ship together with R2 [sequencing]
-
-- While `/auth/me` is pending, `user` is `null`, so providers use the guest storage keys. Rendering pages before the check finishes would let a signed-in student see, and save into, guest data. The full-screen startup gate prevents that today. R4 was implemented without R1 (waking message, 45 s first check); R1 needs R2's data-safety work and the owner's approval.
 
 ### 96. Testing notes for the next agent
 
@@ -344,52 +226,11 @@ Fixed issues keep their row in the status index above; their full write-ups were
 - **Firefox crashes during axe scans of the sign-in and sign-up forms** ("Page crashed"), even in a fresh test, so those two axe tests skip Firefox; Chrome and WebKit run them.
 - **Intermittent Chrome e2e failure (2026-12-07):** twice, the first full Chrome run of the session after `npm ci` or a build had 1-2 `toBeVisible` failures; they did not come back in 600+ later Chrome runs (including rebuild-then-run) and CI passed. The test names were lost because the output was filtered. Next time run with `--reporter=list` and keep `test-results/` (a later Firefox/WebKit run deletes it) to find the test. CI retries once (`retries: 1`), which would hide a flake as "flaky" in the log; the last 8 CI runs had none.
 
-### 97. The favicon is still the Vite starter logo [found 2026-12-07; owner decision]
-
-- `client/public/favicon.svg` is Vite's purple lightning bolt, so the browser tab and bookmarks show another product's logo. It needs a real app icon (and a 180 px `apple-touch-icon.png` for iPhone home screens). This is a branding choice, so it is left to the owner; the share image (`og-image.png`) uses only the app name and colours.
-
-## Feature and UX recommendations (ideas only, nothing implemented)
+## Feature ideas (reference, 2026-12-06; many have shipped, the rest are optional)
 
 Based on the README feature list, the pages I rendered, and the code. Grouped by theme, with a rough priority:
 **P1** = biggest value or removes a real pain point, **P2** = solid improvement, **P3** = nice to have. "Where" points at the
 likely files. Every item should come with tests where logic is involved (the repo already has good unit-test habits).
-
-### 100. What R1 and R2 would change, measured before building them [research 2026-12-07; owner decision]
-
-The owner asked to hold R1 (show the app while the account check runs) and R2 (keep the last-known user while the check is unresolved) and to find out how they would turn out. Nothing here is implemented.
-
-**Today.** The app shows "Opening your planner…" until `GET /api/auth/me` answers. It waits up to 45 s (`COLD_START_TIMEOUT_MS`), and after 4 s it adds "Waking up the server…". The free Render instance sleeps after about 15 minutes without traffic and takes up to about a minute to wake (22 s on 2026-12-07; the static site itself loaded in 0.6 s). Every first visit after a quiet spell waits on that screen, guests included, although a guest needs no account at all.
-
-**What R1 would unlock, measured.** A throwaway probe answered the account check at once (as R1 would for a guest) and held every other API call for 25 s, like a cold start, then looked at each page after 3 s at phone size:
-
-| Page | Usable at once? | Waits on |
-| --- | --- | --- |
-| Dashboard, Schedule, Profile | Yes, fully (local data) | only the status dot |
-| Log Food: recent foods, manual entry, editing the log | Yes | - |
-| Log Food: common-food search | No | `/api/common-foods` |
-| Campus Dining | No (17 skeleton cards) | `/api/dining/pacific` |
-| Meal Plan | No ("Updating this day…", 14 skeleton cards) | `/api/plans/generate` |
-
-So R1 makes half the app instant. The other half (menus, plans and food search) needs the same sleeping server either way.
-
-**A problem R1 would create: timeouts.** Today the 45 s account check wakes the server before any other call is made. Without the gate, the other calls reach the sleeping server themselves, and they give up sooner: plans after 12 s, menus after 20 s, food search after 10 s (axios default). None of them retries on its own. On a cold start, R1 alone would swap one calm waiting screen for error messages on Meal Plan, Dining and the search. R1 therefore also needs those calls to wait for a waking server: a longer first-call timeout or automatic retries with backoff while `/api/status` is not answering yet.
-
-**Why R1 needs R2 for anyone who has signed in (issue 94).** While the check runs, `user` is `null`, so the food log, profile, schedule and plans are read from and written to the guest keys. A signed-in student would see the guest data (usually empty, so "my log is gone"), and anything logged in those seconds would be saved as a guest and disappear from view when the check finishes. R2's fix is to remember who last signed in on this device and use that account's keys until the check answers.
-
-**R2's remaining risks.**
-
-- **Session expired or revoked** (7-day lifetime, "signed out elsewhere"): the remembered account's data would show until the check says "signed out", which on a cold start is up to 45 s. On a shared computer, the next person could see it for that long. Signing out normally would forget the user, so this only affects sessions that ended without signing out on this device. The data is in this browser's storage either way; R2 would put it on screen.
-- **Writes before the check answers:** the safe choice is to block saving with a banner ("Checking your account…") until the check confirms the user. That keeps data in the right place, but on a cold start a returning student could look at their day but not log food for up to a minute, the very thing they came to do.
-- **Upgrade day:** devices signed in before R2 ships have no remembered user, so their first visit would still need the old gate (or the guest/account mix above). Checking for existing account-scoped keys (`*.user.<id>`) would identify them without a new key.
-- R2 adds a new localStorage key (or a non-secret `cnp_signed_in` cookie). Per the project rules, adding a storage key needs the owner's approval.
-
-**Options, cheapest and safest first.**
-
-1. **Keep the server awake (no code).** A free uptime monitor pinging `GET /api/status` every 10-14 minutes, or a paid always-on Render instance (decision 1). This removes the cold start for everyone and every page, including menus and plans, which R1 cannot fix. It is already on the owner list (Q14). One always-awake free instance uses about 744 of Render's 750 free hours a month, so it only fits if it is the workspace's only free service. Owner decision: an outside service, and Render's free tier is meant to sleep.
-2. **R1 for guests only (low risk).** Skip the gate when this browser has never had a signed-in account (no `*.user.*` keys). There is no account data to mix up, so R2 is not needed. It still needs the cold-start timeouts and retries above. Most first-time visitors are guests, so they would get the app at once.
-3. **Full R1 + R2.** Everyone gets the local pages at once. Remembered accounts are read-only until confirmed, with the shared-computer window above. This is the largest change and needs careful tests: a failed first check then success, expiry during the wait, two tabs, and signing in as someone else.
-
-**Recommendation:** option 1 first, since it is free or cheap and fixes the whole wait. Then option 2 if guests still wait. Leave option 3 unless the owner wants signed-in students to see their day during a cold start and accepts read-only logging and the shared-computer window.
 
 ### A. Foundation (do these first, other features depend on them)
 
@@ -526,7 +367,7 @@ scrolling (none found).
 | Get a meal plan | 1 | opening Plan makes one |
 | Add a class | 6 | schedule button, name, day, start, end, Add |
 
-Still open, for a real student to confirm (an automated run can't tell):
+For real students to judge (an automated run can't tell); no change is planned without that evidence:
 
 - Done 2026-12-15: the phone header now shows "Campus Nutrition" beside the
   leaf whenever it fits (two short lines on narrow phones); only a signed-in

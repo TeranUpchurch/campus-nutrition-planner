@@ -19,100 +19,53 @@ Every PR must leave these working. Rules and checks are in `CLAUDE.md`.
 | Planner: eligibility is conservative (positive labels required for vegan, halal, kosher, allergen-free) | `shared/planner.test.js` | Never relax `planningEligibility.js` rules; add tests when touching |
 | Schedule add/edit/delete, overlap warnings | `schedule.test.js` | - |
 | Theme (light/dark/system) applied before paint | inline script in `client/index.html` | A test that there is no flash |
-| Calorie floor (1200/1500 kcal) and no extreme goals in `shared/requirements.js` | requirements tests | Never lower floors; add tests for any new goal logic; minors rules (issue 57) |
+| Calorie floor (1,200 female, 1,500 male, 1,350 unspecified; custom targets too) and no extreme goals in `shared/requirements.js` | requirements tests | Never lower floors; add tests for any new goal logic; minors rules (issue 57) |
 | Resilience: corrupt localStorage never blanks a page; triple-click Add saves one entry; odd URLs cause no errors | e2e tests | Re-running them after touching storage, providers or routing |
 | Public dining and common-food search work without MongoDB | server tests | Keeping those routes independent of `authStore.ready()` |
 
-## 4. Task list (ordered; do not start a task before its dependencies are done)
+## 4. Task list
 
-Open tasks only; **(part)** means partly done. Risk: **L** low (copy/CSS/config), **M** medium (logic with tests), **H** high (data, auth, deploy behaviour: ask the user first).
+No open tasks (2026-12-17). New work starts as a row here.
 
-### Phase S: Security hardening (about 3-5 days; start after C1-C2)
+## 5. Owner decisions, 2026-12-17 (final pass)
 
-| ID | Task | Issues | Files | Depends | Risk | Done when |
-| --- | --- | --- | --- | --- | --- | --- |
-| S14 | Email verification + password reset (needs the user's email provider decision); delete unverified accounts after 7 days; generic signup response | 60,32 | auth routes, new model fields, `Auth.jsx` | S4, user decision | H | Pre-hijack scenario test fails to take over an email |
-| S18 (part) | Real `robots.txt`, `/.well-known/security.txt` (owner: contact), 404 status for missing assets/dotfiles ✓, noindex not-found page ✓ | 67 | `client/public/`, `_redirects`, `PlaceholderPage.jsx` | - | L | `curl -I` shows 404 for `/.env` and `/assets/missing.js` |
-| S19 (part) | (Optional) secret header injected by Netlify and required by Express for non-GET (owner); trim root JSON ✓ | 68 | `netlify.toml`/`_redirects`, `app.js` | S3 | M (misconfig breaks writes; stage carefully, ask the user) | Direct calls to Render without the header get 403 for writes; site works |
-| S20 (part) | Repo/deploy hygiene (user actions + docs): deploy only after CI passes, 2FA, `CODEOWNERS`, pre-push hook, gitleaks in CI, SHA-pinned Actions, `npm ci --ignore-scripts` ✓ (CI) | 69,39 | `.github/`, hooks, docs | C2 | L | CI includes gitleaks; docs list settings the user must toggle |
+Turned on or done:
 
-### Phase Q: Quality, compliance and operations (round 5 findings; Q1-Q3 are core stability, do them early)
+- Device sync is on for the live site (`SYNC_ENABLED=true` on Render).
+- Render builds with `npm ci --ignore-scripts`.
+- An UptimeRobot monitor (free, no card) checks `https://campus-nutrition-app.onrender.com/api/status` every 5 minutes, which keeps the free instance awake (about 744 of Render's 750 free hours a month, so keep this the account's only free Render service) and emails the owner on downtime. The GitHub keep-awake workflow is removed.
+- GitHub: merged branches deleted automatically, Wiki and Projects off, Dependabot alerts and security updates on, private vulnerability reporting on. `main` requires the "CI result" check (ruleset set by the owner).
+- Fixed: issue 25 (a signed-in student keeps their own entries when the account check fails).
+- AI stays off on the live site (it costs money); the app hides every AI choice when the server has no key.
 
-| ID | Task | Issues | Files | Depends | Risk | Done when |
-| --- | --- | --- | --- | --- | --- | --- |
-| Q8 (part) | Legal and policy pack (About, Help and a Privacy draft exist) (drafts, **need legal review and the user's approval**): `LICENSE`, `/privacy`, `/terms`, `/about`, `/help`, attributions (USDA CC0, General Sans, template), health disclaimer, contact address, storage notice | 81,88 | new routes/pages, `LICENSE`, README | user decisions | H | Pages linked from the footer and sign-up; marked "draft" until approved |
-| Q9 (part) | Data-source terms: `docs/DATA_SOURCES.md` (terms/robots per school, contacts, permission status), "not affiliated" copy, request permission/official feeds (user action) | 82 | docs, footer copy | - | M | One row per school with status; copy approved |
-| Q14 (part) | Operations pack: `docs/OPERATIONS.md` (deploy, rollback, env vars, backups, restore drill), uptime monitor on `/api/status`, error tracking, Anthropic spend limit, release tags, changelog | 87,71 | docs, hosting settings (user) | - | L | Runbook exists; monitor alerts to the user's email; a restore was rehearsed once |
-| Q15 (part) | In-product help and trust: "How your targets are calculated" page ✓, data sources ✓, feedback button, "Report a problem with this food" on cards | 88 | new pages/components | Q8 | M | Feedback arrives at an inbox the user owns |
+Closed as won't do, with the owner's agreement:
 
-### Phase H: Human-centred improvements (psychology and ethics; start after U1-U8, ask the user to approve copy)
+| Item | Why |
+| --- | --- |
+| S14 email verification and password reset (issues 32, 60) | Sending to students needs a domain the owner controls (Netlify subdomains can't take the DNS records) and Render's free plan blocks SMTP. See "Future possibilities". |
+| H7 gentle mode | Large change touching every page; best designed with real students' feedback. |
+| H10 reminders | Needs web push and a service worker; more upkeep than value now. |
+| Offline mode and install to home screen (issue 46) | Service-worker caching can strand students on old versions; on iPhone an installed app gets separate storage. |
+| Q14 backups and error tracking | Entries also live in each student's browser; Render keeps 7 days of logs. |
+| S19 secret header between Netlify and Render (issue 68) | Defence in depth only; a mistake would break every save. |
+| Q8 Terms page | Help and Privacy carry the health disclaimer; an unreviewed Terms page adds little. |
+| Q9 asking schools for permission (issue 82) | Public menus, robots.txt honoured, "not affiliated" stated; adding a school includes the robots.txt and terms check (CLAUDE.md). |
+| Q15 feedback button | No inbox to receive it. |
+| S18 `security.txt` | Needs a yearly renewal; GitHub private vulnerability reporting covers it. |
+| S20 pre-push hook, deploy only after CI | Every change reaches `main` through a PR that must pass "CI result". |
+| Decision 3, Paperpillar licence | Checked: the free Figma Community file is CC BY 4.0, credited in About and README. |
 
-See "Human factors" in `AGENT_NOTES.md` for the reasoning. Every task here needs the user's approval of wording because it touches health messaging.
+### Future possibilities
 
-| ID | Task | Issues | Files | Depends | Risk | Done when |
-| --- | --- | --- | --- | --- | --- | --- |
-| H7 | "Gentle mode": option to hide calorie numbers and show balance/protein/fruit-veg/hydration instead; supportive microcopy; no red "over" states | Human factors | dashboard, nutrition components, profile preference stored per account | H5 | M | Toggle persists; screenshots reviewed by the user |
-| H10 | Smart reminders (opt-in): "dining hall opens in 30 min", never guilt; snooze/stop | notes C | needs PWA/push (Phase F) | D3 | H | Only after explicit consent flow |
+- **Password reset by email:** with a domain the owner controls (about $10-15 a year), Resend's free plan (3,000 emails a month, no card) can send from it. Add the DNS records, store the API key on Render, then build reset links, verification, and a generic sign-up answer (issues 32, 60). Free subdomain services (for example is-a.dev) were considered but are unreliable for DKIM.
+- **AI estimates and plans:** built and tested; set `ANTHROPIC_API_KEY` and the daily limits on Render to turn them on (costs money).
 
-## 5. Open decisions for the owner
+## 5b. Owner to-do list
 
-1. Email provider and sender domain for password reset and verification (S14): "decide later".
-2. Who checks each new school's data terms (Q9; robots.txt checks are in `docs/DATA_SOURCES.md`).
-3. Paperpillar-derived design: confirm the template licence allows public use before launch.
+Only things the owner can do, none required:
 
-## 5b. Owner to-do list (kept up to date by the agent; nothing here is started without the owner)
-
-The owner asked (2026-12-07) to keep working on what does not need them and to collect these for later. Each item says what the agent needs back.
-
-**Owner decisions, 2026-12-09:** sync text on Profile → Account approved as written; "Delete my synced data" text approved as written; sign-out note while sync is on: "Your entries will be removed from this browser. Your account keeps the last 90 days, so they come back when you sign in." (shorter version); leaf favicon kept. Privacy page: the agent drafts it (`docs/PRIVACY_DRAFT.md`, not live) for the owner's review; it must ship before `SYNC_ENABLED` is turned on. Email provider (S14): decide later. Other items at the agent's judgment, nothing costly or high-upkeep: the agent prepared the H11 kit (`docs/USABILITY_TEST.md`); the CSP was enforced on 2026-12-14 after the live site reported no violations (owner: "do whatever you think is best for the CSP"); the H3 shelf and desserts-last shipped in #54 and #56 (owner approved the wording, 2026-12-13).
-
-- **Privacy draft needs the owner:** fill the **[owner]** items in `docs/PRIVACY_DRAFT.md` (contact, Anthropic terms/retention, hosting regions, log retention, account-deletion promise, under-18 policy, effective date), then approve; the agent turns it into `/privacy` and links it.
-- **LICENSE for the public repo:** there is none, so the code is "all rights reserved" by default and others may not reuse it. If you want it open source, pick one (MIT is the simplest); code a collaborator wrote is theirs too, so check with them first. Nothing breaks without one.
-
-**Owner decisions, 2026-12-08, third round (sync and others):** device sync is on for every signed-in account (no opt-in), with no first-sync notice; new key `cnp.sync.v1.user.<id>` approved; last write wins per entry; free database tier with a 90-day history cap; meal plans don't sync. The sign-out dialog (S17) and Account section (S7) copy is approved. Email provider (S14): still later. **Before `SYNC_ENABLED` is set on Render, the Privacy page must describe sync.**
-
-**Owner decisions, 2026-12-08, second round:** device sync: write the design doc (D1), then build (D2-D4); sessions (S7): sign out everywhere, end other sessions on a password change, cap sessions per account, all in a new Account section on Profile; passwords (S8): strength meter and bundled common-password list only, no outside service; shared computers (S17): ask on every sign-out whether to remove this account's data from the browser; usability (H11): the agent does a walkthrough itself (not a substitute for real students); PWA: not now. Also: self-host the font and split the download.
-
-**Owner decisions, 2026-12-08** (these settle the matching items below):
-
-- M14 AI notice approved as written (S9 copy for food estimates). Launch it on with a lower daily cap: the owner sets `AI_LOG_DAILY_LIMIT` (for example 25) on Render.
-- Support line: keep it unlinked ("campus health services can help").
-- Water: no goal; keep the neutral count.
-- R1/R2: leave the account check as it is.
-- H8: build it. No "lose weight" goal under 18, gentler copy, and a "prefer not to say" sex option that uses averaged targets.
-- S14 email provider: decide later.
-- M12 "complete this day": skip.
-- M10 goal weight or trend-adjusted targets: neither.
-- Q8/Q15: draft About, Help and Attributions pages now. Privacy and Terms wait for the owner and legal review.
-- H7 gentle mode: not now.
-
-**Hosting and account settings (only the owner can change these)**
-
-- Render auto-deploy only after CI passes (S20). Cold starts: `keep-awake.yml` pings the API every 10 minutes (free; about 744 of Render's 750 free hours a month, so it fits only if this is the account's only free service).
-- Render origin bypass (S19, issue 68): agree a secret header for Netlify to add and Express to require on writes; the agent writes the code, the owner sets the env var on both hosts.
-- Writes from deploy previews and `vite preview` (issue 91): allow-list extra origins in the Render env, or accept it.
-- GitHub: 2FA for collaborators; GitHub Pro or a public repo for branch protection and secret scanning (issue 69).
-- Error tracking and an Anthropic spend limit (Q14).
-- Optional: Render build command `npm ci --ignore-scripts` (CI already installs this way and passes; S20).
-
-**Security choices**
-
-- Email provider and sender domain for verification and password reset (decision 1; S14, issues 32, 60).
-
-**Wording to approve (Phase H and legal)**
-
-- Allergen and "not affiliated" disclaimers (issues 38, 82) and any new health copy.
-- Legal pages, licence and attributions (Q8, issue 81), in-product help and feedback (Q15, issue 88).
-- `security.txt` contact address (S18, issue 67).
-- Confirm the Paperpillar template licence (decision 3).
-
-**Data and features**
-
-- Which schools next and who checks each school's data terms (decision 2, Q9).
-
-**Housekeeping**
-
-- Move the large `docs/` PDF/PPTX files elsewhere if clones get slow (issue 10).
+- Pin the repository on the GitHub profile; add `client/public/og-image.png` as the social preview (Settings, General).
+- Keep two-factor sign-in on for GitHub, Netlify, Render, MongoDB Atlas and UptimeRobot.
 
 ## 6. Release history
 

@@ -76,21 +76,13 @@ How labels are read for these (wording for the owner to check, AGENT_PLAN rule o
 | Illinois                                                                                                                                     | The menu API (`web.housing.illinois.edu/DiningMenus/api`) has no nutrition; nutrition is in a session-based NetNutrition site over plain HTTP.                                                               |
 | Boston College                                                                                                                               | The menu app is served from `/content/dam/`, which `robots.txt` disallows.                                                                                                                                   |
 
-## Still to do (owner)
+## How the app treats these sources (owner decision, 2026-12-17)
 
-| Item                                                                                                                                       | Status                         |
-| ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------ |
-| Read each site's terms of use and record anything about automated access or reuse here.                                                    | Not reviewed                   |
-| Ask each dining office for permission or an official feed. Find the contact on the source site; record the date asked and the answer here. | Not asked                      |
-| Approve the wording below and decide where it goes (footer, Campus Dining, Log Food).                                                      | Proposed, waiting for approval |
-| Keep using school **names only**: no logos, crests or school colours without permission.                                                   | In place                       |
-
-### Proposed wording (not shipped; needs approval)
-
-These touch legal and health messaging, so they wait for the owner (AGENT_PLAN rule):
-
-- Footer: "Menus come from each school's public dining website. Campus Nutrition Planner is not affiliated with or endorsed by these schools."
-- Next to allergens and nutrition: "Menus and nutrition can change. Check allergens with dining staff before you eat."
+- It reads only public menu pages and feeds that each host's `robots.txt` allows (table above), identifies itself in its User-Agent with a link to the site, and caches each menu for 5 minutes, so a school's server sees a few requests an hour at most.
+- It uses school **names only**: no logos, crests or school colours.
+- About says the app is an independent student project, not affiliated with or endorsed by the schools. Dining, Log Food, Meal Plan and Profile say allergen labels can be incomplete and to check with dining staff.
+- The owner chose not to contact each dining office. Each site's terms of use were not reviewed one by one; if a school objects, follow the next section the same day.
+- A new school gets its `robots.txt` and terms checked before any code is written (see "Adding a school").
 
 ## If a school asks us to stop
 

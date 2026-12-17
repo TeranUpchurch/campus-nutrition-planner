@@ -19,6 +19,8 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
   `@shared/...` in the client, or by relative path in modules that `node --test` runs.
 - Dining sources: `server/src/services/` (`openMenuSources.js`, `campusMenuSources.js`,
   `bonAppetitParser.js`), schools in `shared/diningSchools.js`, hosts checked in `docs/DATA_SOURCES.md`.
+  Before adding a school, check its menu host's robots.txt and terms (one read-only request
+  each) and record them there; skip a school whose terms forbid automated reading.
 - Nutrition targets: `shared/requirements.js` (`personalizedGoals` feeds Today, Trends and
   Meal Plan); profile fields and validation: `shared/profile.js`. Help page copy must match.
 - App text is written in place, in English. Page titles: `PAGE_INFO` in `client/src/utils/navigation.js`.
@@ -51,7 +53,7 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 
 ## Commands
 
-- `npm test` (unit + API, ~20 s), `npm run lint`, `npm run format:check`.
+- `npm test` (unit + API, ~60 s), `npm run lint`, `npm run format:check`.
 - `npx playwright test <file> -g "<name>"`: run only the browser tests you touched.
 - `npx playwright test --workers=6`: whole Chrome suite (~4 min). Run it once before
   opening a PR, not after every edit.
@@ -62,10 +64,12 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 
 ## CI (.github/workflows)
 
-- `ci.yml` runs on pull requests (not on pushes, not for docs-only changes):
-  lint, format, unit tests in two time zones, Chrome e2e (builds the client), and
-  Firefox and WebKit journeys as two parallel jobs. `secrets.yml` always runs.
-  `keep-awake.yml` pings the API every 10 minutes so Render's free instance never sleeps.
+- `ci.yml` runs on every pull request (not on pushes): lint and format always; for
+  anything beyond docs, also unit tests in two time zones, the dependency audit, Chrome
+  e2e (builds the client), and Firefox and WebKit journeys as two parallel jobs. Its
+  "CI result" job is the check `main` requires. `secrets.yml` always runs.
+- An UptimeRobot monitor (owner's free account) pings `/api/status` every 5 minutes, so
+  Render's free instance never sleeps and the owner is emailed if the API goes down.
 - Page checks enforce 44 px tap targets at 320 px. Fonts render taller on Windows,
   so a target can pass locally and fail in CI: give small controls 44 px of height.
 
