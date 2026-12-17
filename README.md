@@ -15,6 +15,11 @@ Dining, and tap **Log** on any food). It is built for phones first.
 
 Screenshots use the app's synthetic test menu (`npm run screenshots` regenerates them).
 
+**How it's built:** I build this with [Claude Code](https://claude.com/claude-code) as an
+AI coding assistant. I decide what the app does and merge every change myself; each one
+arrives as a pull request with tests and has to pass CI, including browser tests in
+Chrome, Firefox and WebKit. The assistant's working rules are in [CLAUDE.md](CLAUDE.md).
+
 ## Features
 
 - **Campus Dining:** menus for 27 schools, read from each school's public menu pages or
@@ -143,3 +148,7 @@ docs/     setup, API, accounts, sync, planner, security, operations, data source
   Sans (SIL Open Font License), self-hosted.
 
 Contributor and agent rules: [CLAUDE.md](CLAUDE.md).
+
+## License
+
+[MIT](LICENSE). Third-party data, fonts and design credited above keep their own licenses.
