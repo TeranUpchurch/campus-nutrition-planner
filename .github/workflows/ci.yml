@@ -3,13 +3,12 @@ name: CI
 # Pull requests only: a PR's run already tests the merged result, so a run on
 # push would repeat it.
 # "Run workflow" on the Actions tab runs it on any branch by hand.
-# Docs-only changes skip these jobs; the secret scan (secrets.yml) always runs.
+# Every PR runs this workflow, so "CI result" always reports and main can require
+# it. Docs-only PRs get lint and formatting only; the secret scan (secrets.yml)
+# always runs.
 on:
   pull_request:
     branches: [main, dev]
-    paths-ignore:
-      - '**/*.md'
-      - 'docs/**'
   workflow_dispatch:
 
 # A new push to a pull request cancels its older, now pointless run.
@@ -25,8 +24,34 @@ permissions:
 # Dependabot's github-actions updates keep the SHAs and version comments current.
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      # A PR's checkout is the merge commit, so its first parent is the base.
+      # Anything outside Markdown files and docs/ counts as code; a manual run
+      # always tests everything.
+      - name: Anything besides docs?
+        id: diff
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ]; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD^1 HEAD | grep -qvE '(\.md$|^docs/)'; then
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "code=false" >> "$GITHUB_OUTPUT"
+          fi
+
   build:
     name: Lint, format, tests & build
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -51,13 +76,22 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      # Fails on high/critical advisories in runtime dependencies (issue 69).
+      # Dev-only tools are not shipped, so they are not checked here. It runs
+      # before the slow browser tests so a bad dependency fails fast.
+      - name: Audit production dependencies
+        if: needs.changes.outputs.code == 'true'
+        run: npm audit --omit=dev --audit-level=high
+
       # Runs every *.test.js file in client, server and shared.
       - name: Unit and API tests
+        if: needs.changes.outputs.code == 'true'
         run: npm test
 
       # Runners use UTC; a second zone catches code that silently depends on the
       # machine's zone (a test passed in Pacific time but failed here; issue 96).
       - name: Unit tests in another time zone
+        if: needs.changes.outputs.code == 'true'
         run: npm test
         env:
           TZ: Pacific/Auckland
@@ -65,17 +99,19 @@ jobs:
       # The e2e API uses a throwaway MongoDB (mongodb-memory-server, issue 99). Its
       # binary is downloaded once per lockfile change instead of on every run.
       - name: Cache the test MongoDB binary
+        if: needs.changes.outputs.code == 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/mongodb-binaries
           key: mongodb-chrome-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
 
-      # Playwright in the runner's preinstalled Google Chrome (plan task U10). The
+      # Playwright in the runner's preinstalled Google Chrome. The
       # test web server builds the client first, so this also checks the build:
       # every page at 4 widths (overflow, 44 px targets, axe), journeys, accounts
       # and features. The test API uses a throwaway database and an AI stand-in,
       # and no school website or paid service is contacted (issue 99).
       - name: End-to-end tests
+        if: needs.changes.outputs.code == 'true'
         run: npm run test:e2e
 
       - name: Upload end-to-end traces
@@ -86,16 +122,13 @@ jobs:
           path: test-results/
           retention-days: 7
 
-      # Fails on high/critical advisories in runtime dependencies (plan task S12).
-      # Dev-only tools are not shipped, so they are not checked here.
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
-
   browsers:
     # The journeys, accounts and features in Firefox and WebKit (Safari's engine,
-    # on an iPhone-sized screen), plan task Q11. One job per browser, side by
-    # side, so neither waits for the other.
+    # on an iPhone-sized screen). One job per browser, side by side, so neither
+    # waits for the other. Skipped for docs-only PRs.
     name: Journeys in ${{ matrix.browser == 'webkit' && 'WebKit' || 'Firefox' }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -146,3 +179,19 @@ jobs:
           name: playwright-traces-${{ matrix.browser }}
           path: test-results/
           retention-days: 7
+
+  # The one check main requires: green when every job above passed or was
+  # skipped for a docs-only PR, red if any failed or was cancelled.
+  result:
+    name: CI result
+    needs: [changes, build, browsers]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: All jobs passed or were skipped
+        run: |
+          echo '${{ toJSON(needs.*.result) }}'
+          if echo '${{ toJSON(needs.*.result) }}' | grep -qE '"(failure|cancelled)"'; then
+            exit 1
+          fi
