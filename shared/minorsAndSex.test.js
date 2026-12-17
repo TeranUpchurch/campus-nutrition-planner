@@ -7,13 +7,7 @@ import {
   readStoredProfile,
   validateProfile,
 } from './profile.js'
-import {
-  energyBreakdown,
-  estimateBMR,
-  estimateEER,
-  estimateTDEE,
-  microTargets,
-} from './requirements.js'
+import { energyBreakdown, estimateBMR, estimateTDEE, microTargets } from './requirements.js'
 
 const base = {
   age: 20,
@@ -60,12 +54,6 @@ test('"Prefer not to say" is valid and uses the average of the two', () => {
   const female = estimateBMR({ ...base, sex: 'female' })
   const male = estimateBMR({ ...base, sex: 'male' })
   assert.equal(estimateBMR(p), (female + male) / 2)
-  assert.equal(
-    estimateEER(p),
-    Math.round(
-      (estimateEER({ ...base, sex: 'female' }) + estimateEER({ ...base, sex: 'male' })) / 2,
-    ),
-  )
   const micros = microTargets(p)
   assert.equal(micros.iron, 13) // (18 + 8) / 2
   assert.equal(micros.vitaminC, 82.5) // (75 + 90) / 2

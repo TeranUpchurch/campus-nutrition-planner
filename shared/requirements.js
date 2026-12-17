@@ -8,9 +8,7 @@
  * Energy model (current best practice for a college population):
  * - Base: Mifflin-St Jeor BMR (men 10w + 6.25h - 5a + 5,
  *   women 10w + 6.25h - 5a - 161).
- * - TDEE = BMR x activity multiplier (1.2 / 1.375 / 1.55 / 1.725 / 1.9),
- *   cross-checked against the IOM EER equations (reported as `eer` in
- *   `energyBreakdown`).
+ * - TDEE = BMR x activity multiplier (1.2 / 1.375 / 1.55 / 1.725 / 1.9).
  * - Goal adjustment, scaled to the person rather than a fixed 500 kcal: lose
  *   15% of TDEE (at most 500 kcal), gain 10% (200-400 kcal); 1200/1500 kcal
  *   safety floor. Slower changes keep more lean mass (Helms 2014; Iraki 2019).
@@ -80,49 +78,6 @@ export function estimateBMR({ sex, weightKg, heightCm, age }) {
 export function activityFactor(level) {
   const found = ACTIVITY_LEVELS.find((a) => a.value === level)
   return found ? found.factor : 1.55
-}
-
-/**
- * IOM Estimated Energy Requirement (cross-check only): adult 19+
- * equations take height in METERS; teens 14-18 use the boy/girl
- * equations. Null when any input is missing.
- */
-export function estimateEER(profile) {
-  const p = normalizeProfile(profile)
-  if (p.sex === 'unspecified') {
-    const female = estimateEER({ ...p, sex: 'female' })
-    const male = estimateEER({ ...p, sex: 'male' })
-    return female === null || male === null ? null : Math.round((female + male) / 2)
-  }
-  const w = Number(p.weightKg)
-  const hCm = Number(p.heightCm)
-  const a = Number(p.age)
-  if (!Number.isFinite(w) || !Number.isFinite(hCm) || !Number.isFinite(a)) return null
-  if (w <= 0 || hCm <= 0 || a <= 0) return null
-  const h = hCm / 100
-  const paBySex =
-    p.activityLevel === 'sedentary'
-      ? 1.0
-      : p.activityLevel === 'light'
-        ? p.sex === 'male'
-          ? 1.11
-          : 1.12
-        : p.activityLevel === 'moderate'
-          ? p.sex === 'male'
-            ? 1.25
-            : 1.27
-          : p.sex === 'male'
-            ? 1.48
-            : 1.45
-  if (p.sex === 'male') {
-    if (a <= 18) return Math.round(88.5 - 61.9 * a + paBySex * (26.7 * w + 903 * h))
-    return Math.round(662 - 9.53 * a + paBySex * (15.91 * w + 539.6 * h))
-  }
-  if (p.sex === 'female') {
-    if (a <= 18) return Math.round(135.3 - 30.8 * a + paBySex * (10 * w + 934 * h))
-    return Math.round(354 - 6.91 * a + paBySex * (9.36 * w + 726 * h))
-  }
-  return null
 }
 
 /** Calorie target: Mifflin BMR x activity + goal adjustment, floored. */
@@ -368,7 +323,7 @@ export function personalizedGoals(profile, fallbackGoals = {}) {
 }
 
 /**
- * Energy explainer for the Profile preview: BMR, TDEE, IOM cross-check.
+ * Energy explainer for the Profile preview: BMR, TDEE and the goal adjustment.
  * Returns nulls when the profile is incomplete.
  */
 export function energyBreakdown(profile) {
@@ -378,7 +333,6 @@ export function energyBreakdown(profile) {
     return {
       bmr: null,
       tdee: null,
-      eer: null,
       adjustment: 0,
       calorieGoal: null,
     }
@@ -387,7 +341,6 @@ export function energyBreakdown(profile) {
   return {
     bmr: Math.round(bmr),
     tdee,
-    eer: estimateEER(p),
     adjustment: goalAdjustment(p.goal, bmr * activityFactor(p.activityLevel)),
     calorieGoal: estimateTDEE(p),
   }

@@ -40,7 +40,7 @@ export function serviceWindow(value) {
     end = convert(h2, m2, ap2)
   if (start === null || end === null || end <= start) return null
   // Bare 7-10 is ambiguous; source 07:00-10:00 is explicit 24-hour notation.
-  if (!ap1 && (!range[0].includes(':') || Number(h1) < 0)) return null
+  if (!ap1 && !range[0].includes(':')) return null
   return { start, end }
 }
 
