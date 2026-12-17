@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { DIET_PREFERENCES, RESTRICTION_OPTIONS } from './profile.js'
-import { eligibleFood } from './planningEligibility.js'
+import { eligibleFood, filtersByLabel } from './planningEligibility.js'
 
 // A food with no conflicting ingredient, so only its labels decide.
 const rice = { name: 'Steamed rice', ingredients: 'rice, water', description: '', labels: [] }
@@ -77,4 +77,14 @@ test('label-checked diets need a positive label; the others do not filter by lab
   }
   // A vegetarian label is not enough for vegan.
   assert.equal(eligible(['Vegetarian'], { dietPreference: 'vegan', restrictions: [] }), false)
+})
+
+test('filtersByLabel is true exactly when eligibleFood needs labels', () => {
+  for (const { value: dietPreference } of DIET_PREFERENCES) {
+    const profile = { dietPreference, restrictions: [] }
+    assert.equal(filtersByLabel(profile), !eligible([], profile), dietPreference)
+    assert.equal(filtersByLabel({ ...profile, restrictions: ['nuts'] }), true, dietPreference)
+  }
+  assert.equal(filtersByLabel({ dietPreference: 'flexitarian', restrictions: [] }), false)
+  assert.equal(filtersByLabel({ dietPreference: 'paleo', restrictions: [] }), true)
 })
