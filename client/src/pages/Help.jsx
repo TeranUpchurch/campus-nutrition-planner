@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
 import useSyncAvailable from '@/hooks/useSyncAvailable'
+import useAiAvailable from '@/hooks/useAiAvailable'
 import './InfoPage.css'
 
 /**
@@ -12,6 +13,7 @@ import './InfoPage.css'
  */
 export default function Help() {
   const syncOn = useSyncAvailable()
+  const aiOn = useAiAvailable()
   return (
     <main className="info-page">
       <section aria-labelledby="help-targets">
@@ -88,11 +90,13 @@ export default function Help() {
             <strong>Barcodes:</strong> Open Food Facts, a database anyone can edit. Check the
             numbers against the package.
           </li>
-          <li>
-            <strong>AI estimates and AI meal plans:</strong> Claude, by Anthropic, for signed-in
-            students. Only what you type (or the menu and your goals, for plans) is sent. Estimates
-            are approximate, so check each one before you add it.
-          </li>
+          {aiOn && (
+            <li>
+              <strong>AI estimates and AI meal plans:</strong> Claude, by Anthropic, for signed-in
+              students. Only what you type (or the menu and your goals, for plans) is sent.
+              Estimates are approximate, so check each one before you add it.
+            </li>
+          )}
           <li>
             <strong>Manual entries:</strong> whatever you type in.
           </li>

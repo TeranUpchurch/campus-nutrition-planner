@@ -5,10 +5,11 @@ export default function PlannerSettings({ planner }) {
   return (
     <div className="planner__settings">
       <div className="planner__settings-main">
-        {/* Guests can't use AI, so one link instead of a disabled box and its
-          notice (docs/UX_PLAN.md, U10). Signed in, the notice stays next to the
+        {/* Nothing about AI when the server has it switched off (the live site
+          does, since it costs money). Guests can't use AI, so one link instead of
+          a disabled box and its notice. Signed in, the notice stays next to the
           choice: it says what the AI receives. */}
-        {planner.user ? (
+        {!planner.aiAvailable ? null : planner.user ? (
           <>
             <label className="planner__ai">
               <input
