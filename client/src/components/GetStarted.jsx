@@ -98,7 +98,11 @@ export default function GetStarted() {
       focusFirstInvalid(formRef.current)
       return
     }
-    saveProfile(form)
+    const problem = saveProfile(form)
+    if (problem) {
+      setStatus(problem)
+      return
+    }
     setStatus('')
     // The card closes once both steps are done, so the confirmation is a toast.
     showToast({ message: 'Saved. Your daily targets are now personalized.' })

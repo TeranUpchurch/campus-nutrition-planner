@@ -383,6 +383,13 @@ test.describe('Dates and addresses', () => {
     await expect(page.locator('#log-date')).toHaveValue('2026-12-06')
   })
 
+  test('a guest with no school gets the meal for their own time of day', async ({ page }) => {
+    // 11:30 am in New York is 8:30 am in Los Angeles: lunch here, not breakfast.
+    await page.clock.setFixedTime(new Date('2026-12-07T16:30:00Z'))
+    await page.goto('/log')
+    await expect(page.getByRole('radio', { name: 'Lunch', exact: true })).toBeChecked()
+  })
+
   test('a saved school decides the date', async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-06T05:30:00Z'))
     await page.addInitScript(() => localStorage.setItem('cnp.school.v1', 'pacific'))

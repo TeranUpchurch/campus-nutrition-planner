@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useReducer, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { campusToday, selectedDiningSchool } from '@/data/dining'
+import { campusToday, todayTimezone } from '@/data/dining'
 import { campusMinute } from '@/data/planning'
 import {
   MEALS,
@@ -49,7 +49,7 @@ function FoodLogger({ params, setSearchParams }) {
     initialLogFoodState({
       params: initialParams,
       today: campusToday(),
-      defaultMeal: mealForMinute(campusMinute(new Date(), selectedDiningSchool().timezone)),
+      defaultMeal: mealForMinute(campusMinute(new Date(), todayTimezone())),
       entries,
     }),
   )

@@ -79,7 +79,11 @@ export default function Weight() {
     })
   }
   const useInProfile = () => {
-    saveProfile({ ...profile, weightKg: latest.kg })
+    const problem = saveProfile({ ...profile, weightKg: latest.kg })
+    if (problem) {
+      setStatus(problem)
+      return
+    }
     setStatus(
       `Profile updated. Your daily targets now use ${displayWeight(latest.kg, unit)} ${unit}.`,
     )
@@ -252,7 +256,7 @@ export default function Weight() {
 
       <p className="weight__note">
         {
-          'Weight changes from day to day with water and food, so the trend line smooths it out. Your weights stay in this browser and only change your targets if you choose to update your profile.'
+          'Weight changes from day to day with water and food, so the trend line smooths it out. Your weights only change your targets if you choose to update your profile.'
         }
       </p>
       <p className="weight__note">

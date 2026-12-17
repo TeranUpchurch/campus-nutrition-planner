@@ -41,14 +41,30 @@ function Profile() {
   const [errors, setErrors] = useState({})
   const formRef = useRef(null)
   const [status, setStatus] = useState(savedAt ? 'Loaded your saved profile.' : '')
-
-  const set = (key) => (e) => {
-    setForm((f) => ({ ...f, [key]: e.target.value }))
+  // The saved profile this form was filled from, and whether the student has
+  // changed anything since. A newer profile saved in another tab, or arriving by
+  // device sync, replaces an untouched form; otherwise Save would write the
+  // older values back over it on every device.
+  const [base, setBase] = useState(saved)
+  const [edited, setEdited] = useState(false)
+  if (saved !== base) {
+    setBase(saved)
+    const next = { ...PROFILE_EMPTY, ...saved }
+    if (!edited && JSON.stringify(next) !== JSON.stringify({ ...PROFILE_EMPTY, ...form })) {
+      setForm(next)
+      setUnitFieldsKey((key) => key + 1)
+    }
   }
-  const setValue = (key) => (value) => setForm((f) => ({ ...f, [key]: value }))
+
+  const edit = (update) => {
+    setEdited(true)
+    setForm(update)
+  }
+  const set = (key) => (e) => edit((f) => ({ ...f, [key]: e.target.value }))
+  const setValue = (key) => (value) => edit((f) => ({ ...f, [key]: value }))
 
   const toggleRestriction = (value) => {
-    setForm((f) => ({ ...f, restrictions: toggleListValue(f.restrictions, value) }))
+    edit((f) => ({ ...f, restrictions: toggleListValue(f.restrictions, value) }))
   }
 
   const handleSave = (e) => {
@@ -65,16 +81,22 @@ function Profile() {
       focusFirstInvalid(formRef.current)
       return
     }
-    saveProfile(form)
-    setStatus('Profile saved — Dashboard goals are now personalized.')
+    const problem = saveProfile(form)
+    if (problem) {
+      setStatus(problem)
+      return
+    }
+    setEdited(false)
+    setStatus('Profile saved. Your daily targets on Today are now personalized.')
   }
 
   const handleReset = () => {
     setForm({ ...PROFILE_EMPTY })
     setUnitFieldsKey((key) => key + 1)
     setErrors({})
+    setEdited(false)
     clearProfile()
-    setStatus('Profile cleared — Dashboard is back to general targets.')
+    setStatus('Profile cleared. Today is back to general targets.')
   }
 
   return (
