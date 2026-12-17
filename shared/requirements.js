@@ -384,13 +384,18 @@ export function energyBreakdown(profile) {
       tdee: null,
       adjustment: 0,
       calorieGoal: null,
+      floored: false,
     }
   }
-  const tdee = Math.round(bmr * activityFactor(p.activityLevel))
+  const exact = bmr * activityFactor(p.activityLevel)
+  const adjustment = goalAdjustment(p.goal, exact)
+  const calorieGoal = estimateTDEE(p)
   return {
     bmr: Math.round(bmr),
-    tdee,
-    adjustment: goalAdjustment(p.goal, bmr * activityFactor(p.activityLevel)),
-    calorieGoal: estimateTDEE(p),
+    tdee: Math.round(exact),
+    adjustment,
+    calorieGoal,
+    // True when the floor raised the target, so BMR x activity + goal no longer adds up.
+    floored: calorieGoal > Math.round(exact + adjustment),
   }
 }

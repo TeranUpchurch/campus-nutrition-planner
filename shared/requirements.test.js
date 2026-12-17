@@ -3,6 +3,7 @@ import test from 'node:test'
 import {
   ageBand,
   calorieAndMacroTargets,
+  energyBreakdown,
   estimateBMR,
   estimateTDEE,
   microTargets,
@@ -162,4 +163,14 @@ test('the low-sodium focus caps sodium at 1,500 mg; otherwise 2,300 mg', () => {
   assert.equal(microTargets(man).sodium, 2300)
   assert.equal(microTargets({ ...man, focus: 'lowSodium' }).sodium, 1500)
   assert.equal(microTargets({ ...woman, age: 16, focus: 'lowSodium' }).sodium, 1500)
+})
+
+test('the energy breakdown says when the target was raised to the floor', () => {
+  // 1,051.8 - 160 = 891.8, raised to 1,200.
+  const raised = energyBreakdown({ ...small, sex: 'female', goal: 'lose' })
+  assert.deepEqual([raised.tdee, raised.adjustment, raised.calorieGoal], [1052, -160, 1200])
+  assert.equal(raised.floored, true)
+  assert.equal(energyBreakdown(man).floored, false)
+  assert.equal(energyBreakdown({ ...man, goal: 'lose' }).floored, false)
+  assert.equal(energyBreakdown({ ...man, sex: '' }).floored, false)
 })
