@@ -29,6 +29,14 @@ test('weights are typed in kg or lb and kept in kg', () => {
   assert.match(parseWeight('20', 'lb').error, /from 67 to 661 lb/)
 })
 
+test('pounds are accepted exactly from 67 to 661 lb, as the message says', () => {
+  for (const text of ['66.2', '66.9', '661.1', '661.3'])
+    assert.match(parseWeight(text, 'lb').error ?? '', /from 67 to 661 lb/, text)
+  for (const text of ['67', '661']) assert.ok(parseWeight(text, 'lb').kg, text)
+  // Kilograms keep their own whole-number ends.
+  for (const text of ['30', '300']) assert.ok(parseWeight(text, 'kg').kg, text)
+})
+
 test('one weight per day, today or earlier', () => {
   let days = withWeight({}, today, 70.4, today)
   days = withWeight(days, '2026-12-01', 71, today)

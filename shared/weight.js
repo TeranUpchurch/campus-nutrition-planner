@@ -51,11 +51,13 @@ export function parseWeight(text, unit) {
   const value = Number(String(text).trim().replace(',', '.'))
   if (String(text).trim() === '' || !Number.isFinite(value)) return { error: 'Enter a weight.' }
   const kg = roundKg(unit === 'lb' ? lbToKg(value) : value)
-  if (!inRange(kg)) {
-    const [min, max] =
-      unit === 'lb'
-        ? [Math.ceil(kgToLb(WEIGHT_MIN_KG)), Math.floor(kgToLb(WEIGHT_MAX_KG))]
-        : [WEIGHT_MIN_KG, WEIGHT_MAX_KG]
+  // Pounds are checked against the whole numbers the message shows (67 to 661),
+  // which sit inside 30 to 300 kg, so what is accepted matches what is said.
+  const [min, max] =
+    unit === 'lb'
+      ? [Math.ceil(kgToLb(WEIGHT_MIN_KG)), Math.floor(kgToLb(WEIGHT_MAX_KG))]
+      : [WEIGHT_MIN_KG, WEIGHT_MAX_KG]
+  if (!inRange(kg) || value < min || value > max) {
     return { error: `Enter a weight from ${min} to ${max} ${unit}.` }
   }
   return { kg }

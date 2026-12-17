@@ -8,9 +8,7 @@
  * Energy model (current best practice for a college population):
  * - Base: Mifflin-St Jeor BMR (men 10w + 6.25h - 5a + 5,
  *   women 10w + 6.25h - 5a - 161).
- * - TDEE = BMR x activity multiplier (1.2 / 1.375 / 1.55 / 1.725 / 1.9),
- *   cross-checked against the IOM EER equations (reported as `eer` in
- *   `energyBreakdown`).
+ * - TDEE = BMR x activity multiplier (1.2 / 1.375 / 1.55 / 1.725 / 1.9).
  * - Goal adjustment, scaled to the person rather than a fixed 500 kcal: lose
  *   15% of TDEE (at most 500 kcal), gain 10% (200-400 kcal); 1200/1500 kcal
  *   safety floor. Slower changes keep more lean mass (Helms 2014; Iraki 2019).
@@ -34,7 +32,7 @@
  *   vegetarian / flexitarian iron (1.8x veg, 1.4x flex) + zinc (1.5x veg)
  *   bumps and a low-sodium 1500 mg cap.
  */
-import { ACTIVITY_LEVELS, normalizeProfile } from './profile.js'
+import { ACTIVITY_LEVELS, isMinor, normalizeProfile } from './profile.js'
 
 /** Calories added to (or taken from) maintenance for the weight goal. */
 export function goalAdjustment(goal, tdee) {
@@ -45,6 +43,8 @@ export function goalAdjustment(goal, tdee) {
   return 0
 }
 
+// Fat never goes under this share of calories outside keto and lower-carb.
+const MIN_FAT_SHARE = 0.2
 const PROTEIN_BY_ACTIVITY = { sedentary: 1.0, light: 1.2, moderate: 1.4, very: 1.6, extra: 1.6 }
 // Carbohydrate g/kg/day for endurance and team-sport training, by training load.
 const CARBS_BY_ACTIVITY = {
@@ -82,47 +82,22 @@ export function activityFactor(level) {
   return found ? found.factor : 1.55
 }
 
+/** The lowest calorie target for each sex: 1,200 female, 1,500 male, 1,350 prefer not to say. */
+export function calorieFloor(sex) {
+  return sex === 'female' ? 1200 : sex === 'male' ? 1500 : 1350
+}
+
 /**
- * IOM Estimated Energy Requirement (cross-check only): adult 19+
- * equations take height in METERS; teens 14-18 use the boy/girl
- * equations. Null when any input is missing.
+ * The lowest custom calorie target this person may set: their floor, and under
+ * 18 their calculated maintenance, so a minor cannot set a deficit by hand.
  */
-export function estimateEER(profile) {
+export function customCaloriesMinimum(profile) {
   const p = normalizeProfile(profile)
-  if (p.sex === 'unspecified') {
-    const female = estimateEER({ ...p, sex: 'female' })
-    const male = estimateEER({ ...p, sex: 'male' })
-    return female === null || male === null ? null : Math.round((female + male) / 2)
-  }
-  const w = Number(p.weightKg)
-  const hCm = Number(p.heightCm)
-  const a = Number(p.age)
-  if (!Number.isFinite(w) || !Number.isFinite(hCm) || !Number.isFinite(a)) return null
-  if (w <= 0 || hCm <= 0 || a <= 0) return null
-  const h = hCm / 100
-  const paBySex =
-    p.activityLevel === 'sedentary'
-      ? 1.0
-      : p.activityLevel === 'light'
-        ? p.sex === 'male'
-          ? 1.11
-          : 1.12
-        : p.activityLevel === 'moderate'
-          ? p.sex === 'male'
-            ? 1.25
-            : 1.27
-          : p.sex === 'male'
-            ? 1.48
-            : 1.45
-  if (p.sex === 'male') {
-    if (a <= 18) return Math.round(88.5 - 61.9 * a + paBySex * (26.7 * w + 903 * h))
-    return Math.round(662 - 9.53 * a + paBySex * (15.91 * w + 539.6 * h))
-  }
-  if (p.sex === 'female') {
-    if (a <= 18) return Math.round(135.3 - 30.8 * a + paBySex * (10 * w + 934 * h))
-    return Math.round(354 - 6.91 * a + paBySex * (9.36 * w + 726 * h))
-  }
-  return null
+  // No sex chosen yet: that field shows its own error, so use the lowest floor.
+  const floor = p.sex === null ? calorieFloor('female') : calorieFloor(p.sex)
+  if (!isMinor(p.age)) return floor
+  const maintenance = estimateTDEE({ ...p, goal: 'maintain' })
+  return maintenance === null ? floor : Math.max(floor, maintenance)
 }
 
 /** Calorie target: Mifflin BMR x activity + goal adjustment, floored. */
@@ -132,8 +107,7 @@ export function estimateTDEE(profile) {
   if (bmr === null) return null
   const tdee = bmr * activityFactor(p.activityLevel)
   const adjusted = tdee + goalAdjustment(p.goal, tdee)
-  const floor = p.sex === 'female' ? 1200 : p.sex === 'male' ? 1500 : 1350
-  return Math.round(Math.max(adjusted, floor))
+  return Math.round(Math.max(adjusted, calorieFloor(p.sex)))
 }
 
 /** Protein in g per kg of body weight per day (see the notes at the top). */
@@ -202,12 +176,38 @@ export function macroTargetsG(profile, calorieGoal, overrides = {}) {
   }
   let fatKcal = calorieGoal * fatShare
   if (!isKeto) {
-    fatKcal = Math.min(Math.max(fatKcal, calorieGoal * 0.2), calorieGoal * 0.35)
+    fatKcal = Math.min(Math.max(fatKcal, calorieGoal * MIN_FAT_SHARE), calorieGoal * 0.35)
   }
   fatKcal = Math.min(fatKcal, Math.max(calorieGoal - proteinKcal, 0))
+  if (Number.isFinite(overrides.carbs)) {
+    // Custom carbs: fat takes the calories left, never under 20% of them
+    // (validateProfile rejects carbs that would need less).
+    const left = calorieGoal - proteinKcal - overrides.carbs * 4
+    fatKcal = Math.max(left, calorieGoal * MIN_FAT_SHARE)
+  }
   const fat = Number.isFinite(overrides.fat) ? overrides.fat : Math.round(fatKcal / 9)
-  const carbs = Math.max(Math.round((calorieGoal - proteinKcal - fat * 9) / 4), 0)
+  const carbs = Number.isFinite(overrides.carbs)
+    ? overrides.carbs
+    : Math.max(Math.round((calorieGoal - proteinKcal - fat * 9) / 4), 0)
   return { protein, fat, carbs }
+}
+
+/**
+ * The most protein, and the most carbs with that protein, that custom targets
+ * may set while fat keeps at least 20% of calories. Null when the profile is
+ * incomplete.
+ */
+export function customMacroLimits(profile) {
+  const p = normalizeProfile(profile)
+  const calories = p.customCalories ?? estimateTDEE(p)
+  if (calories === null) return null
+  const protein = p.customProtein ?? proteinTargetG(p, calories)
+  const room = calories * (1 - MIN_FAT_SHARE)
+  return {
+    calories,
+    protein: Math.floor(room / 4),
+    carbs: Math.max(Math.floor((room - protein * 4) / 4), 0),
+  }
 }
 
 /**
@@ -240,7 +240,7 @@ const FEMALE_MICROS = {
   phosphorus: { '14-18': 1250, '19-30': 700, '31-50': 700, '51+': 700 },
   magnesium: { '14-18': 360, '19-30': 310, '31-50': 320, '51+': 320 },
   sodium: { '14-18': 2300, '19-30': 2300, '31-50': 2300, '51+': 2300 },
-  potassium: { '14-18': 2600, '19-30': 2600, '31-50': 2600, '51+': 2600 },
+  potassium: { '14-18': 2300, '19-30': 2600, '31-50': 2600, '51+': 2600 },
   chloride: { '14-18': 2300, '19-30': 2300, '31-50': 2300, '51+': 2300 },
   iron: { '14-18': 15, '19-30': 18, '31-50': 18, '51+': 8 },
   zinc: { '14-18': 9, '19-30': 8, '31-50': 8, '51+': 8 },
@@ -280,7 +280,7 @@ const MALE_MICROS = {
   copper: { '14-18': 0.89, '19-30': 0.9, '31-50': 0.9, '51+': 0.9 },
   manganese: { '14-18': 2.2, '19-30': 2.3, '31-50': 2.3, '51+': 2.3 },
   fluoride: { '14-18': 3, '19-30': 4, '31-50': 4, '51+': 4 },
-  chromium: { '14-18': 33, '19-30': 35, '31-50': 35, '51+': 30 },
+  chromium: { '14-18': 35, '19-30': 35, '31-50': 35, '51+': 30 },
   molybdenum: { '14-18': 43, '19-30': 45, '31-50': 45, '51+': 45 },
 }
 
@@ -318,7 +318,7 @@ export function microTargets(profile, fallbackGoals = {}) {
 /**
  * Calories and macros in effect: the student's own targets where set, the
  * calculated ones otherwise. Calculated macros fill whatever the student left
- * blank, fitted to their calories and any protein or fat they chose. Null when
+ * blank, fitted to their calories and any protein, carbs or fat they chose. Null when
  * the profile is incomplete. `calculated` holds the targets without overrides,
  * `custom` which ones the student set, and `macroCalories` what the macros add
  * up to (it can differ from `calories` when every macro is set by hand).
@@ -328,8 +328,12 @@ export function calorieAndMacroTargets(profile) {
   const auto = estimateTDEE(p)
   if (auto === null) return null
   const calories = p.customCalories ?? auto
-  const macros = macroTargetsG(p, calories, { protein: p.customProtein, fat: p.customFat })
-  const carbs = p.customCarbs ?? macros.carbs
+  const macros = macroTargetsG(p, calories, {
+    protein: p.customProtein,
+    fat: p.customFat,
+    carbs: p.customCarbs,
+  })
+  const { carbs } = macros
   return {
     calories,
     protein: macros.protein,
@@ -368,7 +372,7 @@ export function personalizedGoals(profile, fallbackGoals = {}) {
 }
 
 /**
- * Energy explainer for the Profile preview: BMR, TDEE, IOM cross-check.
+ * Energy explainer for the Profile preview: BMR, TDEE and the goal adjustment.
  * Returns nulls when the profile is incomplete.
  */
 export function energyBreakdown(profile) {
@@ -378,17 +382,20 @@ export function energyBreakdown(profile) {
     return {
       bmr: null,
       tdee: null,
-      eer: null,
       adjustment: 0,
       calorieGoal: null,
+      floored: false,
     }
   }
-  const tdee = Math.round(bmr * activityFactor(p.activityLevel))
+  const exact = bmr * activityFactor(p.activityLevel)
+  const adjustment = goalAdjustment(p.goal, exact)
+  const calorieGoal = estimateTDEE(p)
   return {
     bmr: Math.round(bmr),
-    tdee,
-    eer: estimateEER(p),
-    adjustment: goalAdjustment(p.goal, bmr * activityFactor(p.activityLevel)),
-    calorieGoal: estimateTDEE(p),
+    tdee: Math.round(exact),
+    adjustment,
+    calorieGoal,
+    // True when the floor raised the target, so BMR x activity + goal no longer adds up.
+    floored: calorieGoal > Math.round(exact + adjustment),
   }
 }

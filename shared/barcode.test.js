@@ -1,12 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { foodFromProduct, normalizeBarcode } from './barcode.js'
+import { SCAN_FORMATS, foodFromProduct, normalizeBarcode } from './barcode.js'
 
 test('barcodes need 8, 12, 13 or 14 digits and a valid check digit', () => {
   assert.equal(normalizeBarcode('3017620422003'), '3017620422003') // EAN-13
   assert.equal(normalizeBarcode('0 36000-29145 2'), '036000291452') // UPC-A with spaces
   assert.equal(normalizeBarcode('96385074'), '96385074') // EAN-8
   assert.equal(normalizeBarcode('3017620422004'), null) // wrong check digit
+  // UPC-E (8 digits starting 0 or 1, not a valid EAN-8) expands to its UPC-A code.
+  assert.equal(normalizeBarcode('04963406'), '049000006346')
+  assert.equal(normalizeBarcode('04963407'), null) // wrong check digit either way
+  assert.equal(normalizeBarcode('24963406'), null) // UPC-E starts with 0 or 1
+  // The camera reads UPC-E too, now that it can be expanded.
+  assert.ok(SCAN_FORMATS.includes('upc_e'))
   for (const bad of ['', '123', 'abcdefghijklm', '30176204220031234', null, '../../etc'])
     assert.equal(normalizeBarcode(bad), null, String(bad))
 })

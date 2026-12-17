@@ -40,7 +40,7 @@ export function serviceWindow(value) {
     end = convert(h2, m2, ap2)
   if (start === null || end === null || end <= start) return null
   // Bare 7-10 is ambiguous; source 07:00-10:00 is explicit 24-hour notation.
-  if (!ap1 && (!range[0].includes(':') || Number(h1) < 0)) return null
+  if (!ap1 && !range[0].includes(':')) return null
   return { start, end }
 }
 
@@ -147,15 +147,19 @@ const AVOID = {
 }
 const cleanLabel = (value) => value.toLowerCase().replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim()
 
+// Diets eligibleFood does not check against source labels.
+const UNLABELED_DIETS = ['omnivore', 'flexitarian', 'mediterranean', 'keto']
+
+/** True when eligibleFood needs source labels: any restriction, or a diet checked by label. */
+export function filtersByLabel(profile) {
+  return profile.restrictions.length > 0 || !UNLABELED_DIETS.includes(profile.dietPreference)
+}
+
 /** Positive source labels are required for strict restrictions; ingredient absence is insufficient. */
 export function eligibleFood(item, profile) {
   const labels = (item.labels ?? []).map(cleanLabel)
   const has = (...choices) => choices.some((label) => labels.includes(label))
-  if (
-    has('information unavailable') &&
-    (profile.restrictions.length > 0 ||
-      !['omnivore', 'flexitarian', 'mediterranean', 'keto'].includes(profile.dietPreference))
-  )
+  if (has('information unavailable') && filtersByLabel(profile))
     return { eligible: false, reason: 'Missing dietary information' }
   if (profile.dietPreference === 'vegan' && !has('vegan'))
     return { eligible: false, reason: 'Vegan label required' }

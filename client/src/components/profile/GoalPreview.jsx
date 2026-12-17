@@ -33,7 +33,7 @@ export default function GoalPreview({ form }) {
             (BMR {formatNumber(energy.bmr)} x activity = TDEE {formatNumber(energy.tdee)}
             {energy.adjustment !== 0 &&
               ` ${energy.adjustment > 0 ? '+' : ''}${energy.adjustment} goal`}
-            )
+            {energy.floored && `; raised to the ${formatNumber(energy.calorieGoal)} kcal minimum`})
           </span>
         )}
       </p>

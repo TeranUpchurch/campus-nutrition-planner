@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import AppIcon from '@/components/AppIcon'
-import { normalizeBarcode } from '@shared/barcode'
+import { SCAN_FORMATS, normalizeBarcode } from '@shared/barcode'
 import api from '@/services/api'
 
-// UPC-E is left out: its check digit needs expanding first, and typed codes cover it.
-const FORMATS = ['ean_13', 'ean_8', 'upc_a']
 const canScan = () =>
   typeof window !== 'undefined' &&
   'BarcodeDetector' in window &&
@@ -89,7 +87,7 @@ export default function BarcodeLookup({ onFound }) {
     setState({ status: 'idle', message: '' })
     try {
       const supported = await window.BarcodeDetector.getSupportedFormats()
-      const formats = FORMATS.filter((format) => supported.includes(format))
+      const formats = SCAN_FORMATS.filter((format) => supported.includes(format))
       if (!formats.length) throw new Error('unsupported')
       const detector = new window.BarcodeDetector({ formats })
       const stream = await navigator.mediaDevices.getUserMedia({

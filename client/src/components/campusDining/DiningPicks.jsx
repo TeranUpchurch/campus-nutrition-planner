@@ -8,7 +8,7 @@ import { entriesForDate, foodLogLink, mealForPeriod, summarizeFoodLog } from '@s
 import { getNutrientGoals } from '@shared/nutrients'
 import { isProfileComplete } from '@shared/profile'
 import { personalizedGoals } from '@shared/requirements'
-import { campusMinute } from '@shared/planningEligibility'
+import { campusMinute, filtersByLabel } from '@shared/planningEligibility'
 import { formatNumber } from '@shared/locale'
 import { ROUTES } from '@/utils/navigation'
 
@@ -22,7 +22,8 @@ function DiningPicks({ menu, meal, school, onLog }) {
   const { entries } = useFoodLog()
   const { profile } = useProfile()
   const personal = isProfileComplete(profile)
-  const restricted = profile.dietPreference !== 'omnivore' || profile.restrictions.length > 0
+  // The note below promises label filtering only when eligibleFood really does it.
+  const restricted = filtersByLabel(profile)
   const { budget, picks } = useMemo(() => {
     const logMeal = mealForPeriod(meal.name, campusMinute(new Date(), menu.timezone))
     const otherMeals = entriesForDate(entries, menu.date).filter((entry) => entry.meal !== logMeal)

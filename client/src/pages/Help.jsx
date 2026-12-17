@@ -54,8 +54,9 @@ export default function Help() {
           <dd>
             On your profile you can set your own calories, protein, carbs or fat, for example
             numbers from a coach, doctor or dietitian. Any you leave blank stay calculated, and
-            calculated macros adjust to fit the ones you set. Calories can be set from 1,200 to
-            6,000 kcal.
+            calculated macros adjust to fit the ones you set. Calories can be set up to 6,000 kcal,
+            but not below the minimum above for your sex, and under 18 not below your calculated
+            maintenance calories.
           </dd>
           <dt>Research behind these</dt>
           <dd>
