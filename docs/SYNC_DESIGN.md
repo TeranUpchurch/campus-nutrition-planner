@@ -1,13 +1,16 @@
 # Device sync design (plan task D1)
 
-Status: **approved by the owner on 2026-12-08** (answers in section 9). D2,
-the server, is built (`/api/sync`, see `docs/API.md`). D3 and D4 are next.
+Status: **built and on.** Approved by the owner on 2026-12-08 (section 9);
+the server (D2), the client sync layer (D3) and guest import (D4) are built,
+and `SYNC_ENABLED` is on in production since 2026-12-16. The routes are
+documented in `docs/API.md`. Sections 1 to 5 are the design; where the build
+differs, the "as built" notes and `shared/syncRecords.js` win.
 
 ## 1. Goal
 
 A signed-in student sees the same entries on their phone and their laptop.
-Today every entry lives only in the browser that saved it (`localStorage`, keyed
-per account as `cnp.<thing>.v1.user.<id>`).
+Before sync, every entry lived only in the browser that saved it (`localStorage`,
+keyed per account as `cnp.<thing>.v1.user.<id>`).
 
 **Not goals:**
 
@@ -32,17 +35,20 @@ per account as `cnp.<thing>.v1.user.<id>`).
 
 ## 3. What syncs
 
-| Local key (`.user.<id>`)               | Record kind | Record id                           |
-| -------------------------------------- | ----------- | ----------------------------------- |
-| `cnp.profile.v1`                       | `profile`   | `profile` (one per account)         |
-| `cnp.schedule.v1`                      | `schedule`  | `schedule` (one per account)        |
-| `cnp.foodLog.v1`                       | `food`      | the entry's existing `id`           |
-| `cnp.savedFoods.v1`                    | `savedFood` | the saved food's id                 |
-| `cnp.water.v1`                         | `water`     | the date (`YYYY-MM-DD`)             |
-| `cnp.notes.v1`                         | `note`      | the date                            |
-| `cnp.weight.v1`                        | `weight`    | the entry id                        |
-| `cnp.exercise.v1`                      | `exercise`  | the entry id                        |
-| `cnp.plan.v1...date.<day>` (and `.ai`) | not synced  | plans are regenerated from the rest |
+As built (`shared/syncRecords.js`):
+
+| Local key (`.user.<id>`)               | Record kind     | Record id                             |
+| -------------------------------------- | --------------- | ------------------------------------- |
+| `cnp.profile.v1`                       | `profile`       | `profile` (one per account)           |
+| `cnp.schedule.v1`                      | `scheduleEvent` | the event's id (one record per event) |
+| `cnp.foodLog.v1`                       | `food`          | the entry's existing `id`             |
+| `cnp.savedFoods.v1`                    | `savedFood`     | the saved food's id                   |
+| `cnp.water.v1`                         | `water`         | the date (`YYYY-MM-DD`)               |
+| `cnp.notes.v1`                         | `note`          | the date                              |
+| `cnp.weight.v1` (each day)             | `weight`        | the date                              |
+| `cnp.weight.v1` (the chosen unit)      | `weightUnit`    | `unit` (one per account)              |
+| `cnp.exercise.v1`                      | `exercise`      | the entry id                          |
+| `cnp.plan.v1...date.<day>` (and `.ai`) | not synced      | plans are regenerated from the rest   |
 
 Entries without an id (older food entries saved before ids existed) get one on
 first sync. The id is assigned in the sync bookkeeping key, not written back
@@ -50,40 +56,48 @@ into the entry, so the local format stays unchanged.
 
 ## 4. Server model
 
-One MongoDB collection, `SyncRecord`:
+Two MongoDB collections (`server/src/models/`). `SyncRecord`:
 
 ```
-{ user: ObjectId (index), kind: String, recordId: String,
+{ user: ObjectId, kind: String, recordId: String,
+  day: String,                  // the entry's date for dated kinds, '' otherwise
   data: Object | null,          // null = deleted (tombstone)
-  updatedAt: Date,              // the student's device time, clamped (see 5)
-  serverSeq: Number }           // per-user, increasing; the pull cursor
+  changedAt: Date,              // the student's device time, clamped (see 5)
+  seq: Number,                  // per-user, increasing; the pull cursor
+  deletedAt: Date | null }      // set on deletion, for the TTL index
 unique index: { user, kind, recordId }
-index: { user, serverSeq }
+indexes: { user, seq }, { user, day }, { deletedAt } (TTL)
 ```
+
+`SyncCounter` holds `{ user, seq }`, the last `seq` handed out per account. It
+is kept when the server copy is deleted, so other devices' cursors stay valid.
 
 - **Why one collection:** one set of routes, one rate limit and one deletion
   path. Validation still differs per `kind`.
 - **Limits:** at most 64 KB per record and 20,000 records per account. A full year
   of daily logging is about 3,000 records.
 - **Tombstones** older than 90 days are removed by a TTL index.
-- **Account deletion** removes every `SyncRecord` of the user.
+- **Account deletion** removes every `SyncRecord` and the `SyncCounter` of the
+  user, and sweeps again after the user is gone, so a push from another device
+  in the meantime leaves nothing behind.
 
 ## 5. API
 
-All routes need a session and go through `requireTrustedWrite` (writes) and
-their own rate limit.
+All routes except `GET /api/sync/status` (public, `{ enabled }`) need a
+session and go through `requireTrustedWrite` (writes) and their own rate limit.
 
-- `GET /api/sync?after=<serverSeq>` returns
+- `GET /api/sync?after=<seq>` returns
   `{ records: [...], cursor, more }`, at most 500 records per page.
-- `POST /api/sync` with `{ changes: [{ kind, recordId, data, updatedAt }] }`, at
-  most 200 changes per request. It returns the stored version of each change
-  (`accepted` or `kept-newer`) and the new cursor.
+- `POST /api/sync` with `{ changes: [{ kind, recordId, data, changedAt }] }`, at
+  most 200 changes per request. It returns `{ results }`, one per change in
+  order: `accepted` (with `seq` and `changedAt`), `kept-newer` (with the stored
+  `record`) or `refused` (with a `reason`).
 - `DELETE /api/sync` removes the account's whole server copy. Local entries
   stay.
 
 **Conflict rule: last write wins, per record.** The record with the later
-`updatedAt` wins, and a tie goes to the server copy. The server clamps
-`updatedAt` to at most its own clock plus 5 minutes, so a device whose clock is
+`changedAt` wins, and a tie goes to the server copy. The server clamps
+`changedAt` to at most its own clock plus 5 minutes, so a device whose clock is
 set to next year cannot win every conflict forever.
 
 This means two devices editing **the same** entry offline keep only the later
@@ -150,8 +164,8 @@ both keep their food.
 - **Sensitivity:** the server will hold food, weight and exercise history, which
   is personal health-related data.
   - The Privacy page needs updating before launch; it is under legal review.
-  - Sync is on for every account (section 9), so the Privacy page must
-    describe it before `SYNC_ENABLED` is turned on.
+  - Sync is on for every account (section 9), so the Privacy page had to
+    describe it before `SYNC_ENABLED` was turned on.
 - **Isolation:** each request only ever sees the session's own user. Tests cover
   one account trying to read or overwrite another's records.
 - **Storage cost:** about 1 KB per record. 1,000 active students at 3,000 records

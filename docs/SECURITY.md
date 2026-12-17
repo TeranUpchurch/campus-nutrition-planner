@@ -4,7 +4,7 @@ How to read the server's security logs and what to do in an incident. Background
 
 ## What is logged
 
-Every API response carries an `X-Request-Id` header. A well-formed id from the hosting proxy is reused, so one id can be followed across Netlify, Render and the browser's network tab.
+Every API response carries an `X-Request-Id` header. A well-formed id from Netlify (or else Render) is reused, so one id can be followed across Netlify, Render and the browser's network tab. An id sent by the client is ignored.
 
 The server writes one JSON line (stdout, visible in the Render log stream) for each response with status **401, 403, 413, 429 or 5xx**:
 
@@ -24,7 +24,7 @@ The server writes one JSON line (stdout, visible in the Render log stream) for e
 - `client` is a salted hash of the client IP. It matches across lines within one server run but cannot be turned back into an IP, and it changes when the server restarts.
 - `count` is how many responses with that status the server has sent since it started.
 - **Never logged:** emails, names, passwords, request bodies, query strings, cookies, IP addresses, nutrition or schedule data, and AI prompts or replies.
-- Unexpected errors log `event: "unhandled-error"` with the error name, code and stack frames, but **not the error message**: database errors can quote stored values.
+- Unexpected errors (including failed plans and AI estimates) log `event: "unhandled-error"` with the request id, error name, code and stack frames, but **not the error message**: database errors can quote stored values. A failed AI estimate logs only its reason code (`AI_…`) or the error name.
 
 Successful requests are not logged.
 
@@ -42,14 +42,15 @@ Successful requests are not logged.
 Work top to bottom and write down what you did and when.
 
 1. **Contain.**
-   - AI cost or abuse: set `AI_DAILY_REQUEST_LIMIT=0` on Render (the planner falls back to the menu-based plan), or remove `ANTHROPIC_API_KEY`.
+   - AI cost or abuse: set both `AI_DAILY_REQUEST_LIMIT=0` (AI meal plans; the planner falls back to the menu-based plan) and `AI_LOG_DAILY_LIMIT=0` (AI food estimates) on Render, or remove `ANTHROPIC_API_KEY` to stop both at once.
+   - Sync abuse or a sync bug: set `SYNC_ENABLED` to anything but `true`. Entries stay in students' browsers; the server copy stays in the database.
    - API overload: suspend the Render service (the site then shows its offline messages). The public rate limits are set in code (`server/src/middleware/publicRateLimit.js` and `authRoutes.js`), so lowering them needs a deploy.
 2. **Rotate secrets** that may be exposed:
    - `ANTHROPIC_API_KEY`: create a new key in the Claude Console, update Render, then delete the old key.
    - `MONGO_URI`: change the database user's password in MongoDB Atlas, then update Render.
 3. **End every session:** delete all documents in the `sessions` collection. Everyone has to sign in again; accounts and passwords are unaffected.
 4. **Check scope:** search the logs by `client` and `requestId`. In Atlas, check recent sign-ups and database access logs.
-5. **Tell affected students** if account data may have been read. Accounts hold a name, an email and a password hash; nutrition logs and schedules are stored in the browser, not on the server.
+5. **Tell affected students** if account data may have been read. Accounts hold a name, an email and a password hash. With sync on (since 2026-12-16), the database also holds each signed-in student's synced entries (`SyncRecord`: profile, schedule, food, exercise, water, notes, weight, up to 90 days of dated history).
 6. **Fix and follow up:** add a regression test (`server/tests/`), record the incident in `AGENT_NOTES.md`, and review this checklist.
 
 ## Repository safeguards (plan task S20)

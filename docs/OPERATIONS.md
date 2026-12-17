@@ -8,11 +8,11 @@ How the live site is built and deployed, how a change reaches production, and wh
 | -------- | ------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | Frontend | Netlify       | The built React app (`client/dist`)            | Netlify dashboard (build settings), `client/public/_headers` and `_redirects` (in the repo) |
 | API      | Render        | Express (`npm start` → `server/src/server.js`) | Render dashboard (build/start commands, environment variables)                              |
-| Database | MongoDB Atlas | Accounts and sessions only                     | Atlas dashboard (users, network access)                                                     |
+| Database | MongoDB Atlas | Accounts, sessions and synced entries          | Atlas dashboard (users, network access)                                                     |
 
 The browser only talks to Netlify. Netlify forwards `/api/*` to `https://campus-nutrition-app.onrender.com/api/*` (`client/public/_redirects`), so the session cookie stays first-party.
 
-Profiles, schedules, food logs and plans are stored **in each student's browser**, not on the server. The database holds names, emails, password hashes and sessions.
+Profiles, schedules, food logs and plans are stored **in each student's browser** first. The database holds names, emails, password hashes and sessions and, because device sync is on (`SYNC_ENABLED=true` since 2026-12-16), a copy of each signed-in student's entries (`SyncRecord`, `SyncCounter`; plans are not synced). Guests' entries never leave their browser.
 
 ### Branches
 
@@ -44,8 +44,12 @@ Never put these in the repository or in client code. Defaults are in `server/src
 | `TRUST_PROXY`                                                   | unset (defaults to 1)                          | Proxy hops in front of Express. Confirm from Render logs before changing. |
 | `ANTHROPIC_API_KEY`                                             | Console API key, or empty to turn AI off       | Secret. Set a monthly spend limit in the Claude Console.                  |
 | `AI_MODEL`                                                      | `claude-sonnet-5-5`                            |                                                                           |
-| `AI_DAILY_REQUEST_LIMIT`                                        | `100`                                          | `0` turns AI off without removing the key.                                |
+| `AI_DAILY_REQUEST_LIMIT`                                        | `100`                                          | AI meal plans per day. `0` turns AI plans off without removing the key.   |
 | `AI_TIMEOUT_MS`, `PLAN_MENU_TIMEOUT_MS`, `PLAN_TOTAL_BUDGET_MS` | defaults                                       | See [PLANNER.md](PLANNER.md).                                             |
+| `AI_LOG_MODEL`                                                  | `claude-haiku-5-5`                             | Model for AI food estimates.                                              |
+| `AI_LOG_DAILY_LIMIT`                                            | `100`                                          | AI food estimates per day. `0` turns them off.                            |
+| `AI_LOG_TIMEOUT_MS`                                             | default (12000)                                | Time limit for one AI food estimate.                                      |
+| `SYNC_ENABLED`                                                  | `true`                                         | Device sync. Anything but `true` turns it off (the default).              |
 
 The client has no environment variables.
 
@@ -88,28 +92,30 @@ No release changes stored data formats or browser storage keys (AGENT_PLAN rule)
 
 - **Uptime:** a free monitor (UptimeRobot or Better Stack) on `https://campus-nutrition.netlify.app/api/health` every 5 minutes, alerting your email. A side effect: the pings keep the free Render instance from sleeping during the day, which avoids the cold start (issue 6).
 - **Logs:** Render's log stream. Security-relevant lines are JSON; see [SECURITY.md](SECURITY.md) for what to search for. Every response has an `X-Request-Id` header that matches its log line.
-- **AI spend:** a monthly limit in the Claude Console, plus `AI_DAILY_REQUEST_LIMIT`.
+- **AI spend:** a monthly limit in the Claude Console, plus `AI_DAILY_REQUEST_LIMIT` (plans) and `AI_LOG_DAILY_LIMIT` (food estimates).
 - **Dependencies:** Dependabot (weekly, after `.github/dependabot.yml` reaches `main`) and `npm audit` in CI.
 
 ## Backups (MongoDB Atlas)
 
-The database holds accounts and sessions only. Losing sessions just signs everyone out; losing users means students must sign up again (their logs and plans live in their browsers and are not affected).
+The database holds accounts, sessions and synced entries (`syncrecords`, `synccounters`). Losing sessions just signs everyone out. Losing users means students must sign up again. Losing synced entries removes only the server copy: each browser keeps its own entries and sends them again, but a device that never held an entry cannot get it back.
 
-- Free (M0) clusters have **no automated backups**. Export the users collection now and then:
+- Free (M0) clusters have **no automated backups**. Export the users and sync collections now and then (sessions need no backup):
   ```sh
-  mongodump --uri "$MONGO_URI" --collection users --out backup-$(date +%F)
+  for c in users syncrecords synccounters; do
+    mongodump --uri "$MONGO_URI" --collection "$c" --out backup-$(date +%F)
+  done
   ```
-  Store the dump somewhere private (it contains emails and password hashes), never in this repository.
-- **Restore drill** (do this once so it is known to work): restore the dump into a separate test database with `mongorestore --uri "<test database URI>" backup-<date>`, point a local server at it (`MONGO_URI` in `server/.env`) and sign in with a test account.
+  Store the dump somewhere private (it contains emails, password hashes and students' health-related entries), never in this repository.
+- **Restore drill** (do this once so it is known to work): restore the dump into a separate test database with `mongorestore --uri "<test database URI>" backup-<date>`, point a local server at it (`MONGO_URI` in `server/.env` and `SYNC_ENABLED=true`), sign in with a test account and check its entries appear. Restore `syncrecords` and `synccounters` together: a counter behind its records would hand out sequence numbers devices have already seen.
 - Paid clusters have continuous backups; turn them on if you upgrade.
 
 ## Quick reference
 
-| Symptom                                            | First check                                                                                |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Site loads but "waking the server" for a long time | Render cold start (free plan). Ping `/api/health`; consider an uptime monitor.             |
-| Sign-in says "could not be verified"               | `CLIENT_ORIGIN` on Render does not exactly match the site's origin.                        |
-| `/api/health` shows `"status":"degraded"`          | Atlas: network access list, user password, cluster paused.                                 |
-| Dining shows "Dining information is unavailable"   | The school's site changed or is down. Other schools still work; see `diningService` logs.  |
-| Old tabs fail to load scripts after a deploy       | Expected: missing build files now return a 404 page (issue 67). A reload fixes it.         |
-| Meal Plan never uses AI                            | `ANTHROPIC_API_KEY` unset, `AI_DAILY_REQUEST_LIMIT` reached, or the student is signed out. |
+| Symptom                                            | First check                                                                                                                                         |
+| -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site loads but "waking the server" for a long time | Render cold start (free plan). Ping `/api/health`; consider an uptime monitor.                                                                      |
+| Sign-in says "could not be verified"               | `CLIENT_ORIGIN` on Render does not exactly match the site's origin.                                                                                 |
+| `/api/health` shows `"status":"degraded"`          | Atlas: network access list, user password, cluster paused.                                                                                          |
+| Dining shows "Dining information is unavailable"   | The school's site changed or is down. Other schools still work; see `diningService` logs.                                                           |
+| Old tabs fail to load scripts after a deploy       | Expected: missing build files now return a 404 page (issue 67). A reload fixes it.                                                                  |
+| Meal Plan never uses AI                            | `ANTHROPIC_API_KEY` unset, `AI_DAILY_REQUEST_LIMIT` reached, or the student is signed out. `/api/plans/status` shows `{"ai":false}` when AI is off. |
