@@ -148,6 +148,12 @@ account services. Unexpected failures return a generic 500 message.
 Responses use `Cache-Control: no-store`; provider bodies, keys, and stacks
 are never returned. See PLANNER.md for process-local operating limits.
 
+## GET /api/plans/status
+
+`{ "ai": true | false }`: whether AI plans are switched on (the server has an
+AI key). Public, with `Cache-Control: no-store`. When `ai` is false,
+`useAI: true` still returns a labeled menu-based plan.
+
 ## Device sync: `/api/sync` (plan task D2)
 
 Off unless the server's `SYNC_ENABLED` is `true`. When it's off, every route

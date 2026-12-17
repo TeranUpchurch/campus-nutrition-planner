@@ -584,3 +584,13 @@ test('a plan request in an unsupported charset gets a 415, not a 500', async (t)
   assert.equal(body.message, 'Unsupported content type.')
   assert.ok(!JSON.stringify(body).toLowerCase().includes('latin1'))
 })
+
+test('plan status says whether AI plans are switched on, and is never cached', async (t) => {
+  for (const aiEnabled of [true, false]) {
+    const url = await appFor(t, { service: { aiEnabled, generate: async () => ({}) } })
+    const response = await fetch(url.replace(/generate$/, 'status'))
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.deepEqual(await response.json(), { ai: aiEnabled })
+  }
+})
