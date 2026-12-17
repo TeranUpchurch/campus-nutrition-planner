@@ -163,9 +163,15 @@ test.describe('Device sync', () => {
     await expect(card).toContainText('1 entry from before you signed in')
     await card.getByRole('button', { name: 'Not now' }).click()
     await expect(card).toBeHidden()
+    // The card can only appear once the app knows sync is on: wait for that
+    // answer instead of a fixed pause, then check it stayed away.
+    const syncKnown = page.waitForResponse('**/api/sync/status')
     await page.reload()
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
-    await page.waitForTimeout(1500)
+    await syncKnown
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
     await expect(card).toBeHidden()
   })
 
@@ -192,9 +198,15 @@ test.describe('Device sync', () => {
     const card = page.getByRole('region', { name: 'Entries from before you signed in' })
     await card.getByRole('button', { name: 'Don’t ask again' }).click()
     await expect(card).toBeHidden()
+    // The card can only appear once the app knows sync is on: wait for that
+    // answer instead of a fixed pause, then check it stayed away.
+    const syncKnown = page.waitForResponse('**/api/sync/status')
     await page.reload()
     await expect(page.getByRole('button', { name: 'Sign out' })).toBeVisible()
-    await page.waitForTimeout(1500)
+    await syncKnown
+    await page.evaluate(
+      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+    )
     await expect(card).toBeHidden()
     // The guest entries were left alone.
     expect(await page.evaluate(() => localStorage.getItem('cnp.foodLog.v1'))).not.toBeNull()
