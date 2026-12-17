@@ -159,7 +159,7 @@ export const FOCUS_OPTIONS = [
   {
     value: 'lowCarb',
     label: 'Lower-carb',
-    description: 'Fewer carbs, more fat within AMDR ranges.',
+    description: 'Fewer carbs; about 40% of calories from fat.',
   },
   {
     value: 'lowFat',
