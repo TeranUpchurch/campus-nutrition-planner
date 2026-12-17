@@ -247,7 +247,9 @@ export function feetInchesToCm(feet, inches) {
 
 /** Split a cm value into feet + remaining inches for the imperial inputs. */
 export function cmToFtIn(cm) {
-  const totalIn = Number(cm) / 2.54
+  // Round before splitting: rounding the remainder alone turns 71.97 in into
+  // 5 ft 12 in instead of 6 ft 0 in.
+  const totalIn = Math.round((Number(cm) / 2.54) * 10) / 10
   const feet = Math.floor(totalIn / 12)
   const inches = Math.round((totalIn - feet * 12) * 10) / 10
   return { feet, inches }
