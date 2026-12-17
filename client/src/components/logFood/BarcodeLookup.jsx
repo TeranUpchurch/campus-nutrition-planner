@@ -25,6 +25,11 @@ export default function BarcodeLookup({ onFound }) {
   const streamRef = useRef(null)
   const timerRef = useRef(null)
   const requestRef = useRef(null)
+  // The camera prompt can stay open while the student leaves the scanner or taps
+  // again. A camera that answers after that must be turned off, not left running
+  // with no Stop button, and a second tap must not start a second camera.
+  const mountedRef = useRef(true)
+  const startingRef = useRef(false)
 
   const stopCamera = () => {
     clearInterval(timerRef.current)
@@ -32,14 +37,15 @@ export default function BarcodeLookup({ onFound }) {
     streamRef.current = null
     setScanning(false)
   }
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
       clearInterval(timerRef.current)
       streamRef.current?.getTracks().forEach((track) => track.stop())
       requestRef.current?.abort()
-    },
-    [],
-  )
+    }
+  }, [])
 
   const lookup = async (value) => {
     const barcode = normalizeBarcode(value)
@@ -78,6 +84,8 @@ export default function BarcodeLookup({ onFound }) {
   }
 
   const startCamera = async () => {
+    if (startingRef.current || streamRef.current) return
+    startingRef.current = true
     setState({ status: 'idle', message: '' })
     try {
       const supported = await window.BarcodeDetector.getSupportedFormats()
@@ -88,6 +96,10 @@ export default function BarcodeLookup({ onFound }) {
         video: { facingMode: 'environment' },
         audio: false,
       })
+      if (!mountedRef.current) {
+        stream.getTracks().forEach((track) => track.stop())
+        return
+      }
       streamRef.current = stream
       setScanning(true)
       requestAnimationFrame(() => {
@@ -110,6 +122,7 @@ export default function BarcodeLookup({ onFound }) {
         }, 300)
       })
     } catch (error) {
+      if (!mountedRef.current) return
       stopCamera()
       setState({
         status: 'error',
@@ -118,6 +131,8 @@ export default function BarcodeLookup({ onFound }) {
             ? 'Camera access was not allowed. You can type the barcode number instead.'
             : 'The camera could not be started. You can type the barcode number instead.',
       })
+    } finally {
+      startingRef.current = false
     }
   }
 
