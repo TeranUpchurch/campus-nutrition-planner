@@ -14,7 +14,15 @@ import {
 } from '@shared/profile'
 import useAuth from '@/hooks/useAuth'
 import { accountStorageKey } from '@/data/accountStorage'
-import { announceSaved, saveWithRoom } from '@/data/storageSpace'
+import {
+  STORAGE_FULL_MESSAGE,
+  announceSaved,
+  isQuotaError,
+  saveWithRoom,
+} from '@/data/storageSpace'
+
+const SAVE_FAILED_MESSAGE =
+  'This browser did not let the profile be saved, so nothing changed. Check that it allows this site to store data, then try again.'
 
 // Only known fields with sensible values reach the pages.
 function readStoredProfile(storageKey) {
@@ -45,16 +53,20 @@ export function useProfile() {
     return () => window.removeEventListener('storage', onStorage)
   }, [storageKey])
 
+  // Returns '' when saved, or a message saying why not. Pages show the message
+  // instead of "saved": a profile that only lived in memory would be gone after
+  // a reload while the student believed it was kept.
   const saveProfile = useCallback(
     (next) => {
       const merged = { ...PROFILE_EMPTY, ...next }
-      setProfile(merged)
       try {
         saveWithRoom(storageKey, JSON.stringify(normalizeProfile(merged)))
-        setSavedAt(new Date().toISOString())
-      } catch {
-        setSavedAt(null)
+      } catch (error) {
+        return isQuotaError(error) ? STORAGE_FULL_MESSAGE : SAVE_FAILED_MESSAGE
       }
+      setProfile(merged)
+      setSavedAt(new Date().toISOString())
+      return ''
     },
     [storageKey],
   )
