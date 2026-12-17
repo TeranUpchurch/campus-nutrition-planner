@@ -2,18 +2,46 @@
 // prefilled manual food the student checks before logging, so nothing new is
 // stored: the entry is a normal manual entry.
 
-/** Digits only; null unless it is an 8, 12, 13 or 14 digit code with a valid check digit. */
-export function normalizeBarcode(value) {
-  const digits = String(value ?? '').replace(/[\s-]/g, '')
-  if (!/^(\d{8}|\d{12,14})$/.test(digits)) return null
-  // GS1 check digit: weights 3 and 1 from the right, excluding the check digit.
+/** Barcode reader formats the camera looks for: every kind normalizeBarcode accepts. */
+export const SCAN_FORMATS = ['ean_13', 'ean_8', 'upc_a', 'upc_e']
+
+// GS1 check digit: weights 3 and 1 from the right, excluding the check digit.
+function validCheckDigit(digits) {
   const body = digits.slice(0, -1)
   let sum = 0
   for (let index = 0; index < body.length; index += 1) {
     const digit = Number(body[body.length - 1 - index])
     sum += index % 2 === 0 ? digit * 3 : digit
   }
-  return (10 - (sum % 10)) % 10 === Number(digits.at(-1)) ? digits : null
+  return (10 - (sum % 10)) % 10 === Number(digits.at(-1))
+}
+
+// UPC-E drops zeros from a UPC-A code; the sixth data digit says where they were.
+function upcEToUpcA(code) {
+  const [system, a, b, c, d, e, last, check] = code
+  const middle =
+    last <= '2'
+      ? a + b + last + '0000' + c + d + e
+      : last === '3'
+        ? a + b + c + '00000' + d + e
+        : last === '4'
+          ? a + b + c + d + '00000' + e
+          : a + b + c + d + e + '0000' + last
+  return system + middle + check
+}
+
+/**
+ * Digits only; null unless it is an 8, 12, 13 or 14 digit code with a valid
+ * check digit. An 8-digit code that is not a valid EAN-8 but is a valid UPC-E
+ * (starting with 0 or 1) comes back as its 12-digit UPC-A code.
+ */
+export function normalizeBarcode(value) {
+  const digits = String(value ?? '').replace(/[\s-]/g, '')
+  if (!/^(\d{8}|\d{12,14})$/.test(digits)) return null
+  if (validCheckDigit(digits)) return digits
+  if (digits.length !== 8 || !/^[01]/.test(digits)) return null
+  const upcA = upcEToUpcA(digits)
+  return validCheckDigit(upcA) ? upcA : null
 }
 
 // Open Food Facts keeps "<name>_100g" in grams (kcal for energy). Our units differ.
