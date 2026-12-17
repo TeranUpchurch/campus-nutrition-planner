@@ -356,9 +356,15 @@ export function useMealPlan(date, today, { automatic = true } = {}) {
         message: `${meal.name} added to your food log.`,
         ...(ids.length && {
           actionLabel: 'Undo',
+          // Undo reports what really happened: if the browser refused the change,
+          // the meal is still logged and the food log shows why.
           onAction: () => {
-            removeRef.current(ids)
-            showToast({ message: `${meal.name} removed from your food log.` })
+            if (removeRef.current(ids))
+              showToast({ message: `${meal.name} removed from your food log.` })
+            else
+              showToast({
+                message: `${meal.name} could not be removed. It is still in your food log.`,
+              })
           },
         }),
       })

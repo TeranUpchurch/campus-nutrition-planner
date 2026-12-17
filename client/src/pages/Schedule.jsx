@@ -98,8 +98,12 @@ function Schedule() {
         : `${event.title} removed from all its scheduled days.`,
       actionLabel: 'Undo',
       onAction: () => {
-        restoreRef.current(event, index)
-        showToast({ message: `${event.title} is back on your schedule.` })
+        // The restored event shows either way; say whether it was also saved.
+        showToast({
+          message: restoreRef.current(event, index)
+            ? `${event.title} is back on your schedule.`
+            : `${event.title} is back on your schedule for now, but could not be saved in this browser.`,
+        })
       },
     })
   }

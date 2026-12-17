@@ -96,7 +96,9 @@ export default function AuthProvider({ children }) {
   // `everywhere` ends every session of the account. `removing`: this browser's
   // copy goes next, so the sign-out stops (an error of kind 'unsent') while the
   // account still lacks some of it.
-  const logout = async ({ everywhere = false, removing = false } = {}) => {
+  // `ownMessage`: the caller shows a failure next to its own button, so the
+  // banner does not repeat it.
+  const logout = async ({ everywhere = false, removing = false, ownMessage = false } = {}) => {
     setAccountError('')
     const sync = syncControl.current
     const unsent = sync ? await sync.finish() : 0
@@ -108,7 +110,7 @@ export default function AuthProvider({ children }) {
       await api.post(everywhere ? '/auth/logout-everywhere' : '/auth/logout', {})
     } catch (error) {
       sync?.resume()
-      setAccountError(error.message || 'Could not sign out. Please try again.')
+      if (!ownMessage) setAccountError(error.message || 'Could not sign out. Please try again.')
       throw error
     }
     sequence.current.version++

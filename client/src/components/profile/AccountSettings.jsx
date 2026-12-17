@@ -96,7 +96,7 @@ export default function AccountSettings() {
   const signOutEverywhere = async () => {
     setSignOutError('')
     try {
-      await logout({ everywhere: true })
+      await logout({ everywhere: true, ownMessage: true })
     } catch (error) {
       setSignOutError(error.message || 'Could not sign out. Please try again.')
     }
