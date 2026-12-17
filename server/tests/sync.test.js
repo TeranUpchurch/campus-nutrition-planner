@@ -24,7 +24,6 @@ function memoryStore() {
       counters.set(userId, seq)
       return seq
     },
-    currentSeq: async (userId) => counters.get(userId) ?? 0,
     find: async (userId, kind, recordId) => copy(records.get(key(userId, kind, recordId))) ?? null,
     countLive: async (userId) =>
       [...records.values()].filter((r) => r.userId === userId && r.data !== null).length,

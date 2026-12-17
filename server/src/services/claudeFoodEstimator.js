@@ -141,4 +141,4 @@ function createFoodEstimator({
   }
 }
 
-module.exports = { createFoodEstimator, FOOD_SCHEMA }
+module.exports = { createFoodEstimator }

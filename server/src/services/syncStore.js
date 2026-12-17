@@ -26,7 +26,6 @@ const syncStore = {
     )
     return counter.seq
   },
-  currentSeq: async (userId) => (await SyncCounter.findOne({ user: userId }).lean())?.seq ?? 0,
   find: (userId, kind, recordId) =>
     SyncRecord.findOne({ user: userId, kind, recordId }).select(PUBLIC_FIELDS).lean(),
   countLive: (userId) => SyncRecord.countDocuments({ user: userId, data: { $ne: null } }),
