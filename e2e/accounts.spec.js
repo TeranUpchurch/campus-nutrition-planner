@@ -575,6 +575,40 @@ test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
     await expect(page.locator('.toast')).toContainText('Signed in. Welcome back, Alex Chen.')
   })
 
+  test('when the account check fails, a signed-in student keeps their own entries, not a guest view', async ({
+    page,
+  }) => {
+    await signUp(page, { email: uniqueEmail('unreachable') })
+    const first = await logFood(page, 'banana')
+    const { user } = await page.evaluate(() => fetch('/api/auth/me').then((r) => r.json()))
+    const accountKey = `cnp.foodLog.v1.user.${user.id}`
+
+    // The server cannot answer "who is signed in" (down, or a very slow network).
+    let failing = true
+    await page.route('**/api/auth/me', (route) =>
+      failing ? route.fulfill({ status: 503, json: { message: 'Unavailable' } }) : route.fallback(),
+    )
+    await page.goto('/log?meal=lunch')
+    await expect(page.locator('.account-banner')).toBeVisible()
+    await expect(page.locator('.log-food__journal').getByText(first).first()).toBeVisible()
+    // Something logged now goes to the account's entries, not the guest's.
+    const second = await logFood(page, 'apple')
+    const stored = await page.evaluate(
+      (key) => ({
+        account: localStorage.getItem(key) ?? '',
+        guest: localStorage.getItem('cnp.foodLog.v1'),
+      }),
+      accountKey,
+    )
+    expect(stored.account).toContain(second)
+    expect(stored.guest).toBeNull()
+
+    failing = false
+    await page.reload()
+    await expect(page.getByRole('banner').getByRole('button', { name: 'Sign out' })).toBeVisible()
+    await expect(page.locator('.account-banner')).toBeHidden()
+  })
+
   test('the header account link opens Profile at the Account section', async ({ page }) => {
     await signUp(page, { email: uniqueEmail('find') })
     await page.getByRole('link', { name: 'Your account, Alex Chen' }).click()
