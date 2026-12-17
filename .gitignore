@@ -81,7 +81,8 @@ blob-report/
 # ---------------------------------------------------------------------------
 # AI coding assistants (personal settings)
 # ---------------------------------------------------------------------------
-.claude/settings.local.json
+# The assistant's local state (worktrees, launch settings); CLAUDE.md stays tracked.
+.claude/
 CLAUDE.local.md
 
 # ---------------------------------------------------------------------------

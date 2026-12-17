@@ -1,25 +1,15 @@
-## What does this PR do?
+## What changed
 
-<!-- One or two sentences. Link the issue/assignment requirement if there is one. -->
+<!-- The change in a few lines, in plain words. -->
 
-## Type of change
+## Why
 
-- [ ] New feature
-- [ ] Bug fix
-- [ ] Refactor / cleanup
-- [ ] Docs / config only
+<!-- The problem it solves, with the issue number if there is one. -->
 
-## How was it tested?
+## How verified
 
-<!-- e.g. "ran npm run dev, hit POST /api/items via the client form, saw the doc in Atlas" -->
+<!-- Tests added or run (a logic change starts with a failing test), and what was checked by hand. -->
 
-## Checklist
+## Risk and rollback
 
-- [ ] Branch is up to date with `main`
-- [ ] `npm install` was run from the **repo root** (not inside `client/` or `server/`)
-- [ ] `npm run dev` still boots both API and client
-- [ ] `npm run lint` passes
-- [ ] No `.env` files, secrets, `node_modules`, or `dist` folders are included in the diff
-- [ ] README / docs updated if behaviour or setup changed
-
-## Screenshots (if UI changed)
+<!-- What could break, and how to undo it (each PR reverts on its own). List any new or changed health or safety sentence here for approval. -->
