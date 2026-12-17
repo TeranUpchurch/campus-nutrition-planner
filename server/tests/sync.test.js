@@ -326,3 +326,26 @@ test('an account deleted while its push is running keeps nothing on the server',
   assert.equal(store.counters.has('u1'), false)
   assert.equal(store.records.has(`u2|water|${TODAY}`), true)
 })
+
+test('edits do not use up the entry cap, and deletions free room in the same push', async (t) => {
+  const { push } = await fixture(t, { recordLimit: 3 })
+  await push('u1', [food('a'), food('b')])
+  const later = '2026-12-08T17:30:00Z'
+  const edited = await push('u1', [food('a', { name: 'Granola' }, later), food('c')])
+  assert.deepEqual(
+    edited.map((result) => result.reason ?? result.status),
+    ['accepted', 'accepted'],
+  )
+  // Now full (a, b, c). Deleting one makes room for one more, and only one.
+  const swapped = await push('u1', [
+    food('b', { name: 'Toast' }, later),
+    { kind: 'food', recordId: 'a', data: null, changedAt: '2026-12-08T17:40:00Z' },
+    { kind: 'food', recordId: 'never-stored', data: null, changedAt: later },
+    food('d'),
+    food('e'),
+  ])
+  assert.deepEqual(
+    swapped.map((result) => result.reason ?? result.status),
+    ['accepted', 'accepted', 'accepted', 'accepted', 'full'],
+  )
+})
