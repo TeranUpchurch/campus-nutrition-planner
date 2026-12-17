@@ -46,8 +46,8 @@ function memoryStore() {
         if (r.userId === userId && r.day && r.day < day) records.delete(at)
     },
     async deleteAll(userId) {
+      // Like syncStore.deleteAll, the change counter is kept.
       for (const [at, r] of records) if (r.userId === userId) records.delete(at)
-      counters.delete(userId)
     },
     accountExists: async (userId) => !deletedAccounts.has(userId),
     async deleteAccountData(userId) {
@@ -348,4 +348,12 @@ test('edits do not use up the entry cap, and deletions free room in the same pus
     swapped.map((result) => result.reason ?? result.status),
     ['accepted', 'accepted', 'accepted', 'accepted', 'full'],
   )
+})
+
+test('deleting the server copy keeps the change counter, so other devices’ cursors stay valid', async (t) => {
+  const { request, push } = await fixture(t)
+  const [first] = await push('u1', [water(TODAY, 2)])
+  assert.equal((await request('/', { user: 'u1', method: 'DELETE', body: {} })).status, 204)
+  const [again] = await push('u1', [water(TODAY, 3, '2026-12-08T17:05:00Z')])
+  assert.ok(again.seq > first.seq)
 })
