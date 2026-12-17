@@ -6,7 +6,7 @@ import './InfoPage.css'
 // The date this text took effect. Change it whenever the policy changes, and
 // note the change in the app (see "Changes" below). Sources for each statement
 // are in docs/PRIVACY_DRAFT.md.
-const PRIVACY_EFFECTIVE = 'December 9, 2026'
+const PRIVACY_EFFECTIVE = 'December 17, 2026'
 
 /**
  * Privacy, from the owner-approved docs/PRIVACY_DRAFT.md.
@@ -29,9 +29,10 @@ export default function Privacy() {
       <section aria-labelledby="privacy-guest">
         <h2 id="privacy-guest">You can use it without an account</h2>
         <p>
-          Without signing in, everything you enter stays <strong>in this browser only</strong>: your
-          profile, food log, schedule, meal plans, saved foods, water, notes, weight and activity.
-          We never receive it.
+          Without signing in, everything you enter is kept <strong>in this browser only</strong>:
+          your profile, food log, schedule, meal plans, saved foods, water, notes, weight and
+          activity. To make a meal plan, your profile, schedule and that day&rsquo;s food log are
+          sent to our server, which works out the plan from the menu and does not keep them.
         </p>
       </section>
 
@@ -172,9 +173,9 @@ export default function Privacy() {
         <h2 id="privacy-minors">Students under 18</h2>
         <p>
           The app is meant for university students <strong>18 and over</strong>. If you are under
-          18, please don&rsquo;t create an account; without one, nothing you enter leaves your
-          browser. The app also never offers a &ldquo;Lose weight&rdquo; goal to anyone whose
-          profile age is under 18.
+          18, please don&rsquo;t create an account; without one, nothing you enter is kept on our
+          server. The app also never offers a &ldquo;Lose weight&rdquo; goal to anyone whose profile
+          age is under 18.
         </p>
       </section>
 

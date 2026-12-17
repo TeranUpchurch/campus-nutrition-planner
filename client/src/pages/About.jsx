@@ -15,7 +15,7 @@ export default function About() {
         <p>
           Campus Nutrition Planner helps college students plan meals around their classes, see what
           their dining hall is serving, and keep a simple food log. It works without an account;
-          signing in adds optional AI features.
+          signing in keeps your entries in step across your devices.
         </p>
         <p>
           Supported dining halls: {DINING_SCHOOLS.map((school) => school.name).join(', ')}. This is

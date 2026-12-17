@@ -45,6 +45,8 @@ function createPlanningRouter({
     res.set('Cache-Control', 'no-store')
     next()
   })
+  // Lets the app show or hide the AI choice: AI is off wherever no API key is set.
+  router.get('/status', (req, res) => res.json({ ai: Boolean(service.aiEnabled) }))
   router.post(
     '/generate',
     burstLimiter,

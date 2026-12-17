@@ -101,11 +101,7 @@ function Profile() {
 
   return (
     <main className="profile" aria-labelledby="page-title">
-      <h2 className="profile__title">Profile</h2>
-      <p className="profile__lede">
-        Tell us about yourself once and every Dashboard goal — calories, macros, and all 29
-        micronutrients — personalizes from current DRI guidance.
-      </p>
+      <h2 className="profile__title sr-only">Profile</h2>
       {/* Schedule left the tab bar (docs/UX_PLAN.md, U1); it's part of your setup. */}
       <p className="profile__related">
         Your class times are in <Link to={ROUTES.SCHEDULE}>your schedule</Link>, so meal plans fit

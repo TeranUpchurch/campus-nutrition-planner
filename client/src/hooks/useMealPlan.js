@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import useAuth from '@/hooks/useAuth'
+import useAiAvailable from '@/hooks/useAiAvailable'
 import { useProfile } from '@/hooks/useProfile'
 import { useSchedule } from '@/hooks/useSchedule'
 import { useFoodLog } from '@/hooks/useFoodLog'
@@ -65,7 +66,8 @@ export function useMealPlan(date, today, { automatic = true } = {}) {
   )
   const [schoolId, setSchoolId] = useState(loadSchool)
   const [aiPreference, setAIPreference] = useState(() => loadAIPreference(aiKey))
-  const useAI = Boolean(user) && aiPreference
+  const aiAvailable = useAiAvailable()
+  const useAI = Boolean(user) && aiAvailable && aiPreference
   const [busy, setBusy] = useState(false)
   const [busyDate, setBusyDate] = useState('')
   const [error, setError] = useState('')
@@ -391,6 +393,7 @@ export function useMealPlan(date, today, { automatic = true } = {}) {
     setSettings,
     useAI,
     setUseAI,
+    aiAvailable,
     user,
     ready,
     weekReady,
