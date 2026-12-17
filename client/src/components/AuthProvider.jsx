@@ -3,6 +3,7 @@ import { AuthContext } from '@/context/AuthContext'
 import api from '@/services/api'
 import { onPageReturn } from '@/utils/onPageReturn'
 import { newId } from '@/utils/id'
+import { readLastUser, rememberUser } from '@/data/lastUser'
 
 const AUTH_CHANGE_KEY = 'cnp.auth.changed'
 // The free Render instance sleeps when idle and takes up to about a minute to
@@ -52,13 +53,19 @@ export default function AuthProvider({ children }) {
       const { data } = await api.get('/auth/me', timeout ? { timeout } : undefined)
       if (version !== tracker.version) return
       setUser(data.user)
+      rememberUser(localStorage, data.user)
       setSessionError('')
     } catch (error) {
       if (version !== tracker.version) return
       if (error.status === 401) {
         setUser(null)
+        rememberUser(localStorage, null)
         setSessionError('')
       } else {
+        // The server could not say who is signed in. Keep the last account this
+        // browser knew, so its entries stay in view and new ones are saved to it,
+        // not to the guest's storage (issue 25).
+        setUser((current) => current ?? readLastUser(localStorage))
         setSessionError(SESSION_MESSAGES[error.kind] || SESSION_MESSAGES.default)
       }
     } finally {
@@ -88,6 +95,7 @@ export default function AuthProvider({ children }) {
     const { data } = await api.post(`/auth/${action}`, credentials)
     sequence.current.version++
     setUser(data.user)
+    rememberUser(localStorage, data.user)
     setSessionError('')
     setLoading(false)
     announceChange()
@@ -115,6 +123,7 @@ export default function AuthProvider({ children }) {
     }
     sequence.current.version++
     setUser(null)
+    rememberUser(localStorage, null)
     setSessionError('')
     announceChange()
   }
@@ -132,6 +141,7 @@ export default function AuthProvider({ children }) {
     }
     sequence.current.version++
     setUser(null)
+    rememberUser(localStorage, null)
     setSessionError('')
     announceChange()
   }
