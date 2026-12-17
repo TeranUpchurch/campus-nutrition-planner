@@ -74,12 +74,26 @@ test('failed sign-ins are logged without the body; successes are not logged', as
 
 test('a well-formed proxy request id is reused; anything else is replaced', async (t) => {
   const { base } = await fixture(t)
-  const reused = await fetch(`${base}/api/ok`, { headers: { 'X-Request-Id': 'nf-01HZX5K2ABCDEF' } })
-  assert.equal(reused.headers.get('x-request-id'), 'nf-01HZX5K2ABCDEF')
+  const netlify = await fetch(`${base}/api/ok`, {
+    headers: { 'X-Nf-Request-Id': '01HZX5K2ABCDEF', 'X-Request-Id': 'client-chosen-id' },
+  })
+  assert.equal(netlify.headers.get('x-request-id'), '01HZX5K2ABCDEF')
+  const render = await fetch(`${base}/api/ok`, { headers: { 'Rndr-Id': 'rndr-0123456789' } })
+  assert.equal(render.headers.get('x-request-id'), 'rndr-0123456789')
   for (const bad of ['short', 'has spaces in it', '<script>alert(1)</script>', 'x'.repeat(81)]) {
-    const response = await fetch(`${base}/api/ok`, { headers: { 'X-Request-Id': bad } })
+    const response = await fetch(`${base}/api/ok`, { headers: { 'X-Nf-Request-Id': bad } })
     assert.notEqual(response.headers.get('x-request-id'), bad)
   }
+})
+
+test('a request id chosen by the client is ignored, so it cannot forge log lines', async (t) => {
+  const { base } = await fixture(t)
+  const response = await fetch(`${base}/api/ok`, {
+    headers: { 'X-Request-Id': 'client-chosen-id' },
+  })
+  const id = response.headers.get('x-request-id')
+  assert.notEqual(id, 'client-chosen-id')
+  assert.match(id, /^[0-9a-f-]{36}$/)
 })
 
 test('the same client gets the same key within a run, different clients differ', async (t) => {

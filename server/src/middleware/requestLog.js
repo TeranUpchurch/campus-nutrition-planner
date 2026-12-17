@@ -24,7 +24,10 @@ const clientKey = (ip) =>
 function requestLog({ log = (line) => console.log(line) } = {}) {
   const counters = Object.create(null)
   const middleware = (req, res, next) => {
-    const incoming = req.get('x-request-id') || req.get('x-nf-request-id') || req.get('rndr-id')
+    // Only ids set by the hosting proxies (Netlify, then Render) are reused, so one id
+    // follows a request end to end. A client's own X-Request-Id is ignored: it could
+    // tie unrelated log lines together or impersonate another request.
+    const incoming = req.get('x-nf-request-id') || req.get('rndr-id')
     req.id = incoming && INCOMING_ID.test(incoming) ? incoming : randomUUID()
     res.set('X-Request-Id', req.id)
     res.on('finish', () => {
