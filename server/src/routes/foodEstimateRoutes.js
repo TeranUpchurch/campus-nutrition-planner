@@ -66,8 +66,10 @@ function createFoodEstimateRouter({
         if (!res.destroyed) res.json({ foods })
       } catch (error) {
         if (res.destroyed) return
-        // Only the reason code is logged, never the description or provider reply.
-        console.warn(`Food estimate failed: ${String(error?.message).slice(0, 40)}`)
+        // Only the estimator's own reason code (AI_...) or the error's type is logged:
+        // other messages, such as a JSON.parse failure, quote part of the AI reply.
+        const reason = /^AI_[A-Z_]+$/.test(error?.message) ? error.message : error?.name || 'Error'
+        console.warn(`Food estimate failed: ${reason}`)
         const busy = error?.message === 'AI_LIMIT'
         res.status(busy ? 429 : 503).json({
           message: busy
