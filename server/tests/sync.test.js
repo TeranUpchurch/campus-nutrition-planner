@@ -11,10 +11,13 @@ const TODAY = '2026-12-08'
 function memoryStore() {
   const records = new Map()
   const counters = new Map()
+  const deletedAccounts = new Set()
   const key = (userId, kind, recordId) => `${userId}|${kind}|${recordId}`
   const copy = (record) => record && structuredClone(record)
   return {
     records,
+    counters,
+    deletedAccounts,
     ready: async () => {},
     async nextSeq(userId) {
       const seq = (counters.get(userId) ?? 0) + 1
@@ -43,6 +46,11 @@ function memoryStore() {
         if (r.userId === userId && r.day && r.day < day) records.delete(at)
     },
     async deleteAll(userId) {
+      for (const [at, r] of records) if (r.userId === userId) records.delete(at)
+      counters.delete(userId)
+    },
+    accountExists: async (userId) => !deletedAccounts.has(userId),
+    async deleteAccountData(userId) {
       for (const [at, r] of records) if (r.userId === userId) records.delete(at)
       counters.delete(userId)
     },
@@ -290,4 +298,31 @@ test('deleting the server copy removes only this account’s records', async (t)
     headers: { 'X-CNP-Request': '' },
   })
   assert.equal(noHeader.status, 403)
+})
+
+test('an account deleted while its push is running keeps nothing on the server', async (t) => {
+  const store = memoryStore()
+  const nextSeq = store.nextSeq
+  // Another device deletes the account between the first and second change.
+  store.nextSeq = async (userId) => {
+    const seq = await nextSeq(userId)
+    if (seq === 2) {
+      store.deletedAccounts.add(userId)
+      await store.deleteAccountData(userId)
+    }
+    return seq
+  }
+  const { request } = await fixture(t, { store })
+  await request('/', { user: 'u2', body: { changes: [water(TODAY, 5)] } })
+  const response = await request('/', {
+    user: 'u1',
+    body: { changes: [water(TODAY, 1), food('f1'), food('f2')] },
+  })
+  assert.equal(response.status, 200)
+  assert.equal(
+    [...store.records.values()].some((r) => r.userId === 'u1'),
+    false,
+  )
+  assert.equal(store.counters.has('u1'), false)
+  assert.equal(store.records.has(`u2|water|${TODAY}`), true)
 })

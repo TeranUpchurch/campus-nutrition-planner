@@ -141,6 +141,9 @@ function createSyncRouter({
           results.push({ kind, recordId, status: 'kept-newer', record: kept && publicRecord(kept) })
         }
       }
+      // The account may have been deleted from another device while this loop ran,
+      // after its data was swept: remove what this push wrote so nothing is left behind.
+      if (!(await store.accountExists(userId))) await store.deleteAccountData(userId)
       res.json({ results })
     },
   )

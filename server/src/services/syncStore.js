@@ -1,6 +1,7 @@
 const mongoose = require('mongoose')
 const SyncRecord = require('../models/SyncRecord')
 const SyncCounter = require('../models/SyncCounter')
+const User = require('../models/User')
 
 const PUBLIC_FIELDS = 'kind recordId data changedAt seq -_id'
 
@@ -70,6 +71,12 @@ const syncStore = {
   async deleteAll(userId) {
     // The change counter is kept, so other devices' cursors stay valid.
     await SyncRecord.deleteMany({ user: userId })
+  },
+  accountExists: async (userId) => Boolean(await User.exists({ _id: userId })),
+  /** Removes the records and the change counter of an account that no longer exists. */
+  async deleteAccountData(userId) {
+    await SyncRecord.deleteMany({ user: userId })
+    await SyncCounter.deleteMany({ user: userId })
   },
 }
 

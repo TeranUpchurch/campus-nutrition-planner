@@ -48,6 +48,10 @@ const authStore = {
     await SyncCounter.deleteMany({ user: userId })
     await Session.deleteMany({ user: userId })
     await User.deleteOne({ _id: userId })
+    // Another device's sync push may have written entries between the first sweep
+    // and the user going; sweep again so nothing outlives the account.
+    await SyncRecord.deleteMany({ user: userId })
+    await SyncCounter.deleteMany({ user: userId })
   },
   async findSession(tokenHash) {
     // TTL cleanup is asynchronous; reject expired sessions immediately.
