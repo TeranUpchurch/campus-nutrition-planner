@@ -1,19 +1,13 @@
 # Privacy (source notes for the live /privacy page)
 
-**Published** as `client/src/pages/Privacy.jsx` (effective December 9, 2026).
+**Published** as `client/src/pages/Privacy.jsx` (effective December 17, 2026).
 Keep this file and the page in step: this one holds the code references behind
 each statement. When the policy changes, update both and the page's
 `PRIVACY_EFFECTIVE` date.
 
-**Status:** draft for the owner's review (plan task Q8). It is not linked from
-the app and is not legal advice. Before it ships as `/privacy`, the owner (and,
-if possible, someone who knows student-privacy rules) should check it. Items
-marked **[owner]** needed a decision or a fact only the owner has; all were
-filled in on 2026-12-10. **Effective:** is set to the date `/privacy` goes live.
-
-Every statement below was checked against the code on 2026-12-09; the file and
-setting behind each one is noted in the margin comments so it can be re-checked
-when the code changes.
+Every statement below was checked against the code on 2026-12-09 and again on
+2026-12-17; the file and setting behind each one is noted in the margin
+comments so it can be re-checked when the code changes.
 
 ---
 
@@ -32,11 +26,15 @@ beyond a student project or a school asks for one. -->
 
 ### You can use it without an account
 
-Without signing in, everything you enter stays **in this browser only**: your
-profile, food log, schedule, meal plans, saved foods, water, notes, weight and
-activity. We never receive it.
+Without signing in, everything you enter is kept **in this browser only**:
+your profile, food log, schedule, meal plans, saved foods, water, notes, weight
+and activity. To make a meal plan, your profile, schedule and that day's food
+log are sent to our server, which works out the plan from the menu and does
+not keep them.
 
-<!-- client/src/data/*.js: localStorage keys cnp.*.v1 -->
+<!-- client/src/data/*.js: localStorage keys cnp.*.v1. Plans: useMealPlan.js
+posts the context to /api/plans/generate; planningRoutes.js stores nothing and
+requestLog.js logs only the path and status. -->
 
 ### If you create an account
 
@@ -147,8 +145,8 @@ services/authStore.js deleteAccount -->
 ### Students under 18
 
 The app is meant for university students **18 and over**. If you are under
-18, please don't create an account; without one, nothing you enter leaves your
-browser. The app also never offers a "Lose weight" goal to anyone whose
+18, please don't create an account; without one, nothing you enter is kept on
+our server. The app also never offers a "Lose weight" goal to anyone whose
 profile age is under 18.
 
 ### Health information
@@ -159,7 +157,7 @@ you, your campus health or counseling service can help.
 
 ### Changes
 
-**Effective:** PUBLISH_DATE.
+**Effective:** December 17, 2026.
 
 If this page changes, the date above changes with it, and any change to what
 we collect or share is also noted in the app.
