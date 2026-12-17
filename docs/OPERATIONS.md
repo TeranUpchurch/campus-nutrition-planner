@@ -90,7 +90,8 @@ No release changes stored data formats or browser storage keys (AGENT_PLAN rule)
 
 ## Monitoring (free options)
 
-- **Uptime:** a free monitor (UptimeRobot or Better Stack) on `https://campus-nutrition.netlify.app/api/health` every 5 minutes, alerting your email. A side effect: the pings keep the free Render instance from sleeping during the day, which avoids the cold start (issue 6).
+- **Uptime:** an UptimeRobot monitor (free plan, no card; owner's account) checks `https://campus-nutrition-app.onrender.com/api/status` every 5 minutes and emails the owner when it fails. The pings also keep the free Render instance awake, so students never wait for a cold start. Awake all month uses about 744 of Render's 750 free instance-hours, so keep this the account's only free Render service. It calls Render directly, so it uses no Netlify or GitHub allowance.
+- **Error tracking:** none beyond the logs (owner decision, 2026-12-17). Every 500 is logged as JSON with its request id, error name and stack.
 - **Logs:** Render's log stream. Security-relevant lines are JSON; see [SECURITY.md](SECURITY.md) for what to search for. Every response has an `X-Request-Id` header that matches its log line.
 - **AI spend:** a monthly limit in the Claude Console, plus `AI_DAILY_REQUEST_LIMIT` (plans) and `AI_LOG_DAILY_LIMIT` (food estimates).
 - **Dependencies:** Dependabot (weekly, after `.github/dependabot.yml` reaches `main`) and `npm audit` in CI.
@@ -99,7 +100,7 @@ No release changes stored data formats or browser storage keys (AGENT_PLAN rule)
 
 The database holds accounts, sessions and synced entries (`syncrecords`, `synccounters`). Losing sessions just signs everyone out. Losing users means students must sign up again. Losing synced entries removes only the server copy: each browser keeps its own entries and sends them again, but a device that never held an entry cannot get it back.
 
-- Free (M0) clusters have **no automated backups**. Export the users and sync collections now and then (sessions need no backup):
+- Free (M0) clusters have **no automated backups**, and the owner chose not to schedule any (2026-12-17): each student's entries also stay in their browser, so a database loss mostly means signing up again. Before any risky database change, export the users and sync collections by hand (sessions need no backup):
   ```sh
   for c in users syncrecords synccounters; do
     mongodump --uri "$MONGO_URI" --collection "$c" --out backup-$(date +%F)
@@ -113,7 +114,7 @@ The database holds accounts, sessions and synced entries (`syncrecords`, `syncco
 
 | Symptom                                            | First check                                                                                                                                         |
 | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Site loads but "waking the server" for a long time | Render cold start (free plan). Ping `/api/health`; consider an uptime monitor.                                                                      |
+| Site loads but "waking the server" for a long time | Render cold start: the UptimeRobot monitor may be paused. Check it is active and green.                                                             |
 | Sign-in says "could not be verified"               | `CLIENT_ORIGIN` on Render does not exactly match the site's origin.                                                                                 |
 | `/api/health` shows `"status":"degraded"`          | Atlas: network access list, user password, cluster paused.                                                                                          |
 | Dining shows "Dining information is unavailable"   | The school's site changed or is down. Other schools still work; see `diningService` logs.                                                           |

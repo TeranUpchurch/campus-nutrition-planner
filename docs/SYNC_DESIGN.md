@@ -163,9 +163,8 @@ both keep their food.
 
 - **Sensitivity:** the server will hold food, weight and exercise history, which
   is personal health-related data.
-  - The Privacy page needs updating before launch; it is under legal review.
-  - Sync is on for every account (section 9), so the Privacy page had to
-    describe it before `SYNC_ENABLED` was turned on.
+  - The Privacy page (`client/src/pages/Privacy.jsx`) describes sync; it did
+    so before `SYNC_ENABLED` was turned on.
 - **Isolation:** each request only ever sees the session's own user. Tests cover
   one account trying to read or overwrite another's records.
 - **Storage cost:** about 1 KB per record. 1,000 active students at 3,000 records
@@ -185,8 +184,8 @@ both keep their food.
    90 days don't sync, and the server removes them. They stay in the browser.
 5. **Meal plans don't sync.**
 6. **No notice on first sync.** Because entries reach the server without the
-   student doing anything, **the Privacy page must describe sync before
-   `SYNC_ENABLED` is turned on** (it is under legal review).
+   student doing anything, the Privacy page describes sync; it did before
+   `SYNC_ENABLED` was turned on.
 
 ## 10. Build order and tests
 
