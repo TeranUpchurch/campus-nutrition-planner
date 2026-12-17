@@ -24,15 +24,17 @@ Chrome, Firefox and WebKit. The assistant's working rules are in [CLAUDE.md](CLA
 
 - **Campus Dining:** menus for 27 schools, read from each school's public menu pages or
   feeds. Search, filter by meal or dietary label, and open any food's nutrition.
-- **Log Food:** dining foods, a USDA common-food search, barcodes, AI estimates for
-  signed-in students, or manual entry. Undo, recent and saved foods, water and activity.
+- **Log Food:** dining foods, a USDA common-food search, barcodes, or manual entry. Undo,
+  recent and saved foods, water and activity.
 - **Today and Trends:** calories and macros against your targets, the week at a glance,
   and 7- and 30-day trends.
 - **Targets:** calculated from your profile, using Mifflin-St Jeor energy, protein and carbs
   per kg from sports-nutrition research, and US Dietary Reference Intakes. You can also set
   your own calories and macros. The Help page explains the maths and sources.
 - **Meal Plan:** today's and the week's meals from real menus, timed around your schedule.
-  Signed-in students can get Claude-assisted plans.
+- **Optional AI:** Claude food estimates and Claude-assisted plans for signed-in students.
+  They are built and tested, but switched off on the live site because the API costs money;
+  the app hides them when the server has no key.
 - **Accounts:** optional. Guests keep everything in the browser. Accounts sync across devices.
 
 Stack: React 19 + Vite (`client/`), Express 5 + MongoDB (`server/`), shared ES modules
@@ -69,8 +71,8 @@ changes ([docs/SYNC_DESIGN.md](docs/SYNC_DESIGN.md)).
   a food's own page is fetched when the student opens or logs that food.
 - **Works without an account.** Guests keep everything in the browser; signing in syncs
   the same data to MongoDB across devices, with per-account storage so accounts never mix.
-- **Tested like a product.** About 350 unit and API tests, run in two time zones to catch
-  date bugs, and about 225 Playwright tests in Chrome, Firefox and WebKit on every pull
+- **Tested like a product.** About 400 unit and API tests, run in two time zones to catch
+  date bugs, and about 230 Playwright tests in Chrome, Firefox and WebKit on every pull
   request. The end-to-end API uses a throwaway database and never contacts a school site.
   An automated usability test plays a first-time student on a phone and fails CI if a
   core task takes more taps than its budget.
@@ -79,8 +81,8 @@ changes ([docs/SYNC_DESIGN.md](docs/SYNC_DESIGN.md)).
 - **Secure by default.** scrypt password hashing, httpOnly session cookies, writes accepted
   only from the site's own origin, rate limits, Helmet headers, an enforced Content Security
   Policy that every browser test runs under, secret scanning and Dependabot.
-- **Free to run.** Netlify (client), Render's free tier (API, kept awake by a scheduled
-  GitHub workflow) and MongoDB Atlas's free tier.
+- **Free to run.** Netlify (client), Render's free tier (API, kept awake by a free
+  UptimeRobot monitor that also alerts on downtime) and MongoDB Atlas's free tier.
 
 ## Problems worth a closer look
 

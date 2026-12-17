@@ -1,5 +1,8 @@
 # Design Decisions
 
+> Historical: the scaffolding decisions from the class-project days (2026). The current
+> rules are in `CLAUDE.md` and the owner decisions in `AGENT_PLAN.md`.
+
 A running log of the choices made while scaffolding this project, and why.
 Add an entry whenever the team makes a decision someone might later question.
 

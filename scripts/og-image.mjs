@@ -1,4 +1,4 @@
-// Renders client/public/og-image.png, the 1200x630 link-preview image (plan task Q10).
+// Renders client/public/og-image.png, the 1200x630 link-preview image.
 // Run from the repo root: node scripts/og-image.mjs   (uses the installed Chrome)
 import { chromium } from '@playwright/test'
 const out = process.argv[2] ?? 'client/public/og-image.png'

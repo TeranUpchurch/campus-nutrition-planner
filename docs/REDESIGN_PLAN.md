@@ -1,5 +1,8 @@
 # Redesign plan: a top-tier campus nutrition app
 
+> Historical: this redesign shipped in December 2026 (releases #33 and #39). Kept for the
+> reasoning; the code is the source of truth.
+
 The owner asked (2026-12-10) to make the site "an amazing, top of the line
 nutrition site": the best visuals and user experience, taking ideas from the
 best current apps and sites, keeping the core ideas but changing anything that

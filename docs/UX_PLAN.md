@@ -1,5 +1,8 @@
 # Making the everyday flow clearer (UX plan)
 
+> Historical: this plan shipped in December 2026 (releases #11 and #15). Kept for the
+> reasoning behind the flow; the code is the source of truth.
+
 The owner asked (2026-12-09) for the site to be more intuitive: a smoother,
 more guided standard flow, buttons in an order that makes sense, tested, and
 based on what is known to work. This is the working plan; each phase ships as

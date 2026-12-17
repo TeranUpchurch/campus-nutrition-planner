@@ -1,5 +1,8 @@
 # Original requirements and where they stand
 
+> Historical: the original class requirements and how the app met them. Since
+> 2026-12-13 this is a personal project; `AGENT_PLAN.md` holds current decisions.
+
 The course documents for COMP 195 (September 2026: Senior Project Proposal,
 Curiosity Investigation, Initial Requirements Analysis, Initial System Design and
 Initial Test Document) set out what the app should do. They lived in `docs/` as
