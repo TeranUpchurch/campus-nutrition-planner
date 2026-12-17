@@ -680,3 +680,18 @@ test('wrong passwords when deleting an account are rate limited', async (t) => {
   assert.equal((await wrong()).status, 400)
   assert.equal((await wrong()).status, 429)
 })
+
+test('a body in an unsupported charset or encoding gets a 415, not a 500', async (t) => {
+  const { request } = await fixture(t)
+  const latin1 = await request('/login', {
+    body: credentials,
+    headers: { 'Content-Type': 'application/json; charset=latin1' },
+  })
+  assert.equal(latin1.status, 415)
+  assert.equal((await latin1.json()).message, 'Unsupported content type.')
+  const compressed = await request('/login', {
+    body: credentials,
+    headers: { 'Content-Encoding': 'br-unknown' },
+  })
+  assert.equal(compressed.status, 415)
+})

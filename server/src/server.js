@@ -1,6 +1,6 @@
 const app = require('./app')
 const env = require('./config/env')
-const { connectDB, disconnectDB } = require('./config/db')
+const { connectWithRetry, disconnectDB } = require('./config/db')
 const { loadCatalog } = require('./routes/commonFoodRoutes')
 
 async function start() {
@@ -12,7 +12,9 @@ async function start() {
     loadCatalog().catch((err) => console.warn('Common-food catalog failed to load:', err.message))
   })
 
+  let stopping = false
   const shutdown = (signal) => {
+    stopping = true
     console.log(`\n${signal} received. Shutting down gracefully...`)
     server.close(async () => {
       await disconnectDB()
@@ -22,16 +24,13 @@ async function start() {
 
   process.on('SIGINT', () => shutdown('SIGINT'))
   process.on('SIGTERM', () => shutdown('SIGTERM'))
-  try {
-    if (env.MONGO_URI) {
-      await connectDB()
-    } else {
-      console.warn(
-        'MongoDB is not configured. Public dining endpoints are available; database health is degraded.',
-      )
-    }
-  } catch (err) {
-    console.warn('MongoDB is unavailable. Public dining endpoints remain available:', err.message)
+  if (env.MONGO_URI) {
+    // Retries with backoff until the database answers; public dining endpoints work meanwhile.
+    await connectWithRetry({ isStopped: () => stopping })
+  } else {
+    console.warn(
+      'MongoDB is not configured. Public dining endpoints are available; database health is degraded.',
+    )
   }
 }
 

@@ -11,17 +11,19 @@ const TODAY = '2026-12-08'
 function memoryStore() {
   const records = new Map()
   const counters = new Map()
+  const deletedAccounts = new Set()
   const key = (userId, kind, recordId) => `${userId}|${kind}|${recordId}`
   const copy = (record) => record && structuredClone(record)
   return {
     records,
+    counters,
+    deletedAccounts,
     ready: async () => {},
     async nextSeq(userId) {
       const seq = (counters.get(userId) ?? 0) + 1
       counters.set(userId, seq)
       return seq
     },
-    currentSeq: async (userId) => counters.get(userId) ?? 0,
     find: async (userId, kind, recordId) => copy(records.get(key(userId, kind, recordId))) ?? null,
     countLive: async (userId) =>
       [...records.values()].filter((r) => r.userId === userId && r.data !== null).length,
@@ -43,6 +45,11 @@ function memoryStore() {
         if (r.userId === userId && r.day && r.day < day) records.delete(at)
     },
     async deleteAll(userId) {
+      // Like syncStore.deleteAll, the change counter is kept.
+      for (const [at, r] of records) if (r.userId === userId) records.delete(at)
+    },
+    accountExists: async (userId) => !deletedAccounts.has(userId),
+    async deleteAccountData(userId) {
       for (const [at, r] of records) if (r.userId === userId) records.delete(at)
       counters.delete(userId)
     },
@@ -290,4 +297,62 @@ test('deleting the server copy removes only this account’s records', async (t)
     headers: { 'X-CNP-Request': '' },
   })
   assert.equal(noHeader.status, 403)
+})
+
+test('an account deleted while its push is running keeps nothing on the server', async (t) => {
+  const store = memoryStore()
+  const nextSeq = store.nextSeq
+  // Another device deletes the account between the first and second change.
+  store.nextSeq = async (userId) => {
+    const seq = await nextSeq(userId)
+    if (seq === 2) {
+      store.deletedAccounts.add(userId)
+      await store.deleteAccountData(userId)
+    }
+    return seq
+  }
+  const { request } = await fixture(t, { store })
+  await request('/', { user: 'u2', body: { changes: [water(TODAY, 5)] } })
+  const response = await request('/', {
+    user: 'u1',
+    body: { changes: [water(TODAY, 1), food('f1'), food('f2')] },
+  })
+  assert.equal(response.status, 200)
+  assert.equal(
+    [...store.records.values()].some((r) => r.userId === 'u1'),
+    false,
+  )
+  assert.equal(store.counters.has('u1'), false)
+  assert.equal(store.records.has(`u2|water|${TODAY}`), true)
+})
+
+test('edits do not use up the entry cap, and deletions free room in the same push', async (t) => {
+  const { push } = await fixture(t, { recordLimit: 3 })
+  await push('u1', [food('a'), food('b')])
+  const later = '2026-12-08T17:30:00Z'
+  const edited = await push('u1', [food('a', { name: 'Granola' }, later), food('c')])
+  assert.deepEqual(
+    edited.map((result) => result.reason ?? result.status),
+    ['accepted', 'accepted'],
+  )
+  // Now full (a, b, c). Deleting one makes room for one more, and only one.
+  const swapped = await push('u1', [
+    food('b', { name: 'Toast' }, later),
+    { kind: 'food', recordId: 'a', data: null, changedAt: '2026-12-08T17:40:00Z' },
+    { kind: 'food', recordId: 'never-stored', data: null, changedAt: later },
+    food('d'),
+    food('e'),
+  ])
+  assert.deepEqual(
+    swapped.map((result) => result.reason ?? result.status),
+    ['accepted', 'accepted', 'accepted', 'accepted', 'full'],
+  )
+})
+
+test('deleting the server copy keeps the change counter, so other devices’ cursors stay valid', async (t) => {
+  const { request, push } = await fixture(t)
+  const [first] = await push('u1', [water(TODAY, 2)])
+  assert.equal((await request('/', { user: 'u1', method: 'DELETE', body: {} })).status, 204)
+  const [again] = await push('u1', [water(TODAY, 3, '2026-12-08T17:05:00Z')])
+  assert.ok(again.seq > first.seq)
 })

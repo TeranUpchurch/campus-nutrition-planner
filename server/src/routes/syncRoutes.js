@@ -108,10 +108,14 @@ function createSyncRouter({
           results.push({ kind, recordId, status: 'refused', reason: checked.error })
           continue
         }
-        if (checked.data !== null) {
-          live ??= await store.countLive(userId)
-          const existing = await store.find(userId, kind, recordId)
-          if (!(existing?.data != null) && live >= recordLimit) {
+        // `live` is counted once, on the first new entry, then kept current: an edit of a
+        // live entry adds nothing, a deletion of one frees a place. Before it is counted,
+        // deletions need no lookup, since the count will already reflect them.
+        let wasLive = false
+        if (checked.data !== null || live !== null) {
+          if (checked.data !== null) live ??= await store.countLive(userId)
+          wasLive = (await store.find(userId, kind, recordId))?.data != null
+          if (checked.data !== null && !wasLive && live >= recordLimit) {
             results.push({ kind, recordId, status: 'refused', reason: 'full' })
             continue
           }
@@ -128,7 +132,8 @@ function createSyncRouter({
           seq,
         })
         if (stored) {
-          if (checked.data !== null && live !== null) live++
+          if (live !== null && checked.data !== null && !wasLive) live++
+          if (live !== null && checked.data === null && wasLive) live--
           results.push({
             kind,
             recordId,
@@ -141,6 +146,9 @@ function createSyncRouter({
           results.push({ kind, recordId, status: 'kept-newer', record: kept && publicRecord(kept) })
         }
       }
+      // The account may have been deleted from another device while this loop ran,
+      // after its data was swept: remove what this push wrote so nothing is left behind.
+      if (!(await store.accountExists(userId))) await store.deleteAccountData(userId)
       res.json({ results })
     },
   )

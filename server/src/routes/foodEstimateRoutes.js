@@ -2,6 +2,7 @@ const express = require('express')
 const { rateLimit } = require('express-rate-limit')
 const { createRequireAuth } = require('../middleware/auth')
 const { requireTrustedWrite } = require('../middleware/requireTrustedWrite')
+const { logUnhandledError } = require('../middleware/errorHandler')
 const { createFoodEstimator } = require('../services/claudeFoodEstimator')
 
 const TEXT_LIMIT = 300
@@ -65,8 +66,10 @@ function createFoodEstimateRouter({
         if (!res.destroyed) res.json({ foods })
       } catch (error) {
         if (res.destroyed) return
-        // Only the reason code is logged, never the description or provider reply.
-        console.warn(`Food estimate failed: ${String(error?.message).slice(0, 40)}`)
+        // Only the estimator's own reason code (AI_...) or the error's type is logged:
+        // other messages, such as a JSON.parse failure, quote part of the AI reply.
+        const reason = /^AI_[A-Z_]+$/.test(error?.message) ? error.message : error?.name || 'Error'
+        console.warn(`Food estimate failed: ${reason}`)
         const busy = error?.message === 'AI_LIMIT'
         res.status(busy ? 429 : 503).json({
           message: busy
@@ -80,11 +83,16 @@ function createFoodEstimateRouter({
   )
   // eslint-disable-next-line no-unused-vars
   router.use((error, req, res, next) => {
-    const status = [400, 413].includes(error.statusCode) ? error.statusCode : 500
-    res.status(status).json({
-      message:
-        status === 500 ? 'Something went wrong. Please try again.' : 'The request is invalid.',
-    })
+    // 415: a charset or encoding express.json cannot read. 503: the account store is
+    // not connected yet (authStore.ready), which is temporary, not a server fault.
+    const status = [400, 413, 415, 503].includes(error.statusCode) ? error.statusCode : 500
+    if (status === 500) logUnhandledError(error, req)
+    const messages = {
+      415: 'Unsupported content type.',
+      500: 'Something went wrong. Please try again.',
+      503: 'AI estimates are not available right now.',
+    }
+    res.status(status).json({ message: messages[status] ?? 'The request is invalid.' })
   })
   return router
 }

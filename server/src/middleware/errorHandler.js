@@ -64,6 +64,28 @@ function describeError(err) {
 }
 
 /**
+ * Logs a 500 for the server log only, and even there without the error message:
+ * database errors can quote stored values such as an email address (issue 71),
+ * and AI or body errors can quote what the student sent.
+ */
+function logUnhandledError(err, req) {
+  console.error(
+    JSON.stringify({
+      event: 'unhandled-error',
+      requestId: req.id,
+      method: req.method,
+      path: req.path,
+      name: err?.name,
+      code: err?.code,
+      stack: String(err?.stack || '')
+        .split('\n')
+        .slice(1, 8)
+        .map((line) => line.trim()),
+    }),
+  )
+}
+
+/**
  * Single place where every error becomes a JSON response.
  * Must keep all four parameters — that signature is what makes Express treat
  * this function as error-handling middleware.
@@ -72,24 +94,7 @@ function describeError(err) {
 function errorHandler(err, req, res, next) {
   const { statusCode, message } = describeError(err)
 
-  // Detail stays in the server log only, and even there without the error message:
-  // database errors can quote stored values such as an email address (issue 71).
-  if (statusCode >= 500) {
-    console.error(
-      JSON.stringify({
-        event: 'unhandled-error',
-        requestId: req.id,
-        method: req.method,
-        path: req.path,
-        name: err?.name,
-        code: err?.code,
-        stack: String(err?.stack || '')
-          .split('\n')
-          .slice(1, 8)
-          .map((line) => line.trim()),
-      }),
-    )
-  }
+  if (statusCode >= 500) logUnhandledError(err, req)
 
   res.status(statusCode).json({
     message,
@@ -99,3 +104,4 @@ function errorHandler(err, req, res, next) {
 
 module.exports = errorHandler
 module.exports.describeError = describeError
+module.exports.logUnhandledError = logUnhandledError

@@ -152,3 +152,67 @@ test('the daily cap and the per-account hourly limit apply; 0 turns it off', asy
     statuses.push((await post(hourly.base, { text: 'a' })).status)
   assert.deepEqual(statuses.slice(-2), [200, 429])
 })
+
+test('an unexpected failure is logged with the request id and error name, never its message', async (t) => {
+  const failing = (req, res, next) => {
+    req.id = 'req-estimate-1'
+    next(Object.assign(new RangeError('private detail alex@example.com'), { code: 'E_TEST' }))
+  }
+  const { base } = await start(t, { authorize: failing })
+  const logged = []
+  t.mock.method(console, 'error', (line) => logged.push(line))
+  const response = await post(base, { text: 'a turkey sandwich' })
+  assert.equal(response.status, 500)
+  assert.equal(logged.length, 1)
+  const entry = JSON.parse(logged[0])
+  assert.equal(entry.event, 'unhandled-error')
+  assert.equal(entry.requestId, 'req-estimate-1')
+  assert.equal(entry.name, 'RangeError')
+  assert.equal(entry.code, 'E_TEST')
+  assert.ok(Array.isArray(entry.stack) && entry.stack.length > 0)
+  assert.ok(!logged[0].includes('alex@example.com'))
+  assert.ok(!logged[0].includes('turkey'))
+})
+
+test('an unsupported charset gets a 415 and an unavailable account store a 503', async (t) => {
+  const { base } = await start(t)
+  const latin1 = await post(
+    base,
+    { text: 'a turkey sandwich' },
+    { 'Content-Type': 'application/json; charset=latin1' },
+  )
+  assert.equal(latin1.status, 415)
+  assert.equal((await latin1.json()).message, 'Unsupported content type.')
+  const storeDown = (req, res, next) =>
+    next(Object.assign(new Error('Accounts are temporarily unavailable.'), { statusCode: 503 }))
+  const { base: downBase } = await start(t, { authorize: storeDown })
+  const down = await post(downBase, { text: 'a turkey sandwich' })
+  assert.equal(down.status, 503)
+  assert.equal((await down.json()).message, 'AI estimates are not available right now.')
+})
+
+test('a reply that is not JSON is logged by error name, never quoting the reply', async (t) => {
+  const { base } = await start(t, {
+    answer: () =>
+      reply(200, {
+        type: 'message',
+        stop_reason: 'end_turn',
+        content: [{ type: 'text', text: 'Sure! Grilled chicken from the private reply' }],
+      }),
+  })
+  const logged = []
+  t.mock.method(console, 'warn', (...args) => logged.push(args.join(' ')))
+  const response = await post(base, { text: 'a turkey sandwich' })
+  assert.equal(response.status, 503)
+  assert.equal(logged.length, 1)
+  assert.match(logged[0], /SyntaxError/)
+  assert.ok(!/Sure|chicken|private reply/i.test(logged[0]))
+})
+
+test('the estimator’s own reason codes are still logged as they are', async (t) => {
+  const { base } = await start(t, { answer: () => reply(500, { error: 'provider detail' }) })
+  const logged = []
+  t.mock.method(console, 'warn', (...args) => logged.push(args.join(' ')))
+  assert.equal((await post(base, { text: 'a turkey sandwich' })).status, 503)
+  assert.deepEqual(logged, ['Food estimate failed: AI_UNAVAILABLE'])
+})

@@ -6,7 +6,7 @@ Everything you need to go from `git clone` to running the app.
 
 | Tool    | Version used here | Check with       |
 | ------- | ----------------- | ---------------- |
-| Node.js | 24.x via `.nvmrc` | `node --version` |
+| Node.js | >= 24 (`.nvmrc`)  | `node --version` |
 | npm     | >= 10             | `npm --version`  |
 | Git     | 2.44.0            | `git --version`  |
 
@@ -20,7 +20,7 @@ winget install CoreyButler.NVMforWindows
 
 You do **not** need MongoDB installed locally — the project uses MongoDB Atlas.
 
-Public dining menus can run without a MongoDB connection. The API starts even if the database is unavailable; `/api/health` reports `degraded` until Atlas connects. Guest browser-saved profiles and schedules work independently of the database. Creating accounts and signing in require MongoDB.
+Public dining menus can run without a MongoDB connection. The API starts even if the database is unavailable and keeps retrying the connection (every 5 s at first, then up to every 60 s); `/api/health` reports `degraded` until Atlas connects. Guest browser-saved entries work independently of the database. Accounts, sign-in and device sync require MongoDB.
 
 ## 2. Clone and install
 
@@ -38,7 +38,7 @@ npm install
 
 ## 3. Create your local environment file
 
-Each teammate has their own `server/.env`. It is git-ignored and never shared.
+Your `server/.env` is git-ignored and never shared.
 
 ```powershell
 Copy-Item server/.env.example server/.env
@@ -55,15 +55,20 @@ cp server/.env.example server/.env
 | `PORT`          | API port. Must match the proxy target in `client/vite.config.js` (5000) |
 | `MONGO_URI`     | MongoDB Atlas connection string, including the database name            |
 | `CLIENT_ORIGIN` | Origin allowed by CORS. `http://localhost:5173` in development          |
+| `SYNC_ENABLED`  | `true` turns on device sync; anything else leaves it off                |
+
+Optional: `ANTHROPIC_API_KEY` (blank keeps AI off), `AI_MODEL`, `AI_TIMEOUT_MS`,
+`AI_DAILY_REQUEST_LIMIT`, `AI_LOG_MODEL`, `AI_LOG_DAILY_LIMIT`, `AI_LOG_TIMEOUT_MS`,
+`PLAN_MENU_TIMEOUT_MS`, `PLAN_TOTAL_BUDGET_MS` and `TRUST_PROXY`. Defaults are in
+`server/src/config/env.js`; what each does is in [Operations](OPERATIONS.md#environment-variables-render).
 
 ### MongoDB Atlas
 
 1. Create a **free M0 cluster** at <https://cloud.mongodb.com>.
 2. _Database Access_ → add a database user. Use a unique password with no
    characters that need URL-encoding (`@ : / ? # [ ] %`).
-3. _Network Access_ → add your current public IP. Each teammate must add their own IP.
-   (For a class demo you can allow `0.0.0.0/0`, but understand that this exposes
-   the cluster to the internet and only works if your password is strong.)
+3. _Network Access_ → add your current public IP. Avoid `0.0.0.0/0`: it exposes
+   the cluster to the whole internet.
 4. _Clusters_ → **Connect** → **Drivers** → copy the `mongodb+srv://...` string.
 5. Insert the database name before the `?`:
 
@@ -83,11 +88,16 @@ npm run dev
 Expected output:
 
 ```
-[server] MongoDB connected successfully
 [server] Server is running on port 5000 [development]
+[server] API base:       http://localhost:5000/api
+[server] Allowed origin: http://localhost:5173
+[server] MongoDB connected successfully (db: <database>)
 [client] VITE v8.x  ready in XXX ms
 [client] ➜  Local:   http://localhost:5173/
 ```
+
+Without `MONGO_URI` the server says `MongoDB is not configured`; if Atlas cannot be
+reached it logs `MongoDB is unavailable (…). Retrying in 5 s.` and keeps trying.
 
 Open <http://localhost:5173>. The starter page should read
 **"Service online"**, which proves that React can reach Express. Check `/api/health` separately to confirm MongoDB connectivity:
@@ -120,5 +130,5 @@ The tests start their own API (`e2e/support/api-server.mjs`) on port 5175 (the a
 | Port 5000 already in use                                          | Change `PORT` in `server/.env` **and** the proxy target in `client/vite.config.js` so they still match  |
 | Port 5173 already in use                                          | Vite auto-increments to the next free port; the API doesn't care                                        |
 | Client shows the red error message                                | API process isn't running                                                                               |
-| `npm error engine Unsupported engine` / `Wanted: {"node":"24.x"}` | Wrong Node version — run `nvm use` (or `fnm use`) from the repo root to switch to Node 24 from `.nvmrc` |
-| `Cannot find module` after pulling changes                        | Run `npm install` from the repo root — someone added a dependency                                       |
+| `npm error engine Unsupported engine` / `Wanted: {"node":">=24"}` | Wrong Node version — run `nvm use` (or `fnm use`) from the repo root to switch to Node 24 from `.nvmrc` |
+| `Cannot find module` after pulling changes                        | Run `npm install` from the repo root — a dependency was added                                           |
