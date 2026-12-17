@@ -32,7 +32,7 @@
  *   vegetarian / flexitarian iron (1.8x veg, 1.4x flex) + zinc (1.5x veg)
  *   bumps and a low-sodium 1500 mg cap.
  */
-import { ACTIVITY_LEVELS, normalizeProfile } from './profile.js'
+import { ACTIVITY_LEVELS, isMinor, normalizeProfile } from './profile.js'
 
 /** Calories added to (or taken from) maintenance for the weight goal. */
 export function goalAdjustment(goal, tdee) {
@@ -80,6 +80,24 @@ export function activityFactor(level) {
   return found ? found.factor : 1.55
 }
 
+/** The lowest calorie target for each sex: 1,200 female, 1,500 male, 1,350 prefer not to say. */
+export function calorieFloor(sex) {
+  return sex === 'female' ? 1200 : sex === 'male' ? 1500 : 1350
+}
+
+/**
+ * The lowest custom calorie target this person may set: their floor, and under
+ * 18 their calculated maintenance, so a minor cannot set a deficit by hand.
+ */
+export function customCaloriesMinimum(profile) {
+  const p = normalizeProfile(profile)
+  // No sex chosen yet: that field shows its own error, so use the lowest floor.
+  const floor = p.sex === null ? calorieFloor('female') : calorieFloor(p.sex)
+  if (!isMinor(p.age)) return floor
+  const maintenance = estimateTDEE({ ...p, goal: 'maintain' })
+  return maintenance === null ? floor : Math.max(floor, maintenance)
+}
+
 /** Calorie target: Mifflin BMR x activity + goal adjustment, floored. */
 export function estimateTDEE(profile) {
   const p = normalizeProfile(profile)
@@ -87,8 +105,7 @@ export function estimateTDEE(profile) {
   if (bmr === null) return null
   const tdee = bmr * activityFactor(p.activityLevel)
   const adjusted = tdee + goalAdjustment(p.goal, tdee)
-  const floor = p.sex === 'female' ? 1200 : p.sex === 'male' ? 1500 : 1350
-  return Math.round(Math.max(adjusted, floor))
+  return Math.round(Math.max(adjusted, calorieFloor(p.sex)))
 }
 
 /** Protein in g per kg of body weight per day (see the notes at the top). */

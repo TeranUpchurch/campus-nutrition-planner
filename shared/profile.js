@@ -1,3 +1,7 @@
+// requirements.js imports this module too. The cycle is safe because neither
+// module calls the other while loading, only inside functions.
+import { customCaloriesMinimum } from './requirements.js'
+
 /**
  * Profile schema, options, and validation — frontend only.
  *
@@ -186,7 +190,9 @@ export const FOCUS_OPTIONS = [
 /**
  * Targets a student sets themselves, for example from a coach, doctor or
  * dietitian. Blank means "use the calculated target". Calories never go under
- * the same 1,200 kcal floor the calculator uses.
+ * the calculator's floor for the person's sex (1,200 kcal female, 1,500 male,
+ * 1,350 prefer not to say; `min` below is the lowest of these), and under 18
+ * never under their calculated maintenance (see customCaloriesMinimum).
  */
 export const CUSTOM_TARGETS = [
   {
@@ -311,16 +317,23 @@ export function validateProfile(raw = {}) {
   } else if (Number(raw.weightKg) < 30 || Number(raw.weightKg) > 300) {
     errors.weightKg = 'Weight looks off — expected 30-300 kg.'
   }
-  for (const { key, unit, min, max } of CUSTOM_TARGETS) {
+  for (const { key, unit, max, ...target } of CUSTOM_TARGETS) {
     const value = raw[key]
     if (value === '' || value === null || value === undefined) continue
     const n = Number(value)
+    const min = key === 'customCalories' ? customCaloriesMinimum(raw) : target.min
     if (!Number.isFinite(n) || n < min || n > max) {
-      const range = `${min.toLocaleString('en-US')} to ${max.toLocaleString('en-US')} ${unit}`
-      errors[key] =
-        key === 'customCalories'
-          ? `Enter ${range}, or leave it blank to use the calculated target. For less than 1,200 kcal, plan with a doctor or registered dietitian.`
-          : `Enter ${range}, or leave it blank to use the calculated target.`
+      const kcal = min.toLocaleString('en-US')
+      const range = `${kcal} to ${max.toLocaleString('en-US')} ${unit}`
+      if (key !== 'customCalories')
+        errors[key] = `Enter ${range}, or leave it blank to use the calculated target.`
+      else if (min > max) errors[key] = 'Under 18, leave this blank to use your calculated target.'
+      else if (isMinor(raw.age))
+        errors[key] =
+          `Enter ${range}, or leave it blank to use the calculated target. Under 18, your own target cannot be lower than your calculated maintenance (${kcal} kcal).`
+      else
+        errors[key] =
+          `Enter ${range}, or leave it blank to use the calculated target. For less than ${kcal} kcal, plan with a doctor or registered dietitian.`
     }
   }
   return errors
@@ -354,7 +367,7 @@ export function readStoredProfile(raw) {
     return ''
   }
   const known = new Set(RESTRICTION_OPTIONS.map((option) => option.value))
-  return {
+  const profile = {
     age: number('age'),
     sex: pick('sex', SEX_OPTIONS),
     heightCm: number('heightCm'),
@@ -369,4 +382,14 @@ export function readStoredProfile(raw) {
     focus: pick('focus', FOCUS_OPTIONS),
     ...Object.fromEntries(CUSTOM_TARGETS.map(({ key }) => [key, number(key)])),
   }
+  // A custom target saved under older, looser rules (or before a birthday or a
+  // new weight) is ignored, so the calculated one is used and pages keep working.
+  // One at a time, calories first, since the others are checked against it.
+  for (let pass = 0; pass < CUSTOM_TARGETS.length; pass += 1) {
+    const errors = validateProfile(profile)
+    const invalid = CUSTOM_TARGETS.find(({ key }) => errors[key])
+    if (!invalid) break
+    profile[invalid.key] = ''
+  }
+  return profile
 }

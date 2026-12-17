@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { validateProfile } from './profile.js'
+import { isProfileComplete, readStoredProfile, validateProfile } from './profile.js'
 import { calorieAndMacroTargets, personalizedGoals } from './requirements.js'
 
 const student = {
@@ -73,4 +73,52 @@ test('custom targets must be in range; blank is fine', () => {
   })
   assert.deepEqual(Object.keys(errors).sort(), ['customCalories', 'customCarbs', 'customProtein'])
   assert.match(errors.customCalories, /1,200 to 6,000 kcal.*doctor or registered dietitian/)
+})
+
+test('custom calories cannot go under the floor for that sex', () => {
+  const error = (changes) => validateProfile({ ...student, ...changes }).customCalories
+  assert.equal(error({ sex: 'female', customCalories: 1200 }), undefined)
+  assert.match(error({ sex: 'male', customCalories: 1499 }), /1,500 to 6,000 kcal/)
+  assert.equal(error({ sex: 'male', customCalories: 1500 }), undefined)
+  assert.match(error({ sex: 'unspecified', customCalories: 1300 }), /1,350 to 6,000 kcal/)
+  assert.equal(error({ sex: 'unspecified', customCalories: '1350' }), undefined)
+})
+
+test('under 18, custom calories cannot go under calculated maintenance', () => {
+  // 10 x 50 + 6.25 x 160 - 5 x 16 - 161 = 1,259; x 1.55 = 1,951 kcal.
+  const teen = { ...student, age: 16, heightCm: 160, weightKg: 50, goal: 'gain' }
+  const error = validateProfile({ ...teen, customCalories: 1950 }).customCalories
+  assert.match(error, /1,951 to 6,000 kcal/)
+  assert.match(error, /Under 18/)
+  assert.equal(validateProfile({ ...teen, customCalories: 1951 }).customCalories, undefined)
+  assert.equal(validateProfile({ ...teen, customCalories: 2600 }).customCalories, undefined)
+  // Maintenance above the 6,000 kcal maximum leaves only the calculated target.
+  const big = {
+    ...teen,
+    sex: 'male',
+    age: 14,
+    heightCm: 230,
+    weightKg: 300,
+    activityLevel: 'extra',
+  }
+  assert.match(validateProfile({ ...big, customCalories: 6000 }).customCalories, /leave this blank/)
+  // At 18 the adult floor applies.
+  assert.equal(
+    validateProfile({ ...teen, age: 18, customCalories: 1300 }).customCalories,
+    undefined,
+  )
+})
+
+test('a saved custom calorie target now under the minimum is ignored when read', () => {
+  const read = (profile) => readStoredProfile(JSON.stringify(profile))
+  const man = read({ ...student, sex: 'male', customCalories: 1300, customProtein: 120 })
+  assert.equal(man.customCalories, '')
+  assert.equal(man.customProtein, 120)
+  assert.equal(isProfileComplete(man), true)
+  const teen = read({ ...student, age: 16, heightCm: 160, weightKg: 50, customCalories: 1500 })
+  assert.equal(teen.customCalories, '')
+  assert.equal(isProfileComplete(teen), true)
+  assert.equal(read({ ...student, customCalories: 1250 }).customCalories, 1250)
+  // An unfinished profile keeps what it can: no sex chosen yet, so the lowest floor.
+  assert.equal(read({ customCalories: 1250 }).customCalories, 1250)
 })
