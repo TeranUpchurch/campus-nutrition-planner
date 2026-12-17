@@ -7,12 +7,20 @@ import { formatNumber } from '@shared/locale'
 /**
  * A private note for the day shown, such as "felt hungry after
  * lunch". Saved when the box is left or with Save, so switching days keeps it.
- * Notes stay in this browser and are never sent anywhere.
+ * Guests' notes stay in this browser; a signed-in student's sync to their account.
  */
 export default function DayNote({ date, today }) {
   const { notes, storageWarning, saveNote } = useNotes()
   const saved = notes[date] ?? ''
   const [draft, setDraft] = useState(saved)
+  // The saved note the draft started from. A newer note saved in another tab or
+  // arriving by device sync replaces an unedited draft, so leaving the box
+  // cannot write the older text back over it.
+  const [base, setBase] = useState(saved)
+  if (saved !== base) {
+    setBase(saved)
+    if (draft.trim() === base) setDraft(saved)
+  }
   const [status, setStatus] = useState('')
   const [error, setError] = useState('')
   const changed = draft.trim() !== saved
@@ -33,7 +41,7 @@ export default function DayNote({ date, today }) {
     >
       <div className="log-food__field">
         <label htmlFor="day-note">
-          {'Notes for this day'} <span>{'(private, saved in this browser)'}</span>
+          {'Notes for this day'} <span>{'(private)'}</span>
         </label>
         <textarea
           id="day-note"
