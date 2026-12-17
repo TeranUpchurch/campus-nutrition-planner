@@ -17,13 +17,14 @@ export default function AccountControl() {
           <Link
             to={`${ROUTES.PROFILE}#account`}
             className="account-control__account"
-            aria-label={`Your account, ${user.name}`}
             title={user.email}
           >
             <span className="account-control__avatar" aria-hidden="true">
               {user.name.slice(0, 1).toUpperCase()}
             </span>
             <span className="account-control__name">{user.name}</span>
+            {/* Named by its own text, so the name says what is on screen. */}
+            <span className="sr-only">(your account)</span>
           </Link>
           <button type="button" aria-haspopup="dialog" onClick={() => setAsking(true)}>
             Sign out

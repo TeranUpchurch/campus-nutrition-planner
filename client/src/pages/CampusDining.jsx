@@ -131,10 +131,7 @@ function CampusDining() {
 
   return (
     <main className="dining" aria-labelledby="page-title">
-      <h2 className="dining__title">Campus Dining</h2>
-      <p className="dining__lede">
-        Explore campus meals, dining hours, and the details behind your food.
-      </p>
+      <h2 className="dining__title sr-only">Campus Dining</h2>
       {/* First visit: only the school cards below, one way to choose (U5). */}
       {school && !changingSchool && (
         <p className="dining__school-line">

@@ -170,17 +170,6 @@
   margin: 0;
   padding: 0;
 }
-.app__workspace
-  :is(
-    .dining__title,
-    .dining__lede,
-    .schedule__title,
-    .schedule__lede,
-    .profile__title,
-    .profile__lede
-  ) {
-  display: none;
-}
 .app__footer {
   margin-top: 36px;
   font-size: var(--text-xs);

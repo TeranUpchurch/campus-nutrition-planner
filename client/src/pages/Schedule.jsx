@@ -106,10 +106,7 @@ function Schedule() {
 
   return (
     <main className="schedule" aria-labelledby="page-title">
-      <h2 className="schedule__title">Schedule</h2>
-      <p className="schedule__lede">
-        Add your classes, work shifts, and workouts to keep your weekly routine in one place.
-      </p>
+      <h2 className="schedule__title sr-only">Schedule</h2>
       <p className="schedule__status" role="status" aria-live="polite">
         {status}
       </p>

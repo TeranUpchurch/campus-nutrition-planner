@@ -577,7 +577,7 @@ test.describe('Finding your account (docs/UX_PLAN.md, U14 and U16)', () => {
 
   test('the header account link opens Profile at the Account section', async ({ page }) => {
     await signUp(page, { email: uniqueEmail('find') })
-    await page.getByRole('link', { name: 'Your account, Alex Chen' }).click()
+    await page.getByRole('link', { name: /^Alex Chen\s*\(your account\)$/ }).click()
     await expect(page).toHaveURL(/\/profile#account$/)
     const heading = page.getByRole('heading', { level: 2, name: 'Account' })
     await expect(heading).toBeFocused()
