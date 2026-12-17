@@ -81,12 +81,16 @@ function createFoodEstimateRouter({
   )
   // eslint-disable-next-line no-unused-vars
   router.use((error, req, res, next) => {
-    const status = [400, 413].includes(error.statusCode) ? error.statusCode : 500
+    // 415: a charset or encoding express.json cannot read. 503: the account store is
+    // not connected yet (authStore.ready), which is temporary, not a server fault.
+    const status = [400, 413, 415, 503].includes(error.statusCode) ? error.statusCode : 500
     if (status === 500) logUnhandledError(error, req)
-    res.status(status).json({
-      message:
-        status === 500 ? 'Something went wrong. Please try again.' : 'The request is invalid.',
-    })
+    const messages = {
+      415: 'Unsupported content type.',
+      500: 'Something went wrong. Please try again.',
+      503: 'AI estimates are not available right now.',
+    }
+    res.status(status).json({ message: messages[status] ?? 'The request is invalid.' })
   })
   return router
 }

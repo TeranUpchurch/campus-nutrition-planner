@@ -575,3 +575,12 @@ test('a failed plan is logged with the request id, error name and stack, never i
   assert.ok(!logged[0].includes('alex@example.com'))
   assert.ok(!logged[0].includes('secret body text'))
 })
+
+test('a plan request in an unsupported charset gets a 415, not a 500', async (t) => {
+  const url = await appFor(t, { service: { aiEnabled: false, generate: async () => ({}) } })
+  const response = await post(url, {}, { 'Content-Type': 'application/json; charset=latin1' })
+  assert.equal(response.status, 415)
+  const body = await response.json()
+  assert.equal(body.message, 'Unsupported content type.')
+  assert.ok(!JSON.stringify(body).toLowerCase().includes('latin1'))
+})

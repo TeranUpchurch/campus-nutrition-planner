@@ -173,3 +173,20 @@ test('an unexpected failure is logged with the request id and error name, never 
   assert.ok(!logged[0].includes('alex@example.com'))
   assert.ok(!logged[0].includes('turkey'))
 })
+
+test('an unsupported charset gets a 415 and an unavailable account store a 503', async (t) => {
+  const { base } = await start(t)
+  const latin1 = await post(
+    base,
+    { text: 'a turkey sandwich' },
+    { 'Content-Type': 'application/json; charset=latin1' },
+  )
+  assert.equal(latin1.status, 415)
+  assert.equal((await latin1.json()).message, 'Unsupported content type.')
+  const storeDown = (req, res, next) =>
+    next(Object.assign(new Error('Accounts are temporarily unavailable.'), { statusCode: 503 }))
+  const { base: downBase } = await start(t, { authorize: storeDown })
+  const down = await post(downBase, { text: 'a turkey sandwich' })
+  assert.equal(down.status, 503)
+  assert.equal((await down.json()).message, 'AI estimates are not available right now.')
+})

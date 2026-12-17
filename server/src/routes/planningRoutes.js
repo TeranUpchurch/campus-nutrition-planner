@@ -87,18 +87,21 @@ function createPlanningRouter({
   // No provider/configuration details or stacks are returned, even in development.
   // eslint-disable-next-line no-unused-vars
   router.use((error, req, res, next) => {
-    const status = [400, 401, 413, 429, 502, 503, 504].includes(error.statusCode)
+    const status = [400, 401, 413, 415, 429, 502, 503, 504].includes(error.statusCode)
       ? error.statusCode
       : 500
     if (status === 500) logUnhandledError(error, req)
+    // 415 gets fixed text: body-parser's own message quotes the charset the client sent.
     const message =
       status === 413
         ? 'The planning request is too large. Reduce today’s entries or schedule.'
-        : status === 500
-          ? 'Your plan could not be created. Please try again.'
-          : status === 400 && error.type === 'entity.parse.failed'
-            ? 'The planning request is invalid.'
-            : error.message
+        : status === 415
+          ? 'Unsupported content type.'
+          : status === 500
+            ? 'Your plan could not be created. Please try again.'
+            : status === 400 && error.type === 'entity.parse.failed'
+              ? 'The planning request is invalid.'
+              : error.message
     res.status(status).json({ message })
   })
   return router

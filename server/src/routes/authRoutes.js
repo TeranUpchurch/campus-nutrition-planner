@@ -270,7 +270,8 @@ function createAuthRouter({
         message: 'Many people are signing in right now. Please try again in a few seconds.',
       })
     }
-    const status = [400, 413, 503].includes(err.statusCode) ? err.statusCode : 500
+    // 415: a body in a charset or encoding express.json cannot read is the sender's mistake.
+    const status = [400, 413, 415, 503].includes(err.statusCode) ? err.statusCode : 500
     if (status === 500)
       console.error(
         JSON.stringify({
@@ -284,9 +285,11 @@ function createAuthRouter({
       message:
         status === 400 || status === 413
           ? 'The request is invalid or too large. Please check your entries.'
-          : status === 503
-            ? 'Accounts are temporarily unavailable. Please try again soon.'
-            : 'We could not complete that request. Please try again.',
+          : status === 415
+            ? 'Unsupported content type.'
+            : status === 503
+              ? 'Accounts are temporarily unavailable. Please try again soon.'
+              : 'We could not complete that request. Please try again.',
     })
   })
   return router
