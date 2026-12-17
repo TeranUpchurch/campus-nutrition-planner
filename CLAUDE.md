@@ -58,6 +58,8 @@ issues, research) are long: search them (`grep -n "issue 56" AGENT_NOTES.md`).
 - `npx playwright test --workers=6`: whole Chrome suite (~4 min). Run it once before
   opening a PR, not after every edit.
 - Firefox and WebKit run in CI only (WebKit is not installed locally).
+- On this Windows 10 machine the test database's default MongoDB (8.3) does not start:
+  prefix local Playwright runs with `MONGOMS_VERSION=8.2.6` (CI on Linux needs nothing).
 - Local API: `PORT=5000 node server/src/server.js`; client: `cd client && npx vite`.
   Stop only the processes you started (Vite leaves a child node process on Windows:
   check the port afterwards).
