@@ -1,6 +1,6 @@
 // requirements.js imports this module too. The cycle is safe because neither
 // module calls the other while loading, only inside functions.
-import { customCaloriesMinimum } from './requirements.js'
+import { customCaloriesMinimum, customMacroLimits } from './requirements.js'
 
 /**
  * Profile schema, options, and validation — frontend only.
@@ -335,6 +335,16 @@ export function validateProfile(raw = {}) {
         errors[key] =
           `Enter ${range}, or leave it blank to use the calculated target. For less than ${kcal} kcal, plan with a doctor or registered dietitian.`
     }
+  }
+  // Fat keeps at least 20% of calories unless the student set fat too.
+  const blank = (key) => raw[key] === '' || raw[key] === null || raw[key] === undefined
+  const limits = Object.keys(errors).length === 0 && blank('customFat') && customMacroLimits(raw)
+  if (limits) {
+    const kcal = limits.calories.toLocaleString('en-US')
+    if (!blank('customProtein') && Number(raw.customProtein) > limits.protein)
+      errors.customProtein = `With ${kcal} kcal a day, enter at most ${limits.protein} g, so at least 20% of calories can come from fat.`
+    else if (!blank('customCarbs') && Number(raw.customCarbs) > limits.carbs)
+      errors.customCarbs = `With ${kcal} kcal a day and your protein, enter at most ${limits.carbs} g, so at least 20% of calories can come from fat.`
   }
   return errors
 }

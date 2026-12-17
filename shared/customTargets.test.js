@@ -122,3 +122,32 @@ test('a saved custom calorie target now under the minimum is ignored when read',
   // An unfinished profile keeps what it can: no sex chosen yet, so the lowest floor.
   assert.equal(read({ customCalories: 1250 }).customCalories, 1250)
 })
+
+test('custom carbs refit fat to the calories left, as the profile page says', () => {
+  // 2,124 kcal; protein 1.4 g/kg x 60 kg = 84 g (336 kcal); 200 g carbs (800 kcal)
+  // leave 988 kcal = 110 g fat.
+  const t = calorieAndMacroTargets({ ...student, customCarbs: 200 })
+  assert.deepEqual([t.calories, t.protein, t.carbs, t.fat], [2124, 84, 200, 110])
+  assert.ok(Math.abs(t.macroCalories - t.calories) < 10)
+  // A custom fat still wins over the refit.
+  assert.equal(calorieAndMacroTargets({ ...student, customCarbs: 200, customFat: 60 }).fat, 60)
+})
+
+test('custom protein and carbs must leave fat at least 20% of calories', () => {
+  // 80% of 1,500 kcal is 1,200 kcal: at most 300 g protein.
+  const own = { ...student, customCalories: 1500 }
+  assert.match(validateProfile({ ...own, customProtein: 301 }).customProtein, /at most 300 g.*20%/)
+  assert.deepEqual(validateProfile({ ...own, customProtein: 300 }), {})
+  // 80% of 2,124 kcal is 1,699 kcal; less 336 kcal of protein leaves 340 g carbs.
+  assert.match(validateProfile({ ...student, customCarbs: 341 }).customCarbs, /at most 340 g.*20%/)
+  assert.deepEqual(validateProfile({ ...student, customCarbs: 340 }), {})
+  assert.ok(calorieAndMacroTargets({ ...student, customCarbs: 340 }).fat * 9 >= 2124 * 0.2 - 9)
+  // Every macro set by hand is the student's own split.
+  assert.deepEqual(
+    validateProfile({ ...own, customProtein: 301, customCarbs: 100, customFat: 20 }),
+    {},
+  )
+  // A saved combination that breaks this is ignored when read.
+  const read = readStoredProfile(JSON.stringify({ ...student, customCarbs: 400 }))
+  assert.equal(read.customCarbs, '')
+})

@@ -43,6 +43,8 @@ export function goalAdjustment(goal, tdee) {
   return 0
 }
 
+// Fat never goes under this share of calories outside keto and lower-carb.
+const MIN_FAT_SHARE = 0.2
 const PROTEIN_BY_ACTIVITY = { sedentary: 1.0, light: 1.2, moderate: 1.4, very: 1.6, extra: 1.6 }
 // Carbohydrate g/kg/day for endurance and team-sport training, by training load.
 const CARBS_BY_ACTIVITY = {
@@ -174,12 +176,38 @@ export function macroTargetsG(profile, calorieGoal, overrides = {}) {
   }
   let fatKcal = calorieGoal * fatShare
   if (!isKeto) {
-    fatKcal = Math.min(Math.max(fatKcal, calorieGoal * 0.2), calorieGoal * 0.35)
+    fatKcal = Math.min(Math.max(fatKcal, calorieGoal * MIN_FAT_SHARE), calorieGoal * 0.35)
   }
   fatKcal = Math.min(fatKcal, Math.max(calorieGoal - proteinKcal, 0))
+  if (Number.isFinite(overrides.carbs)) {
+    // Custom carbs: fat takes the calories left, never under 20% of them
+    // (validateProfile rejects carbs that would need less).
+    const left = calorieGoal - proteinKcal - overrides.carbs * 4
+    fatKcal = Math.max(left, calorieGoal * MIN_FAT_SHARE)
+  }
   const fat = Number.isFinite(overrides.fat) ? overrides.fat : Math.round(fatKcal / 9)
-  const carbs = Math.max(Math.round((calorieGoal - proteinKcal - fat * 9) / 4), 0)
+  const carbs = Number.isFinite(overrides.carbs)
+    ? overrides.carbs
+    : Math.max(Math.round((calorieGoal - proteinKcal - fat * 9) / 4), 0)
   return { protein, fat, carbs }
+}
+
+/**
+ * The most protein, and the most carbs with that protein, that custom targets
+ * may set while fat keeps at least 20% of calories. Null when the profile is
+ * incomplete.
+ */
+export function customMacroLimits(profile) {
+  const p = normalizeProfile(profile)
+  const calories = p.customCalories ?? estimateTDEE(p)
+  if (calories === null) return null
+  const protein = p.customProtein ?? proteinTargetG(p, calories)
+  const room = calories * (1 - MIN_FAT_SHARE)
+  return {
+    calories,
+    protein: Math.floor(room / 4),
+    carbs: Math.max(Math.floor((room - protein * 4) / 4), 0),
+  }
 }
 
 /**
@@ -290,7 +318,7 @@ export function microTargets(profile, fallbackGoals = {}) {
 /**
  * Calories and macros in effect: the student's own targets where set, the
  * calculated ones otherwise. Calculated macros fill whatever the student left
- * blank, fitted to their calories and any protein or fat they chose. Null when
+ * blank, fitted to their calories and any protein, carbs or fat they chose. Null when
  * the profile is incomplete. `calculated` holds the targets without overrides,
  * `custom` which ones the student set, and `macroCalories` what the macros add
  * up to (it can differ from `calories` when every macro is set by hand).
@@ -300,8 +328,12 @@ export function calorieAndMacroTargets(profile) {
   const auto = estimateTDEE(p)
   if (auto === null) return null
   const calories = p.customCalories ?? auto
-  const macros = macroTargetsG(p, calories, { protein: p.customProtein, fat: p.customFat })
-  const carbs = p.customCarbs ?? macros.carbs
+  const macros = macroTargetsG(p, calories, {
+    protein: p.customProtein,
+    fat: p.customFat,
+    carbs: p.customCarbs,
+  })
+  const { carbs } = macros
   return {
     calories,
     protein: macros.protein,
