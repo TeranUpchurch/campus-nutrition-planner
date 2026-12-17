@@ -152,3 +152,24 @@ test('the daily cap and the per-account hourly limit apply; 0 turns it off', asy
     statuses.push((await post(hourly.base, { text: 'a' })).status)
   assert.deepEqual(statuses.slice(-2), [200, 429])
 })
+
+test('an unexpected failure is logged with the request id and error name, never its message', async (t) => {
+  const failing = (req, res, next) => {
+    req.id = 'req-estimate-1'
+    next(Object.assign(new RangeError('private detail alex@example.com'), { code: 'E_TEST' }))
+  }
+  const { base } = await start(t, { authorize: failing })
+  const logged = []
+  t.mock.method(console, 'error', (line) => logged.push(line))
+  const response = await post(base, { text: 'a turkey sandwich' })
+  assert.equal(response.status, 500)
+  assert.equal(logged.length, 1)
+  const entry = JSON.parse(logged[0])
+  assert.equal(entry.event, 'unhandled-error')
+  assert.equal(entry.requestId, 'req-estimate-1')
+  assert.equal(entry.name, 'RangeError')
+  assert.equal(entry.code, 'E_TEST')
+  assert.ok(Array.isArray(entry.stack) && entry.stack.length > 0)
+  assert.ok(!logged[0].includes('alex@example.com'))
+  assert.ok(!logged[0].includes('turkey'))
+})

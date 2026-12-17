@@ -538,3 +538,40 @@ test('S9: the AI plan request carries no name, email, account id, body data or s
     logged.join('\n'),
   )
 })
+
+test('a failed plan is logged with the request id, error name and stack, never its message', async (t) => {
+  const app = express()
+  app.use((req, res, next) => {
+    req.id = 'req-plan-1'
+    next()
+  })
+  app.use(
+    '/api/plans',
+    createPlanningRouter({
+      service: {
+        aiEnabled: false,
+        generate: async () => {
+          throw Object.assign(new TypeError('private detail alex@example.com'), { code: 'E_TEST' })
+        },
+      },
+    }),
+  )
+  const server = app.listen(0, '127.0.0.1')
+  await new Promise((resolve) => server.once('listening', resolve))
+  t.after(() => new Promise((resolve) => server.close(resolve)))
+  const logged = []
+  t.mock.method(console, 'error', (line) => logged.push(line))
+  const response = await post(`http://127.0.0.1:${server.address().port}/api/plans/generate`, {
+    note: 'secret body text',
+  })
+  assert.equal(response.status, 500)
+  assert.equal(logged.length, 1)
+  const entry = JSON.parse(logged[0])
+  assert.equal(entry.event, 'unhandled-error')
+  assert.equal(entry.requestId, 'req-plan-1')
+  assert.equal(entry.name, 'TypeError')
+  assert.equal(entry.code, 'E_TEST')
+  assert.ok(Array.isArray(entry.stack) && entry.stack.length > 0)
+  assert.ok(!logged[0].includes('alex@example.com'))
+  assert.ok(!logged[0].includes('secret body text'))
+})

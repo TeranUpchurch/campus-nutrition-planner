@@ -2,6 +2,7 @@ const express = require('express')
 const { rateLimit } = require('express-rate-limit')
 const { createRequireAuth } = require('../middleware/auth')
 const { requireTrustedWrite } = require('../middleware/requireTrustedWrite')
+const { logUnhandledError } = require('../middleware/errorHandler')
 const { createPlanningService } = require('../services/planningService')
 const { createPlanCache, planCacheKey } = require('../services/planCache')
 
@@ -89,6 +90,7 @@ function createPlanningRouter({
     const status = [400, 401, 413, 429, 502, 503, 504].includes(error.statusCode)
       ? error.statusCode
       : 500
+    if (status === 500) logUnhandledError(error, req)
     const message =
       status === 413
         ? 'The planning request is too large. Reduce today’s entries or schedule.'

@@ -2,6 +2,7 @@ const express = require('express')
 const { rateLimit } = require('express-rate-limit')
 const { createRequireAuth } = require('../middleware/auth')
 const { requireTrustedWrite } = require('../middleware/requireTrustedWrite')
+const { logUnhandledError } = require('../middleware/errorHandler')
 const { createFoodEstimator } = require('../services/claudeFoodEstimator')
 
 const TEXT_LIMIT = 300
@@ -81,6 +82,7 @@ function createFoodEstimateRouter({
   // eslint-disable-next-line no-unused-vars
   router.use((error, req, res, next) => {
     const status = [400, 413].includes(error.statusCode) ? error.statusCode : 500
+    if (status === 500) logUnhandledError(error, req)
     res.status(status).json({
       message:
         status === 500 ? 'Something went wrong. Please try again.' : 'The request is invalid.',
