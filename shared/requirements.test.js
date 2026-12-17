@@ -138,6 +138,15 @@ test('DRI age bands switch at 19, 31 and 51', () => {
   assert.deepEqual(
     [18, 19].map((age) => at('male', age).zinc),
     [11, 11],
+  ) // Potassium (mg, 2019 AI): female 2,300 at 14-18, 2,600 from 19.
+  assert.deepEqual(
+    [18, 19].map((age) => at('female', age).potassium),
+    [2300, 2600],
+  )
+  // Chromium (mcg AI): male 35 at 14-50.
+  assert.deepEqual(
+    [18, 19].map((age) => at('male', age).chromium),
+    [35, 35],
   )
 })
 
