@@ -1,5 +1,5 @@
 {
-  "name": "mern-web-app-server",
+  "name": "campus-nutrition-planner-server",
   "version": "1.0.0",
   "private": true,
   "description": "Express 5 + Mongoose 9 API for the MERN web app",

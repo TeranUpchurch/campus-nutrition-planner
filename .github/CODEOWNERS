@@ -1,6 +1,5 @@
-# Every change is reviewed by the repository owner (plan task S20). With branch
-# protection's "Require review from Code Owners", nothing reaches dev or
-# main without it.
+# The repository owner reviews and merges every change. Pull requests from
+# anyone else request their review automatically.
 * @TeranUpchurch
 
 # Security-sensitive paths, listed separately so they can get extra reviewers later.
