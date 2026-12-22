@@ -103,8 +103,9 @@ flowchart LR
 - **Security:** scrypt password hashes, httpOnly session cookies, origin checks on every write,
   rate limits, an enforced Content Security Policy, secret scanning, and pinned CI actions.
   To report a problem, see [docs/SECURITY.md](docs/SECURITY.md).
-- **Privacy:** no ads and no trackers. Guests' entries never leave their browser, and students
-  can download their data or delete their account in the app.
+- **Privacy:** no ads and no trackers. Guests' entries are stored only in their browser; making a
+  meal plan sends what it needs to the server, which doesn't keep it. Students can download
+  their data or delete their account in the app.
 - **Respectful data use:** the server names itself in every request, reads each school's
   `robots.txt` daily, and stops reading a school that says no
   ([sources and rules](docs/DATA_SOURCES.md)).
