@@ -152,9 +152,9 @@ export function logFoodReducer(state, action) {
       return {
         ...state,
         ...closeEditor,
-        date: action.today,
         meal,
-        repeating: repeatFoodEntry(action.entry, action.today, meal),
+        // To the day being viewed, like the one-tap log beside it.
+        repeating: repeatFoodEntry(action.entry, state.date, meal),
         message: '',
       }
     }

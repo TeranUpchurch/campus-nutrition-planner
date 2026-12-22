@@ -14,6 +14,7 @@ import { Link } from 'react-router-dom'
 import { ROUTES } from '@/utils/navigation'
 import useProfile from '@/hooks/useProfile'
 import useAuth from '@/hooks/useAuth'
+import { useToast } from '@/hooks/useToast'
 import { PROFILE_EMPTY, SEX_OPTIONS, validateProfile } from '@shared/profile'
 import { invalidProps, toggleListValue } from '@/data/profileForm'
 import { focusFirstInvalid } from '@/utils/formFocus'
@@ -31,6 +32,7 @@ import './Profile.css'
 
 function Profile() {
   const { user } = useAuth()
+  const { showToast } = useToast()
   const { profile: saved, saveProfile, clearProfile, savedAt } = useProfile()
   // `form.weightKg` and `form.heightCm` are ALWAYS canonical kg and cm. The
   // height and weight fields keep their own units and display text, so
@@ -91,12 +93,25 @@ function Profile() {
   }
 
   const handleReset = () => {
+    const before = { form, edited, saved: savedAt ? saved : null }
     setForm({ ...PROFILE_EMPTY })
     setUnitFieldsKey((key) => key + 1)
     setErrors({})
     setEdited(false)
     clearProfile()
-    setStatus('Profile cleared. Today is back to general targets.')
+    setStatus('')
+    // Clear sits beside Save on phones, so one wrong tap must not cost the profile.
+    showToast({
+      message: 'Profile cleared. Today is back to general targets.',
+      actionLabel: 'Undo',
+      onAction: () => {
+        const problem = before.saved ? saveProfile(before.saved) : ''
+        setForm(before.form)
+        setEdited(before.edited || Boolean(problem))
+        setUnitFieldsKey((key) => key + 1)
+        showToast({ message: problem || 'Your profile is back.' })
+      },
+    })
   }
 
   return (

@@ -85,20 +85,17 @@ test('removing offers a restore, and closes the editor only for the removed entr
   assert.equal(logFoodReducer(same, { type: 'undone' }).message, 'Oatmeal restored.')
 })
 
-test('logging a recent food again uses today and keeps the chosen meal', () => {
+test('logging a recent food again keeps the chosen day and meal', () => {
   const state = logFoodReducer(
     { ...start(), date: '2026-12-01' },
-    { type: 'repeat', entry: oatmeal, today: '2026-12-07' },
+    { type: 'repeat', entry: oatmeal },
   )
-  assert.equal(state.date, '2026-12-07')
+  assert.equal(state.date, '2026-12-01')
   assert.equal(state.meal, 'lunch')
-  assert.equal(state.repeating.date, '2026-12-07')
+  assert.equal(state.repeating.date, '2026-12-01')
   assert.equal(state.repeating.meal, 'lunch')
   assert.equal(state.editing, null)
-  const noMeal = logFoodReducer(
-    { ...start(), meal: '' },
-    { type: 'repeat', entry: oatmeal, today: '2026-12-07' },
-  )
+  const noMeal = logFoodReducer({ ...start(), meal: '' }, { type: 'repeat', entry: oatmeal })
   assert.equal(noMeal.meal, 'breakfast')
 })
 

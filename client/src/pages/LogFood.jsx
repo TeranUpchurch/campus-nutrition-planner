@@ -239,7 +239,7 @@ function FoodLogger({ params, setSearchParams }) {
   }
   const cancelEdit = () => dispatch({ type: 'cancel' })
   const startRepeat = (entry) => {
-    dispatch({ type: 'repeat', entry, today: campusToday() })
+    dispatch({ type: 'repeat', entry })
     focusEditor()
     requestAnimationFrame(() => document.getElementById('food-servings')?.focus())
   }

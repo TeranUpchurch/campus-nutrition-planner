@@ -10,17 +10,21 @@
   min-height: 46px;
   border-radius: var(--control-radius);
   border-color: var(--border-control);
-  background: var(--surface-subtle);
+  background-color: var(--surface-subtle); /* the shorthand would erase the chevron below */
   padding: 10px 13px;
   font-size: 0.8125rem;
   color: var(--text-heading);
 }
 /* One chevron for every form select (AGENT_NOTES issue 23): native arrows sat at
    different distances from the edge on each page. Drawn with gradients in
-   currentColor, so it follows the theme and needs no image. */
-.app__workspace :is(.profile__field, .schedule__field, .log-food__field, .planner__timing) select {
+   currentColor, so it follows the theme and needs no image. `:not([multiple])` makes
+   the rule as strong as the padding above, so long options stop before the arrow. */
+.app__workspace
+  :is(.profile__field, .schedule__field, .log-food__field, .planner__timing)
+  select:not([multiple]) {
   appearance: none;
   padding-right: 38px;
+  text-overflow: ellipsis;
   background-image:
     linear-gradient(45deg, transparent 50%, currentColor 50%),
     linear-gradient(135deg, currentColor 50%, transparent 50%);
@@ -34,7 +38,7 @@
   /* Background images are dropped in forced colors; bring the native arrow back. */
   .app__workspace
     :is(.profile__field, .schedule__field, .log-food__field, .planner__timing)
-    select {
+    select:not([multiple]) {
     appearance: auto;
     background-image: none;
     padding-right: 13px;

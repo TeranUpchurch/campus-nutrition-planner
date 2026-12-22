@@ -246,6 +246,25 @@ test.describe('Profile', () => {
     await page.getByRole('button', { name: 'Clear' }).click()
     await expect(page.getByLabel('Height (cm)')).toHaveValue('')
     await expect(page.getByLabel('Weight (kg)')).toHaveValue('')
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem('cnp.profile.v1')))
+    expect(await stored()).toBeNull()
+
+    // One tap beside Save must not cost the profile.
+    await page.getByRole('button', { name: 'Undo' }).click()
+    await expect(page.getByLabel('Weight (kg)')).toHaveValue('69.9')
+    expect(await stored()).toEqual(saved)
+  })
+
+  test('every dropdown shows an arrow, and long options stop before it', async ({ page }) => {
+    for (const path of ['/profile', '/schedule']) {
+      await page.goto(path)
+      const selects = page.getByRole('main').getByRole('combobox')
+      await expect(selects.first()).toBeVisible()
+      for (const select of await selects.all()) {
+        await expect(select).toHaveCSS('background-image', /linear-gradient/)
+        await expect(select).toHaveCSS('padding-right', '38px')
+      }
+    }
   })
 })
 
