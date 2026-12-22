@@ -3,10 +3,7 @@ import { DINING_SCHOOLS } from '@/data/dining'
 import { ROUTES } from '@/utils/navigation'
 import './InfoPage.css'
 
-/**
- * About and credits (owner-approved scope: About, Help and
- * Attributions; Privacy and Terms wait for legal review). DRAFT for review.
- */
+/** About and credits: what the app is, and whose data, font and design it uses. */
 export default function About() {
   return (
     <main className="info-page">
@@ -19,8 +16,8 @@ export default function About() {
         </p>
         <p>
           Supported dining halls: {DINING_SCHOOLS.map((school) => school.name).join(', ')}. This is
-          an independent student project, not affiliated with or endorsed by these schools or their
-          dining services.
+          an independent, non-commercial student project, not affiliated with or endorsed by these
+          schools or their dining services.
         </p>
         <p>
           See <Link to={ROUTES.HELP}>Help</Link> for how targets are calculated and where the
@@ -47,7 +44,7 @@ export default function About() {
           </li>
           <li>
             Visual design adapted from Paperpillar's Property Management Dashboard UI Kit (Figma
-            Community).
+            Community), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
           </li>
           <li>Nutrient targets: US Dietary Reference Intakes (National Academies, NIH ODS).</li>
         </ul>

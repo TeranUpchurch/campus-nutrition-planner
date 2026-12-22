@@ -15,7 +15,7 @@ Every PR must leave these working. Rules and checks are in `CLAUDE.md`.
 | Sign up / sign in / sign out, 7-day cookie, scrypt hashes, CSRF header + Origin check, no-store on auth | `server/tests`, `npm run test:auth` | Updating tests in the same PR; never weaken a check to make a test pass |
 | Profile -> nutrient targets (Mifflin-St Jeor + DRI tables) | `shared/requirements.js` tests | Cross-checking known values (example: 20 y male, 175 cm, 70 kg, moderately active = 2,633 kcal) |
 | Food logging (validation of servings/dates, undo, history, totals) | `foodLog.test.js`, `shared/foodLog.js` | Keeping rejects for 0, negative, huge servings (verified) |
-| Campus dining sources for 27 schools, 5-minute cache, stale fallback | `npm run test:dining` + fixtures | Adding/adjusting fixtures per school; never fetch live sites in unit tests |
+| Campus dining sources for 25 schools, 5-minute cache, stale fallback | `npm run test:dining` + fixtures | Adding/adjusting fixtures per school; never fetch live sites in unit tests |
 | Planner: eligibility is conservative (positive labels required for vegan, halal, kosher, allergen-free) | `shared/planner.test.js` | Never relax `planningEligibility.js` rules; add tests when touching |
 | Schedule add/edit/delete, overlap warnings | `schedule.test.js` | - |
 | Theme (light/dark/system) applied before paint | inline script in `client/index.html` | A test that there is no flash |
@@ -25,7 +25,7 @@ Every PR must leave these working. Rules and checks are in `CLAUDE.md`.
 
 ## 4. Task list
 
-No open tasks (2026-12-17). New work starts as a row here.
+No open tasks (2026-12-22). New work starts as a row here.
 
 ## 5. Owner decisions, 2026-12-17 (final pass)
 
@@ -49,7 +49,7 @@ Closed as won't do, with the owner's agreement:
 | Q14 backups and error tracking | Entries also live in each student's browser; Render keeps 7 days of logs. |
 | S19 secret header between Netlify and Render (issue 68) | Defence in depth only; a mistake would break every save. |
 | Q8 Terms page | Help and Privacy carry the health disclaimer; an unreviewed Terms page adds little. |
-| Q9 asking schools for permission (issue 82) | Public menus, robots.txt honoured, "not affiliated" stated; adding a school includes the robots.txt and terms check (CLAUDE.md). |
+| Q9 asking schools for permission (issue 82) | Public menus, robots.txt honoured (the server checks it daily since 2026-12-22), "not affiliated" stated; adding a school includes the robots.txt and terms check (CLAUDE.md). |
 | Q15 feedback button | No inbox to receive it. |
 | S18 `security.txt` | Needs a yearly renewal; GitHub private vulnerability reporting covers it. |
 | S20 pre-push hook, deploy only after CI | Every change reaches `main` through a PR that must pass "CI result". |

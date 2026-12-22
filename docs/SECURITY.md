@@ -1,4 +1,10 @@
-# Security operations
+# Security
+
+## Reporting a vulnerability
+
+Please report it privately: on GitHub, open this repository's **Security** tab and choose **Report a vulnerability**. Do not open a public issue or include anyone's personal data. The live site runs the latest `main`, which is the only supported version.
+
+## Security operations
 
 How to read the server's security logs and what to do in an incident. Background: AGENT_NOTES issues 31-73; plan tasks S1-S23.
 
@@ -58,9 +64,3 @@ Work top to bottom and write down what you did and when.
 - **Secret scan:** the CI job "Secret scan" runs the gitleaks CLI over every commit, with matches redacted from the log. If it fails, treat the key as leaked even though the log hides it: rotate it first (step 2 of the incident checklist), then remove it from the code. Deleting the commit is not enough, because forks and caches keep it. A false positive (for example a fake URL in a test) goes in `.gitleaksignore` by its fingerprint, with a comment.
 - **Pinned actions:** workflow steps use full commit SHAs, so a moved tag cannot change what runs. Dependabot updates them.
 - **Code owners:** `.github/CODEOWNERS` makes the owner the reviewer for everything, and names the security-sensitive paths separately.
-
-## Owner actions still open
-
-- Publish `/.well-known/security.txt` with a contact address of your choice (plan task S18). It needs a real contact, so it was not created automatically.
-- Turn on Dependabot alerts and security updates in the GitHub repository settings (Settings, Code security).
-- Turn on two-factor authentication for GitHub, Render, Netlify, MongoDB Atlas and the Claude Console (plan task S20).

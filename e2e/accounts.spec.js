@@ -438,7 +438,8 @@ test.describe('AI-assisted plans (local stand-in, no AI credits)', () => {
       { id: user.user.id, profile: VALID_PROFILE },
     )
     await page.goto('/meal-plan')
-    await expect(page.locator('.planner__badge')).toHaveText('Claude-assisted')
+    // A plan can take longer than the usual 5 s when the whole suite runs at once.
+    await expect(page.locator('.planner__badge')).toHaveText('Claude-assisted', { timeout: 15_000 })
     // Each meal shows the reason the AI gave, and only foods from the menu.
     await expect(page.getByText('Test stand-in picked this option for breakfast.')).toBeVisible()
     await expect(page.getByText('Test stand-in picked this option for dinner.')).toBeVisible()

@@ -8,6 +8,7 @@ const {
   parseDishDetails,
 } = require('./campusMenuSources')
 const { OPEN_SOURCES } = require('./openMenuSources')
+const { createRobotsCheck } = require('./robots')
 const ApiError = require('../utils/ApiError')
 
 const CACHE_TTL_MS = 5 * 60 * 1000
@@ -82,12 +83,17 @@ function createDiningService({
   log = (message) => console.warn(message),
   menuCacheSize = MENU_CACHE_SIZE,
   hostSpacing = HOST_SPACING_MS,
+  // On for the real service (below); tests that count requests leave it off.
+  checkRobots = false,
   sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 } = {}) {
   const cache = new Map()
   const pending = new Map()
   const documents = new Map()
   const nextSlot = new Map()
+  const mayRead = checkRobots
+    ? createRobotsCheck({ fetchImpl, now, userAgent: USER_AGENT })
+    : async () => true
 
   async function waitForHost(url) {
     const { host } = new URL(url)
@@ -101,6 +107,8 @@ function createDiningService({
   }
 
   async function fetchDocument(url, type = 'text/html') {
+    if (!(await mayRead(url)))
+      throw Object.assign(new Error('robots.txt disallows this page'), { disallowed: true })
     await waitForHost(url)
     const response = await fetchImpl(url, {
       signal: AbortSignal.timeout(10000),
@@ -219,6 +227,13 @@ function createDiningService({
           `Dining source failed: school=${school.id} date=${date}` +
             ` stale=${Boolean(cached)} reason=${String(error?.message).slice(0, 200)}`,
         )
+        if (error?.disallowed) {
+          cache.delete(key)
+          throw new ApiError(
+            502,
+            `${school.name} asks apps not to read its menu. View the dining website, or log your food another way.`,
+          )
+        }
         if (cached) {
           cached.retryAfter = now().getTime() + RETRY_DELAY_MS
           return { ...cached.data, stale: true }
@@ -272,5 +287,5 @@ function createDiningService({
   return { getDiningMenu, getDiningFood }
 }
 
-const diningService = createDiningService()
+const diningService = createDiningService({ checkRobots: true })
 module.exports = { ...diningService, createDiningService, campusDate, isValidDate, USER_AGENT }
