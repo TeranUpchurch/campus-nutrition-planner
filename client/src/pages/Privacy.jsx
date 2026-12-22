@@ -5,11 +5,11 @@ import './InfoPage.css'
 
 // The date this text took effect. Change it whenever the policy changes, and
 // note the change in the app (see "Changes" below). Sources for each statement
-// are in docs/PRIVACY_DRAFT.md.
+// are in docs/PRIVACY_NOTES.md.
 const PRIVACY_EFFECTIVE = 'December 17, 2026'
 
 /**
- * Privacy, from the owner-approved docs/PRIVACY_DRAFT.md.
+ * Privacy, from the owner-approved docs/PRIVACY_NOTES.md.
  * The sync section appears only while the server has sync switched on.
  */
 export default function Privacy() {

@@ -22,15 +22,23 @@ Profiles, schedules, food logs and plans are stored **in each student's browser*
 | `dev`                       | Unused since 2026-12-13; kept in case a staging branch is needed again.        |
 | `main`                      | **Production** and GitHub's default branch. Netlify and Render deploy from it. |
 
-### Settings to confirm in the dashboards
+### Settings outside the repository
 
-These live outside the repository, so check them once and record the answers here:
+- Netlify builds `main` and publishes `client/dist`; every pull request gets a preview.
+- Render builds `main` with `npm ci --ignore-scripts` and starts it with `npm start`.
+- GitHub: `main` accepts only pull requests that pass "CI result" (ruleset "Protect main"), with no force pushes or deletion. Dependabot alerts, secret scanning with push protection, and private vulnerability reporting are on.
 
-- [ ] Netlify: production branch `main`; base directory, build command (`npm run build` from the repo root, or `vite build` in `client/`) and publish directory (`client/dist`).
-- [ ] Render: branch `main`; build command `npm ci`; start command `npm start`; health check path `/api/health`.
-- [ ] Render and Netlify: **auto-deploy only after CI passes** (Render: "Auto-Deploy: After CI Checks Pass"; Netlify: lock auto-publishing or require checks). Without this, a commit that fails CI can still go live (issue 69).
-- [ ] Node version: both read `.nvmrc` (24). Render needs `NODE_VERSION` or `.nvmrc` support enabled.
-- [ ] GitHub branch protection for `main`: require pull requests, require the CI checks (including "Secret scan"), require review from Code Owners, and no force pushes. Turn on two-factor authentication for the account.
+### Costs and limits
+
+The project uses only free plans that need no card. When one runs out, the service pauses until the next month; it does not bill. Keep it that way: do not add a payment method or upgrade a plan.
+
+| Service        | Free limit                                                                                                                                                                       | What the app uses                                                                                                                                                           |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Render         | 750 instance-hours a month                                                                                                                                                       | About 744 with one service awake all month. **Do not add a second free service.**                                                                                           |
+| Netlify        | Accounts from before 2025-09-04: 100 GB and 300 build minutes a month. Newer ones: 300 credits, and each production deploy costs 15 (about 20 merges a month); previews are free | A build takes about 10 seconds. December 2026 had over 40 production deploys without a pause, which points to the older plan; the Billing page in Netlify shows which it is |
+| MongoDB Atlas  | 512 MB (M0)                                                                                                                                                                      | Accounts and up to 90 days of synced entries each                                                                                                                           |
+| GitHub Actions | Free for public repositories                                                                                                                                                     | Runs on pull requests only                                                                                                                                                  |
+| Claude API     | None: it is paid                                                                                                                                                                 | Off. The server has no key                                                                                                                                                  |
 
 ## Environment variables (Render)
 
