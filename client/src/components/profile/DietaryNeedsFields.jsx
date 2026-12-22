@@ -39,8 +39,8 @@ export default function DietaryNeedsFields({ form, set, onToggleRestriction }) {
         ))}
       </div>
       <p className="profile__hint">
-        Restrictions are saved for future dining-hall filtering and never block your goals. Menu
-        labels can be incomplete, so with a food allergy always check with dining staff.
+        Dining picks and meal plans suggest only foods labeled to fit these. Menu labels can be
+        incomplete, so with a food allergy always check with dining staff.
       </p>
     </fieldset>
   )

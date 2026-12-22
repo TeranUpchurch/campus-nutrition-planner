@@ -88,7 +88,7 @@ export default function GoalPreview({ form }) {
         with a history of disordered eating, check with a doctor or registered dietitian first.
       </p>
       <p className="profile__preview-note">
-        Full breakdown (all 33 nutrients) updates on the Dashboard after you save.{' '}
+        Full breakdown (all 33 nutrients) updates on Today after you save.{' '}
         <Link to={ROUTES.HELP}>How these are worked out</Link>
       </p>
     </section>

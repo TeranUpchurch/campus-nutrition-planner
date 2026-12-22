@@ -18,8 +18,15 @@ export default function CaloriesChart({ days, target, summary }) {
   const percent = (value) => `${Math.min(100, (value / top) * 100)}%`
   const labelEvery = days.length > 7 ? 7 : 1
   const shown = active === null ? null : days[active]
+  const hasTarget = Number.isFinite(target) && target > 0
   return (
     <figure className="calories-chart">
+      {hasTarget && (
+        <p className="calories-chart__key">
+          <span aria-hidden="true" />
+          {`Target ${formatNumber(target)} kcal`}
+        </p>
+      )}
       <div
         className="calories-chart__plot"
         role="img"
@@ -33,14 +40,12 @@ export default function CaloriesChart({ days, target, summary }) {
             </span>
           ))}
         </div>
-        {Number.isFinite(target) && target > 0 && (
+        {hasTarget && (
           <div
             className="calories-chart__target"
             style={{ bottom: percent(target) }}
             aria-hidden="true"
-          >
-            <span>{`Target ${formatNumber(target)}`}</span>
-          </div>
+          />
         )}
         <ol className="calories-chart__bars" aria-hidden="true">
           {days.map((day, index) => (
@@ -78,7 +83,14 @@ export default function CaloriesChart({ days, target, summary }) {
       </div>
       <ol className="calories-chart__axis" aria-hidden="true">
         {days.map((day, index) => (
-          <li key={day.date}>
+          <li
+            key={day.date}
+            className={
+              labelEvery > 1 && (days.length - 1 - index) % (labelEvery * 2) !== 0
+                ? 'is-minor'
+                : undefined
+            }
+          >
             {(days.length - 1 - index) % labelEvery === 0
               ? labelEvery === 1
                 ? weekdayInitial(day.date)

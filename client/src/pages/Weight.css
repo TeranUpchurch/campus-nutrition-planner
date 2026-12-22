@@ -178,8 +178,8 @@
   color: var(--muted);
 }
 .weight__note a {
-  display: inline-block;
-  padding-block: 13px;
+  /* Inline padding is a taller tap target without pushing the lines apart. */
+  padding-block: 14px;
   color: var(--accent);
 }
 .weight__sr-only {

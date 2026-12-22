@@ -43,7 +43,7 @@ export default class ErrorBoundary extends Component {
         <h2 id="error-boundary-title">Something went wrong on this screen</h2>
         <p>
           Your saved profile, schedule and food log are kept in this browser and were not changed.
-          Try again, or go back to the dashboard.
+          Try again, or go back to Today.
         </p>
         <div className="error-boundary__actions">
           <button
@@ -55,7 +55,7 @@ export default class ErrorBoundary extends Component {
           </button>
           {fullPage ? (
             <a className="error-boundary__secondary" href={ROUTES.DASHBOARD}>
-              Go to dashboard
+              Go to Today
             </a>
           ) : (
             <button

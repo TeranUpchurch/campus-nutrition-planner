@@ -356,7 +356,9 @@
 }
 .profile__account-sync .profile__reset,
 .profile__account-password > .profile__reset,
-.profile__account-delete > .profile__reset {
+.profile__account-everywhere > .profile__reset,
+.profile__account-delete > .profile__reset,
+.profile__account-form > .profile__reset {
   justify-self: start;
 }
 .profile__account-form .password-meter {

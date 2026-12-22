@@ -480,6 +480,10 @@
   border-radius: var(--radius);
   background: var(--accent-tint);
 }
+/* The filters end where the menu's own spacing starts; the picks are a box. */
+.dining__filters + .dining-picks {
+  margin-top: var(--space-3);
+}
 .dining-picks h5 {
   margin: 0;
   color: var(--accent-strong);

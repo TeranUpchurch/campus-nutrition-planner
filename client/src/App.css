@@ -387,6 +387,7 @@
   color: var(--text);
   font: inherit;
   font-size: 0.8125rem;
+  text-decoration: none; /* the header's own buttons, around this dialog, are links */
   cursor: pointer;
 }
 .sign-out-dialog__actions .sign-out-dialog__primary {
