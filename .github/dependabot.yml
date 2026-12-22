@@ -10,6 +10,12 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 5
+    # CI runs Firefox and WebKit in a pinned Playwright image whose version must match
+    # this package, and Dependabot cannot update the two together: every such PR failed.
+    # Update both by hand when needed; security updates are not affected.
+    ignore:
+      - dependency-name: '@playwright/test'
+        update-types: ['version-update:semver-patch', 'version-update:semver-minor']
     groups:
       production:
         dependency-type: production
