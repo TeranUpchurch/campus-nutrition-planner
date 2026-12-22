@@ -207,3 +207,24 @@ test('the app’s name shows in the phone header, whole and clear of the buttons
   await expect(page.locator('.account-control__name')).toBeAttached()
   await check()
 })
+
+test('the phone tab bar can blur the page behind it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/profile')
+  const nav = page.locator('.navbar__nav')
+  await expect(nav).toBeVisible()
+  // Any of these on a parent cuts the blur off from the page (filter-effects-2,
+  // "backdrop root"), and the text behind clashes with the tab labels.
+  const cutOff = await nav.evaluate((el) => {
+    const found = []
+    // <html> always has the browser's own name, "root"; it is the page itself.
+    for (let p = el.parentElement; p && p !== document.documentElement; p = p.parentElement) {
+      const s = getComputedStyle(p)
+      if ((s.viewTransitionName ?? 'none') !== 'none') found.push('view-transition-name')
+      if (s.filter !== 'none' || s.opacity !== '1' || s.backdropFilter !== 'none')
+        found.push(`${p.className}: filter or opacity`)
+    }
+    return found
+  })
+  expect(cutOff).toEqual([])
+})

@@ -348,6 +348,16 @@ h1[tabindex='-1']:focus {
 .navbar {
   view-transition-name: navbar;
 }
+/* On phones the name goes on the glass itself: an element with a transition name
+   hides the page from any backdrop blur inside it, so text showed through sharp. */
+@media (max-width: 700px) {
+  .navbar {
+    view-transition-name: none;
+  }
+  .navbar__nav {
+    view-transition-name: navbar;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
