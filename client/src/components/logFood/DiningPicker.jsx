@@ -7,6 +7,7 @@ import {
   filterDiningMeals,
   formatDiningDate,
 } from '@/data/dining'
+import { closedPeriod } from '@shared/closedPeriod'
 import { foodFromDining, formatCalories, validLogDate } from '@shared/foodLog'
 import { useDiningMenu } from '@/hooks/useDiningMenu'
 import { ROUTES } from '@/utils/navigation'
@@ -68,6 +69,7 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
       sum + group.stations.reduce((total, station) => total + station.items.length, 0),
     0,
   )
+  const closed = menu && !menu.meals.length ? closedPeriod(menu) : null
   const clearSelection = () => {
     setSelection(null)
     setRequestedDismissed(true)
@@ -210,8 +212,18 @@ function DiningPicker({ params, date, meal, errors, setErrors, onSave, focusEdit
       )}
       {menu && !count && (
         <div className="log-food__empty">
-          <h3>{menu.meals.length ? 'No matching foods' : 'No menu published'}</h3>
-          <p>Try another search, meal period, or menu date. You can always add a food manually.</p>
+          <h3>
+            {menu.meals.length
+              ? 'No matching foods'
+              : closed
+                ? `Closed ${closed}`
+                : 'No menu published'}
+          </h3>
+          <p>
+            {menu.meals.length
+              ? 'Try another search, meal period, or menu date. You can always add a food manually.'
+              : 'Try another menu date, or log it from Common foods or Manual entry above.'}
+          </p>
         </div>
       )}
       {menu && (

@@ -86,7 +86,12 @@ export default function WeightChart({ points, unit, summary }) {
       </div>
       <ol className="weight-chart__axis" aria-hidden="true">
         {points.map((point, index) => (
-          <li key={point.date}>
+          <li
+            key={point.date}
+            className={
+              (points.length - 1 - index) % (labelEvery * 2) === 0 ? undefined : 'is-minor'
+            }
+          >
             {(points.length - 1 - index) % labelEvery === 0
               ? `${Number(point.date.slice(5, 7))}/${Number(point.date.slice(8))}`
               : ''}

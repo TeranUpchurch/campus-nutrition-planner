@@ -249,3 +249,20 @@
     font-size: 1.375rem;
   }
 }
+/* The narrowest phones: the ring gives its room to the number beside it. */
+@media (max-width: 350px) {
+  .nutrition-summary__ring {
+    width: 88px;
+    height: 88px;
+  }
+  .nutrition-summary--remaining .nutrition-summary__ring {
+    width: 112px;
+    height: 112px;
+  }
+  .nutrition-summary__hero {
+    gap: var(--space-3);
+  }
+  .nutrition-summary__hero-value {
+    font-size: 1.75rem;
+  }
+}

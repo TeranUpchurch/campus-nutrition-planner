@@ -22,6 +22,23 @@ export function planMinute(date, today, now, timezone) {
   return campusMinute(now, timezone)
 }
 
+/**
+ * Why a plan has no meals because there was no menu to plan from, or null when a menu
+ * was published. Plans saved before 2026-12-21 do not say, so they read as null.
+ */
+export function noMenuReason(plan) {
+  if (plan.menu?.published !== false) return null
+  return plan.menu.closed
+    ? {
+        title: `The dining hall is closed ${plan.menu.closed}.`,
+        detail: 'Listed in its own hours.',
+      }
+    : {
+        title: 'No menu is published for this date.',
+        detail: 'The hall may be closed, for example during a break.',
+      }
+}
+
 /** The small label above a planned meal's name. */
 export function mealStatusLabel({ logged, expired, timingConflict }) {
   if (logged) return 'Food logged'

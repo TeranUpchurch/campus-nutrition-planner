@@ -68,6 +68,13 @@
   .dashboard__aside {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  /* The week is the tall card: water and the notes stack beside it. */
+  .dashboard__aside > .week-glance {
+    grid-row: span 2;
+  }
+  .dashboard__aside > .water {
+    align-content: start;
+  }
   .dashboard__aside > .dashboard__shortcuts {
     grid-column: 1 / -1;
   }
@@ -191,7 +198,6 @@
   color: var(--muted);
 }
 .dashboard__intake-note {
-  flex: 1 1 16rem;
   font-size: 0.75rem;
   color: var(--muted);
   /* A little air below the card it explains, instead of touching its edge. */

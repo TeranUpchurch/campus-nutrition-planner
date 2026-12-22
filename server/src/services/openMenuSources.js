@@ -665,7 +665,9 @@ const BU_SKIP_DIETS = new Set(['cool-food'])
  */
 function parseBu(html, school, date, url, today) {
   const $ = load(html)
-  if (!$('.menu-meal-period, .js-menu-bydate, .menu-nodata').length)
+  // Between terms the page has only "Menu not available." where the menu goes.
+  const noMenu = /not available/i.test($('.menu-warning').text())
+  if (!noMenu && !$('.menu-meal-period, .js-menu-bydate, .menu-nodata').length)
     throw new Error('Boston University menu format changed')
   const meals = $('li.menu-meal-period[id]')
     .filter((_, element) => $(element).attr('id').startsWith(`${date}-`))

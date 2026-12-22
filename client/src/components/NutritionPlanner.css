@@ -68,6 +68,7 @@
   border-color: var(--border);
   color: var(--text);
   background: var(--surface);
+  text-decoration: none; /* also worn by links */
 }
 .planner__secondary:hover:not(:disabled) {
   background: var(--surface-inset);
@@ -563,7 +564,7 @@
   justify-content: space-between;
   gap: 12px 16px;
   padding: 16px 18px;
-  margin: 0 0 16px;
+  margin: 16px 0;
   border: 1px solid var(--border);
   border-radius: 14px;
   background: var(--surface-subtle);
@@ -661,6 +662,9 @@
 }
 .planner--schedule .planner__weekly-toolbar {
   position: relative;
+  /* Its "Settings and notes" menu opens over the calendar (whose sticky header is
+     3), including while the menu fades in, when it is a layer of its own. */
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -675,7 +679,6 @@
 }
 .week-schedule__options-content {
   position: absolute;
-  z-index: 4;
   inset-inline: 0;
   top: 100%;
   max-height: min(42vh, 320px); /* fallback: browsers without dynamic viewport units */

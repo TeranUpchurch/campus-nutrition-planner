@@ -348,6 +348,16 @@ h1[tabindex='-1']:focus {
 .navbar {
   view-transition-name: navbar;
 }
+/* On phones the name goes on the glass itself: an element with a transition name
+   hides the page from any backdrop blur inside it, so text showed through sharp. */
+@media (max-width: 700px) {
+  .navbar {
+    view-transition-name: none;
+  }
+  .navbar__nav {
+    view-transition-name: navbar;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
   ::view-transition-old(*),
@@ -449,10 +459,13 @@ button,
 
 /* Design refresh: a page's blocks settle in one after another when it opens,
    like Apple's product pages. Opacity and translate only (no layout work), at
-   most eight blocks, and none of it under prefers-reduced-motion. */
+   most eight blocks, and none of it under prefers-reduced-motion. `backwards`,
+   never `both`: an animation that holds its last frame keeps its block in a layer
+   of its own for good, and a list opened inside it (Dining's schools) then opens
+   behind the next block. */
 @media (prefers-reduced-motion: no-preference) {
   #main-content > * > :nth-child(-n + 8) {
-    animation: page-rise 480ms var(--ease-out) both;
+    animation: page-rise 480ms var(--ease-out) backwards;
   }
   #main-content > * > :nth-child(2) {
     animation-delay: 40ms;
@@ -470,7 +483,7 @@ button,
     animation-delay: 200ms;
   }
   .app__heading {
-    animation: page-rise 420ms var(--ease-out) both;
+    animation: page-rise 420ms var(--ease-out) backwards;
   }
 }
 @keyframes page-rise {

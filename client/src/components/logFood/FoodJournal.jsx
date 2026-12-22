@@ -139,9 +139,7 @@ export default function FoodJournal({
             <AppIcon name="apple" size={27} />
           </span>
           <h3>Your day starts here</h3>
-          <p>
-            Foods you add will appear under each meal, and your dashboard will update automatically.
-          </p>
+          <p>Foods you add appear under each meal here and on Today.</p>
         </div>
       )}
       {MEALS.map((group) => {

@@ -385,6 +385,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
+  align-items: end; /* a label on two lines must not push its box below the others */
 }
 .log-food__quick-fields input {
   background: var(--surface);

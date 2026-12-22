@@ -3,6 +3,7 @@ import { foodFromDining, summarizeFoodLog, validateFoodEntry } from './foodLog.j
 import { getNutrientGoals } from './nutrients.js'
 import { personalizedGoals } from './requirements.js'
 import { normalizePlanningContext, planningContextKey, PORTIONS } from './planningContext.js'
+import { closedPeriod } from './closedPeriod.js'
 import {
   campusMinute,
   eligibleFood,
@@ -329,7 +330,11 @@ export function preparePlan(raw, menu, { now = new Date() } = {}) {
     warnings.push(
       'Some kept meals are logged, past service, or no longer available and were omitted.',
     )
-  if (!meals.length)
+  const published = menu.meals.some((period) =>
+    period.stations.some((station) => station.items.length > 0),
+  )
+  // Without a menu the plan's own message says why (`published`, `closed` below).
+  if (!meals.length && published)
     warnings.push(
       'No remaining meals can be planned from the selected date’s published menu and your schedule. You can browse dining or log food manually.',
     )
@@ -358,6 +363,9 @@ export function preparePlan(raw, menu, { now = new Date() } = {}) {
       stale: menu.stale,
       signature: menuSignature(menu),
       timezone: menu.timezone,
+      // Optional: plans saved before 2026-12-21 have neither.
+      published,
+      closed: published ? null : closedPeriod(menu),
     },
   }
 }

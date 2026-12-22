@@ -10,7 +10,7 @@ comments and `AGENT_PLAN.md`. Search for what you need; see `CLAUDE.md` for the 
 
 Issue headings below keep the label they were found with. This table is the current status: an issue is **Fixed** when every plan task that lists it is done (✓ in AGENT_PLAN), **Partly fixed** when some are, and **Open** when none are. "Needs owner" means the remaining task waits for an owner decision (copy, policy, a service or a setting). Regenerate it when plan rows change.
 
-As of 2026-12-17 every issue is fixed, closed with the owner, accepted, or a reference note; nothing is open. Closed items and future possibilities are in AGENT_PLAN.
+As of 2026-12-21 every issue is fixed, closed with the owner, accepted, or a reference note; nothing is open. Closed items and future possibilities are in AGENT_PLAN.
 
 | Issue | Title | Status | Plan tasks |
 | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ As of 2026-12-17 every issue is fixed, closed with the owner, accepted, or a ref
 | 36 | API caching headers | Fixed (every API router sets Cache-Control) | - |
 | 37 | AI planner safety and abuse controls | Fixed (S9 notice; no name, email, age or weight sent; output validated); limits reset on restart, accepted | S9 (open) |
 | 38 | Allergen and diet handling is conservative, but needs clear disclaimers | Fixed (dining sidebar note, plus notes at the label filter and profile restrictions, 2026-12-09) | - |
-| 39 | Third-party and supply-chain exposure | Fixed: Dependabot, `npm audit` in CI, SHA-pinned Actions, identified user agent. Three moderate css-what alerts (via cheerio) wait for an upstream update; only fixed selectors are parsed | C2, S10, S2, S20 (part) |
+| 39 | Third-party and supply-chain exposure | Fixed: Dependabot, `npm audit` in CI, SHA-pinned Actions, identified user agent. The css-what and parse5 alerts (via cheerio) are closed by overrides in `package.json` | C2, S10, S2, S20 (part) |
 | 40 | Every signed-out page load logs a red 401 console error | Fixed | S5 |
 | 41 | Every route has the same browser tab title; no focus/announcement on navigation | Fixed | U4 |
 | 42 | Touch targets below recommended size | Fixed | U5 |
@@ -117,6 +117,7 @@ As of 2026-12-17 every issue is fixed, closed with the owner, accepted, or a ref
 | 101 | Full QA sweep of every control (2026-12-14): school list under the tab bar, double tap logged twice, focus hidden under bars, date and time fields without a focus ring, schedule menu ignored Escape | Fixed; `e2e/layering.spec.js` keeps it so | - |
 | 102 | Signing out within 3 s of a save, with "Also remove my entries" ticked, deleted the entry before it reached the account; a sync running at sign-out was refused (the 401 behind the flaky account tests) | Fixed; three tests in `e2e/syncApp.spec.js` | - |
 | 103 | Final review (2026-12-17): failed profile saves reported as saved; other tabs' saves overwritten; barcode camera left on; Pacific default meal for guests elsewhere; undo toasts claiming success; AI choices shown with AI off; guest plan wording on Privacy; heading order; server error logging, retries and sync races; custom target limits; DRI values; one "CI result" check | Fixed; PRs of 2026-12-17 | - |
+| 104 | Full audit with animations on (2026-12-21): the school list opened under the next card (an entrance animation that never let go of its layer; the tests run with reduced motion, so they missed it); the phone tab bar's blur was cut off by a view-transition name; closed halls looked like missing menus; Boston University failed between terms; dropdown arrows missing on Profile and Schedule; Clear had no undo; parse5 could crash on broken characters | Fixed; `e2e/layering.spec.js` now also runs with motion on | - |
 
 ## Issues, most important first
 

@@ -549,6 +549,9 @@ test('Boston University: the day asked for, stations grouped, labels and full nu
   assert.equal(row(eggs, 'proteinContent').value, '12')
   // A page for another day is not this day's menu.
   assert.deepEqual(parseBu(buPage('2026-12-12'), school, today, url, today).meals, [])
+  // Between terms the page says so instead: an empty day, not an error.
+  const closed = '<ol><li><aside class="menu-warning">Menu not available.</aside></li></ol>'
+  assert.deepEqual(parseBu(closed, school, today, url, today).meals, [])
   assert.throws(() => parseBu('<html></html>', school, today, url, today), /format changed/)
 })
 

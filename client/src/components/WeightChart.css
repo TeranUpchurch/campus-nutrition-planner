@@ -96,14 +96,23 @@
   padding-top: 6px;
   font-size: var(--text-xs);
   color: var(--muted);
-  text-align: center;
   white-space: nowrap;
+}
+/* A date is wider than its day's column. Flex centres it over the column anyway;
+   text-align would start it at the column's left edge and run into the next date. */
+.weight-chart__axis li {
+  display: flex;
+  justify-content: center;
 }
 /* The newest date sits at the right edge; ending it there keeps it inside the card. */
 .weight-chart__axis li:last-child {
-  /* text-align cannot move text wider than its column; flex end overflows leftwards. */
-  display: flex;
   justify-content: flex-end;
+}
+/* Phones have room for every other date. */
+@media (max-width: 600px) {
+  .weight-chart__axis .is-minor {
+    visibility: hidden;
+  }
 }
 .weight-chart__tooltip {
   position: absolute;
