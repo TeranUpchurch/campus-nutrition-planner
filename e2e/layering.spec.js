@@ -44,6 +44,44 @@ test('the school list opens on top, on screen, and scrolls to the chosen school'
   await expect(list).toBeHidden()
 })
 
+// Every other test runs with reduced motion (playwright.config.js), which switches
+// the entrance animations off. An animation that keeps holding its last frame also
+// keeps its block in a layer of its own, and a list opened inside that block then
+// opens behind the next one, for everyone who has motion on.
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1280, height: 800 },
+])
+  test(`with motion on, lists and menus open on top at ${viewport.width} px`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.addInitScript((profile) => {
+      localStorage.setItem('cnp.school.v1', 'pacific')
+      localStorage.setItem('cnp.profile.v1', JSON.stringify(profile))
+    }, VALID_PROFILE)
+    const settled = () =>
+      page.waitForFunction(() =>
+        document.getAnimations().every((animation) => animation.playState === 'finished'),
+      )
+
+    await page.goto('/dining')
+    await page.getByRole('button', { name: 'Change school' }).click()
+    await page.getByRole('combobox', { name: 'Your school' }).click()
+    const list = page.getByRole('listbox', { name: 'Schools' })
+    await expect(list).toBeVisible()
+    await settled()
+    expect(await coveredBy(list)).toEqual([])
+
+    await page.goto('/meal-plan')
+    await page.getByRole('button', { name: 'Next 7 days' }).click()
+    await page.getByRole('button', { name: 'Schedule', exact: true }).click()
+    await page.getByText('Settings and notes').click()
+    const menu = page.locator('.week-schedule__options-content')
+    await expect(menu).toBeVisible()
+    await settled()
+    expect(await coveredBy(menu)).toEqual([])
+  })
+
 test('the focused control is never hidden under the tab bar or the Save bar', async ({ page }) => {
   // It tabs through five pages: about 25 s alone, longer next to other workers.
   test.setTimeout(90_000)

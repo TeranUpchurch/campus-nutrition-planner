@@ -661,6 +661,9 @@
 }
 .planner--schedule .planner__weekly-toolbar {
   position: relative;
+  /* Its "Settings and notes" menu opens over the calendar (whose sticky header is
+     3), including while the menu fades in, when it is a layer of its own. */
+  z-index: 4;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -675,7 +678,6 @@
 }
 .week-schedule__options-content {
   position: absolute;
-  z-index: 4;
   inset-inline: 0;
   top: 100%;
   max-height: min(42vh, 320px); /* fallback: browsers without dynamic viewport units */
