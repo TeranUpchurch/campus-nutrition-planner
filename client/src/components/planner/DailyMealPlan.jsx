@@ -6,7 +6,7 @@ import PlannerSettings from '@/components/PlannerSettings'
 import SkeletonCards from '@/components/SkeletonCards'
 import { useSlowFlag } from '@/hooks/useSlowFlag'
 import { projectedNutrition } from '@/data/planning'
-import { planMinute, planSourceUrl } from '@/data/plannerView'
+import { noMenuReason, planMinute, planSourceUrl } from '@/data/plannerView'
 import { formatDiningDate } from '@/data/dining'
 import { ROUTES } from '@/utils/navigation'
 import { upcomingDates } from '../../../../shared/planningWeek.js'
@@ -24,6 +24,7 @@ export default function DailyMealPlan({ date, today, planner, onOpenDay }) {
   const minute = planMinute(date, today, now, planner.plan?.menu.timezone || planner.timezone)
   const projection = planner.plan ? projectedNutrition(planner.plan, planner.entries, minute) : null
   const slow = useSlowFlag(planner.busy, 8000)
+  const noMenu = planner.plan ? noMenuReason(planner.plan) : null
   return (
     <section className="planner" aria-labelledby="planner-heading" aria-busy={planner.busyForDay}>
       <div className="planner__heading">
@@ -130,8 +131,21 @@ export default function DailyMealPlan({ date, today, planner, onOpenDay }) {
               dining staff.
             </p>
           )}
-          {projection && <ProjectedDay projection={projection} goals={planner.plan.goals} />}
-          {date === today && !planner.plan.meals.length && !planner.busy && (
+          {/* Nothing to add to what is logged, and Today already shows that. */}
+          {projection && !noMenu && (
+            <ProjectedDay projection={projection} goals={planner.plan.goals} />
+          )}
+          {noMenu && !planner.busyForDay && (
+            <div className="planner__next-day">
+              <p>
+                <strong>{noMenu.title}</strong> {noMenu.detail} You can still log what you eat.
+              </p>
+              <Link className="planner__secondary" to={`${ROUTES.LOG}?source=common`}>
+                Log food
+              </Link>
+            </div>
+          )}
+          {date === today && !noMenu && !planner.plan.meals.length && !planner.busy && (
             // Late in the day nothing may be left to plan (AGENT_NOTES 51): offer tomorrow.
             <div className="planner__next-day">
               <p>

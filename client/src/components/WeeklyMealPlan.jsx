@@ -3,6 +3,7 @@ import { campusMinute, mealIsLogged, optionTotals } from '@/data/planning'
 import { formatCalories } from '@shared/foodLog'
 import { formatDiningDate } from '@/data/dining'
 import { mealTimeLabel } from '@/data/mealTimes'
+import { noMenuReason } from '@/data/plannerView'
 import { upcomingDates, weekDates } from '../../../shared/planningWeek.js'
 import PlanSetup from './planner/PlanSetup'
 import PlannerSettings from './PlannerSettings'
@@ -93,6 +94,7 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
     const plan = saved?.plan
     const error = planner.dayErrors[date]
     const totals = plan ? optionTotals(plan.meals.flatMap((meal) => meal.foods)) : null
+    const noMenu = plan ? noMenuReason(plan) : null
     if (view === 'schedule' && !error && !saved?.warning && !plan?.warnings.length) return null
     return (
       <article className="planner-week__day" key={date}>
@@ -124,15 +126,19 @@ export default function WeeklyMealPlan({ today, planner, onOpenDay }) {
         )}
         {plan && view === 'meals' && (
           <>
-            <p className="planner__hint">
-              {plan.mode === 'claude' ? 'Claude-assisted' : 'Menu-based'} ·{' '}
-              {totals.knownCounts.calories
-                ? formatCalories(totals.totals.calories) + ' known kcal planned'
-                : 'Calories not published'}
-              {date >= today && planner.needsReviewFor(plan) ? ' · Update needed' : ''}
-            </p>
+            {!noMenu && (
+              <p className="planner__hint">
+                {plan.mode === 'claude' ? 'Claude-assisted' : 'Menu-based'} ·{' '}
+                {totals.knownCounts.calories
+                  ? formatCalories(totals.totals.calories) + ' known kcal planned'
+                  : 'Calories not published'}
+                {date >= today && planner.needsReviewFor(plan) ? ' · Update needed' : ''}
+              </p>
+            )}
             {!plan.meals.length && (
-              <p className="planner__notice">No meals to show for this date.</p>
+              <p className="planner__notice">
+                {noMenu ? noMenu.title : 'No meals to show for this date.'}
+              </p>
             )}
             {plan.meals.map((meal) => (
               <div className="planner-week__meal" key={meal.id}>

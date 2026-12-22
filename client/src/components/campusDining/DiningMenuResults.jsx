@@ -1,5 +1,8 @@
 import { memo, useState } from 'react'
+import { Link } from 'react-router-dom'
 import DiningFoodCard from '@/components/DiningFoodCard'
+import { ROUTES } from '@/utils/navigation'
+import { closedPeriod } from '@shared/closedPeriod'
 import { foodLogLink } from '@shared/foodLog'
 import { formatNumber } from '@shared/locale'
 
@@ -20,6 +23,7 @@ function DiningMenuResults({
   onLog,
 }) {
   const published = menu.meals.length > 0
+  const closed = published ? null : closedPeriod(menu)
   return (
     <>
       <p className="dining__result-count" role="status" hidden={!published}>
@@ -30,12 +34,25 @@ function DiningMenuResults({
       </p>
       {meals.length === 0 && (
         <div className="dining__empty">
-          <h5>{published ? 'No matching foods' : 'No menu published for this date'}</h5>
+          <h5>
+            {published
+              ? 'No matching foods'
+              : closed
+                ? `Closed ${closed}`
+                : 'No menu published for this date'}
+          </h5>
           <p>
             {published
               ? 'Try another meal period, dietary label, or search.'
-              : 'Dining hours may still be listed. Check the official site or select another date.'}
+              : closed
+                ? 'Listed in the dining hall’s own hours. You can still log what you eat.'
+                : 'The hall may be closed, for example during a break. Check the official site or another date. You can still log what you eat.'}
           </p>
+          {!published && (
+            <Link className="dining__link-button" to={`${ROUTES.LOG}?source=common`}>
+              Log food
+            </Link>
+          )}
           {published && filtered && (
             <button type="button" className="dining__secondary" onClick={onClearFilters}>
               Clear filters

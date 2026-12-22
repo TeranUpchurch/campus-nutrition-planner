@@ -373,7 +373,15 @@ test('unknown calories, no published menu, stale data, invalid saved plans, and 
   source.meals = []
   const empty = finishPlan(make(context(), source), { id: 'empty', now: morning })
   assert.equal(empty.meals.length, 0)
-  assert.match(empty.warnings.join(' '), /No remaining meals/)
+  // The plan says there is no menu, and since when the hall is closed if it does.
+  assert.deepEqual([empty.menu.published, empty.menu.closed], [false, null])
+  assert.doesNotMatch(empty.warnings.join(' '), /No remaining meals/)
+  source.hours = { daily: [], weekly: [{ name: 'Café Closed', hours: 'Oct 30 - Nov 4' }] }
+  assert.equal(make(context(), source).menu.closed, 'Oct 30 – Nov 4')
+  // A menu with nothing left to eat is a different message.
+  const late = make(context(), menu(), new Date('2026-11-03T07:30:00Z'))
+  assert.deepEqual([late.meals.length, late.menu.published, late.menu.closed], [0, true, null])
+  assert.match(late.warnings.join(' '), /No remaining meals/)
   const stale = menu()
   stale.stale = true
   assert.match(make(context(), stale).warnings.join(' '), /last saved menu/)
