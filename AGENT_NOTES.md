@@ -10,7 +10,7 @@ comments and `AGENT_PLAN.md`. Search for what you need; see `CLAUDE.md` for the 
 
 Issue headings below keep the label they were found with. This table is the current status: an issue is **Fixed** when every plan task that lists it is done (✓ in AGENT_PLAN), **Partly fixed** when some are, and **Open** when none are. "Needs owner" means the remaining task waits for an owner decision (copy, policy, a service or a setting). Regenerate it when plan rows change.
 
-As of 2026-12-21 every issue is fixed, closed with the owner, accepted, or a reference note; nothing is open. Closed items and future possibilities are in AGENT_PLAN.
+As of 2026-12-22 every issue is fixed, closed with the owner, accepted, or a reference note; nothing is open. Closed items and future possibilities are in AGENT_PLAN.
 
 | Issue | Title | Status | Plan tasks |
 | --- | --- | --- | --- |
@@ -118,6 +118,7 @@ As of 2026-12-21 every issue is fixed, closed with the owner, accepted, or a ref
 | 102 | Signing out within 3 s of a save, with "Also remove my entries" ticked, deleted the entry before it reached the account; a sync running at sign-out was refused (the 401 behind the flaky account tests) | Fixed; three tests in `e2e/syncApp.spec.js` | - |
 | 103 | Final review (2026-12-17): failed profile saves reported as saved; other tabs' saves overwritten; barcode camera left on; Pacific default meal for guests elsewhere; undo toasts claiming success; AI choices shown with AI off; guest plan wording on Privacy; heading order; server error logging, retries and sync races; custom target limits; DRI values; one "CI result" check | Fixed; PRs of 2026-12-17 | - |
 | 104 | Full audit with animations on (2026-12-21): the school list opened under the next card (an entrance animation that never let go of its layer; the tests run with reduced motion, so they missed it); the phone tab bar's blur was cut off by a view-transition name; closed halls looked like missing menus; Boston University failed between terms; dropdown arrows missing on Profile and Schedule; Clear had no undo; parse5 could crash on broken characters | Fixed; `e2e/layering.spec.js` now also runs with motion on | - |
+| 105 | Scripps and Vassar changed `robots.txt` to disallow everything after the check of 2026-12-11 | Fixed (2026-12-22): both removed; the server now checks every site's `robots.txt` daily and stops by itself | - |
 
 ## Issues, most important first
 

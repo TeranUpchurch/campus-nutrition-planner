@@ -148,13 +148,6 @@ export const DINING_SCHOOLS = [
     source: { type: 'brown', location: 'SHRP' },
   },
   {
-    id: 'vassar',
-    name: 'Vassar College',
-    aliases: ['vassar'],
-    timezone: 'America/New_York',
-    cafe: { name: 'Gordon Commons', sourceUrl: 'https://vassar.cafebonappetit.com/cafe/gordon/' },
-  },
-  {
     id: 'wesleyan',
     name: 'Wesleyan University',
     aliases: ['wesleyan'],
@@ -193,16 +186,6 @@ export const DINING_SCHOOLS = [
     cafe: {
       name: 'McConnell Bistro',
       sourceUrl: 'https://pitzer.cafebonappetit.com/cafe/mcconnell-bistro/',
-    },
-  },
-  {
-    id: 'scripps',
-    name: 'Scripps College',
-    aliases: ['scripps'],
-    timezone: 'America/Los_Angeles',
-    cafe: {
-      name: 'Malott Dining Commons',
-      sourceUrl: 'https://scripps.cafebonappetit.com/cafe/malott-dining-commons/',
     },
   },
   {
